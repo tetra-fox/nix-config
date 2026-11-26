@@ -50,6 +50,24 @@ mkdir -p ../<repo>-audit
 for d in <keys>; do git worktree add -q ../<repo>-audit/$d -b audit/$d <base>; done
 ```
 
+Every implementer and reviewer builds and runs tests at the same time, and each build tool sizes
+itself to the whole machine by default. Cap each worktree to its share of the cores (cores
+divided by domains), in untracked config files listed in `.git/info/exclude`, so that runs
+already in flight pick it up too. For Rust:
+
+```sh
+jobs=$(( $(nproc) / <number of domains> )); [ "$jobs" -ge 1 ] || jobs=1
+for d in ../<repo>-audit/*; do
+  mkdir -p $d/.cargo $d/.config
+  printf '[build]\njobs = %s\n\n[env]\nRUST_TEST_THREADS = "%s"\n' $jobs $jobs > $d/.cargo/config.toml
+  printf '[profile.default]\ntest-threads = %s\n' $jobs > $d/.config/nextest.toml
+done
+printf '/.cargo/\n/.config/\n' >> .git/info/exclude
+```
+
+Only do this when the repo tracks neither path; otherwise set the same limits through the
+environment in the gate commands. Remove the exclude lines in step 5.
+
 Copy any locally excluded instruction files the agents need (CLAUDE.md under
 `.git/info/exclude`) into each worktree. The exclude file is shared, so the copies stay out of
 commits.
@@ -57,11 +75,16 @@ commits.
 ## 4. Run the workflow
 
 ```
-Workflow({ scriptPath: "~/.claude/skills/audit-loop/workflow.js" (absolute), args: {
+cp -L ~/.claude/skills/audit-loop/workflow.js <scratchpad>/audit-loop.js   # then Read it
+Workflow({ scriptPath: "<scratchpad>/audit-loop.js", args: {
   project, root, base, prefix: "audit", reviewer, implementer, maxRounds: 20,
   auditBrief, fixBrief, closeBrief, guides: [...], gate: [...], outOfScope, domains: [...]
 }})
 ```
+
+The Workflow tool refuses a `scriptPath` that resolves into the nix store, where the skill is
+installed. So copy the script into the session's scratchpad first, and Read the copy so the
+session can load it.
 
 The three briefs for a code audit:
 
@@ -99,7 +122,8 @@ While it runs, report what is happening when asked. Never predict the results.
   the same file: keep both intents, and if one fix makes the other wrong, fix that too.
 - Run the repo's full gate on the result. A failure is a bug in the merge or in a fix, so fix
   the cause.
-- Remove the worktrees and branches (`git worktree remove`, `git branch -D audit/<key>`).
+- Remove the worktrees and branches (`git worktree remove`, `git branch -D audit/<key>`), and
+  the cap lines added to `.git/info/exclude`.
 - Report per domain: findings by severity, how many were fixed and how many disputed and
   upheld, the rounds it took, what the reviewer judged fine, what wasn't covered, and the
   commits now on the base. Don't push.
