@@ -4,16 +4,28 @@
   config,
   ...
 }: {
-  options.my.git.identity = {
-    name = lib.mkOption {
-      type = lib.types.str;
+  options.my.git = {
+    identity = {
+      name = lib.mkOption {
+        type = lib.types.str;
+      };
+      email = lib.mkOption {
+        type = lib.types.str;
+      };
+      signingKey = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+      };
     };
-    email = lib.mkOption {
-      type = lib.types.str;
-    };
-    signingKey = lib.mkOption {
+
+    sshSignProgram = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
-      default = null;
+      # darwin runs the brew-cask 1password; the nixpkgs gui package is linux-only
+      default =
+        if pkgs.stdenv.hostPlatform.isDarwin
+        then "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+        else "${lib.getExe' pkgs._1password-gui "op-ssh-sign"}";
+      description = "gpg.ssh.program. null leaves git on ssh-keygen, which signs through SSH_AUTH_SOCK";
     };
   };
 
@@ -55,17 +67,12 @@
             format = "ssh";
           };
 
-          "gpg \"ssh\"" = {
-            # darwin runs the brew-cask 1password; the nixpkgs gui package is linux-only
-            program =
-              if pkgs.stdenv.hostPlatform.isDarwin
-              then "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
-              else "${lib.getExe' pkgs._1password-gui "op-ssh-sign"}";
-          };
-
           commit = {
             gpgsign = true;
           };
+        }
+        // lib.optionalAttrs (signingEnabled && config.my.git.sshSignProgram != null) {
+          "gpg \"ssh\"".program = config.my.git.sshSignProgram;
         };
     };
   };
