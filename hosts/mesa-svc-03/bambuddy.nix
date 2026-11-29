@@ -7,7 +7,7 @@
 }: let
   # full patch tag: no podman-auto-update, and upstream's releases can need manual migrations.
   # the slicer sidecar is published per bambuddy release under the same version
-  version = "1.2.5.7";
+  version = "1.3.2";
   port = 8000;
   dataDir = "${config.lab.site.dataDir}/bambuddy";
   fqdn = "bb.${config.lab.site.domain}";
