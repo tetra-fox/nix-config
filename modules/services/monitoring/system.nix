@@ -391,6 +391,9 @@ in {
           stateDir = promStateDir;
           # nothing remote reads prometheus itself, only the same-box grafana datasource
           listenAddress = "127.0.0.1";
+          # time retention alone grows with the series count, on a 20G disk that also needs
+          # room for the nix store and a second closure during deploys
+          extraFlags = ["--storage.tsdb.retention.size=8GB"];
 
           globalConfig = {
             scrape_interval = "15s";
