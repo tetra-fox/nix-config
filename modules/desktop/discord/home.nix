@@ -39,14 +39,12 @@
     config = {
       plugins = {
         clearUrls.enable = true;
-        fixYoutubeEmbeds.enable = true;
         fakeNitro.enable = true;
-        expressionCloner.enable = true;
+        expressionManager.enable = true;
         shikiCodeblocks.enable = true;
         typingTweaks.enable = true;
         unindent.enable = true;
         userMessagesPronouns.enable = true;
-        youtubeAdblock.enable = true;
         revealAllSpoilers.enable = true;
         platformIndicators.enable = true;
         mutualGroupDms.enable = true;
