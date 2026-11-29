@@ -77,6 +77,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+    nixos-wsl = {
+      url = "github:nix-community/NixOS-WSL";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-secrets.url = "git+ssh://git@github.com/tetra-fox/nix-secrets.git";
     vpn-confinement.url = "github:Maroka-chan/VPN-Confinement";
     asterix = {
