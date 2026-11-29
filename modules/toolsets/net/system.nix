@@ -14,7 +14,7 @@
       whois
     ]
     # macos ships its own traceroute
-    ++ lib.optionals stdenv.isLinux [
+    ++ lib.optionals stdenv.hostPlatform.isLinux [
       conntrack-tools
       ethtool
       traceroute

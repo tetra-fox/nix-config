@@ -34,7 +34,7 @@
     ]
     # so ssh sessions from the workstation terminals render. darwin would have
     # to build them from source, and they ship their own terminfo there
-    ++ lib.optionals stdenv.isLinux [
+    ++ lib.optionals stdenv.hostPlatform.isLinux [
       kitty.terminfo
       ghostty.terminfo
     ];

@@ -58,7 +58,7 @@
           "gpg \"ssh\"" = {
             # darwin runs the brew-cask 1password; the nixpkgs gui package is linux-only
             program =
-              if pkgs.stdenv.isDarwin
+              if pkgs.stdenv.hostPlatform.isDarwin
               then "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
               else "${lib.getExe' pkgs._1password-gui "op-ssh-sign"}";
           };

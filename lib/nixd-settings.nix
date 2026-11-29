@@ -7,15 +7,15 @@ _: {
   hostName = osConfig.networking.hostName;
   flakeRoot = "(builtins.getFlake (builtins.toString ./.))";
   hostConfig =
-    if pkgs.stdenv.isDarwin
+    if pkgs.stdenv.hostPlatform.isDarwin
     then "${flakeRoot}.darwinConfigurations.${hostName}"
     else "${flakeRoot}.nixosConfigurations.${hostName}";
   nixpkgsInput =
-    if pkgs.stdenv.isDarwin
+    if pkgs.stdenv.hostPlatform.isDarwin
     then "nixpkgs-darwin"
     else "nixpkgs";
   classOptions =
-    if pkgs.stdenv.isDarwin
+    if pkgs.stdenv.hostPlatform.isDarwin
     then {darwin.expr = "${hostConfig}.options";}
     else {nixos.expr = "${hostConfig}.options";};
 in {
