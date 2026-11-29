@@ -21,6 +21,10 @@
     interop.register = true;
   };
 
+  # with networkingMode=mirrored, wsl routes 127.0.0.1 out through loopback0 and back in on
+  # it, so without this the input chain drops connections to local services
+  networking.firewall.trustedInterfaces = ["loopback0"];
+
   # nixos-wsl only relaxes classic sudo, and the user has no password. `wsl -u root` is
   # root anyway
   security.sudo-rs.wheelNeedsPassword = false;
