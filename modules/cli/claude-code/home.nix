@@ -23,10 +23,6 @@
         input = "emilkowalski-skills";
         subdir = "skills";
       };
-      caldoai = {
-        input = "caldoai-skills";
-        subdir = "skills";
-      };
       ponytail = {
         input = "ponytail";
         subdir = "skills";
@@ -46,7 +42,7 @@
     };
 
     skills = {
-      enableAll = ["local" "caldoai" "emil" "ponytail" "cloudflare-security-audit" "taste-skill" "unslop"];
+      enableAll = ["local" "emil" "ponytail" "cloudflare-security-audit" "taste-skill" "unslop"];
       enable = ["grilling" "grill-me"];
     };
 

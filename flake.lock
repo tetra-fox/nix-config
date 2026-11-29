@@ -200,22 +200,6 @@
         "type": "github"
       }
     },
-    "caldoai-skills": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794983989,
-        "narHash": "sha256-VkGhevHArTXRUV87vR5stCIOb6hPqTRJFIOsvwB68Lg=",
-        "owner": "caldoai",
-        "repo": "skills",
-        "rev": "d5b68dace378219890d821adb3685538e2c69b04",
-        "type": "github"
-      },
-      "original": {
-        "owner": "caldoai",
-        "repo": "skills",
-        "type": "github"
-      }
-    },
     "catppuccin": {
       "inputs": {
         "nixpkgs": [
@@ -1386,7 +1370,6 @@
         "apple-fonts": "apple-fonts",
         "artcraft": "artcraft",
         "asterix": "asterix",
-        "caldoai-skills": "caldoai-skills",
         "catppuccin": "catppuccin",
         "cloudflare-security-audit": "cloudflare-security-audit",
         "colmena": "colmena",

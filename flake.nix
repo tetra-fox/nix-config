@@ -155,10 +155,6 @@
       url = "github:emilkowalski/skills";
       flake = false;
     };
-    caldoai-skills = {
-      url = "github:caldoai/skills";
-      flake = false;
-    };
     ponytail = {
       url = "github:DietrichGebert/ponytail";
       flake = false;
