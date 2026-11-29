@@ -20,6 +20,8 @@ a module that needs a flake input's module imports it itself through the `inputs
 - `workstation` — extends `base` with desktop / interactive-use modules (hyprland, fonts, dev tools, ...)
 - `server` — extends `base` with headless / unattended-host modules
 
+`base` and `workstation` each have a `wsl` face for a nixos-wsl guest (hara-wsl): the same baseline and terminal tooling, minus what windows owns (boot, dns, the desktop). `workstation.home-wsl` is the matching home face
+
 hosts import a profile rather than wiring up modules individually:
 
 ```nix
