@@ -8,6 +8,7 @@ keys:
   # running `sops updatekeys` instead of rotating every secret
   - &user_tetra age1en4ycn72qkfzqge4exkxe6jjzuxtp5090zr6z3wqhgf0qsha8e4s8dhgs8
   - &user_myputer age1l6yt4ftjlgcvyfyppkcm9htv7l2rd4x783drauedqm6jkqqrhsfq0l2wxn
+  - &user_hara_wsl age1g3u4y70dvze7nm6zhmyz342l4tnkqetty2r9sg9kyvnzlzzxxu9sz8pcn0
 
   - &host_mesa_svc_01 age1jwvvwvzlvqrxhyy5y84ltn7w6gtq52ss5ek93whlvx3hxezkjejqaxylpj
   - &host_fairlane_svc_01 age14760cr4x8zzd5tuf3w8ff2auyhjxju20mp88w5ackqlsrlal4s9s6m4qyz
@@ -37,112 +38,131 @@ creation_rules:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_mesa_svc_01
   - path_regex: secrets/mesa-svc-02\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_mesa_svc_02
   - path_regex: secrets/mesa-svc-03\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_mesa_svc_03
   - path_regex: secrets/fairlane-svc-01\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_fairlane_svc_01
   - path_regex: secrets/fairlane-store-01\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_fairlane_store_01
   - path_regex: secrets/fairlane-db-01\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_fairlane_db_01
   - path_regex: secrets/fairlane-mon-01\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_fairlane_mon_01
   - path_regex: secrets/fairlane-edge-01\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_fairlane_edge_01
   - path_regex: secrets/fairlane-edge-02\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_fairlane_edge_02
   - path_regex: secrets/mesa-mon-01\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_mesa_mon_01
   - path_regex: secrets/mesa-db-01\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_mesa_db_01
   - path_regex: secrets/mesa-db-02\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_mesa_db_02
   - path_regex: secrets/mesa-db-03\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_mesa_db_03
   - path_regex: secrets/mesa-auth-01\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_mesa_auth_01
   - path_regex: secrets/mesa-edge-01\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_mesa_edge_01
   - path_regex: secrets/mesa-edge-02\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_mesa_edge_02
   - path_regex: secrets/mesa-store-01\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_mesa_store_01
   - path_regex: secrets/mesa-pbx-01\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_mesa_pbx_01
   - path_regex: secrets/hara\.yaml$
     key_groups:
       - age:
           - *user_tetra
           - *user_myputer
+          - *user_hara_wsl
           - *host_hara
