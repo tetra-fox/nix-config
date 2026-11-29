@@ -10,6 +10,10 @@
     # to keep it in step with
     ssh.opVaults = ["Private" "mesa" "homelab_DTW"];
 
+    # npiperelay is installed through chocolatey here, and the windows profile lives on d:,
+    # so the winget path the module defaults to doesn't exist
+    opWslBridge.npiperelay = "/mnt/c/ProgramData/chocolatey/lib/npiperelay/tools/npiperelay.exe";
+
     # ssh-keygen through the bridged agent, so the 1password gui stays out of the closure
     git.sshSignProgram = null;
   };
