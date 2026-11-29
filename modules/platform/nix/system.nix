@@ -7,6 +7,8 @@ _: {
 
       # wheel pushes unsigned paths on remote deploys. root is already in the nixpkgs default
       trusted-users = ["@wheel"];
+      # a compromised service user shouldn't reach the daemon's build and fetch surface
+      allowed-users = ["@wheel"];
     };
     # after nh-clean. see SCHEDULE.md
     optimise.dates = ["Mon 13:00"];

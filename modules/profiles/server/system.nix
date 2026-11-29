@@ -71,7 +71,15 @@
     man.cache.enable = lib.mkDefault false;
   };
 
+  # blocks kexec. its nohibernate param costs nothing since servers never sleep
+  security.protectKernelImage = true;
+
   boot.kernel.sysctl = {
+    # a large share of recent kernel privilege-escalation bugs. the only users on the fleet
+    # are libuv's epoll batching, which falls back to plain epoll when setup is refused
+    "kernel.io_uring_disabled" = 2;
+    # hides kernel addresses from root too. kept off hara, where perf needs them
+    "kernel.kptr_restrict" = 2;
     "vm.swappiness" = lib.mkDefault 10;
     "vm.vfs_cache_pressure" = lib.mkDefault 50;
     "net.ipv4.tcp_congestion_control" = lib.mkDefault "bbr";

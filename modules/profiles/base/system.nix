@@ -70,5 +70,26 @@
   # earlyoom is the only oom killer
   systemd.oomd.enable = lib.mkForce false;
 
-  boot.tmp.cleanOnBoot = true;
+  boot = {
+    tmp.cleanOnBoot = true;
+
+    # protocols any user can autoload by opening a socket, each with a history of
+    # privilege-escalation bugs and nothing here that speaks them. explicit modprobe still works
+    blacklistedKernelModules = [
+      "sctp"
+      "rds"
+      "tipc"
+      "atm"
+      "x25"
+      "can"
+      "n_hdlc"
+      "kcm"
+      "rxrpc"
+      "phonet"
+      "ieee802154"
+    ];
+
+    # same reasoning for tty line disciplines, unprivileged ioctls could autoload one
+    kernel.sysctl."dev.tty.ldisc_autoload" = 0;
+  };
 }
