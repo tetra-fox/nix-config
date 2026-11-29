@@ -8,7 +8,7 @@
   imports = [
     modules.profiles.base.home
 
-    modules.cli.agent-skills.home
+    modules.cli.claude-code.home
     modules.cli.direnv.home
     modules.cli.fastfetch.home
     modules.cli.git.home
@@ -30,7 +30,6 @@
     python3
     sqlite
     gh
-    claude-code
     alejandra
     ffmpeg
     yt-dlp
