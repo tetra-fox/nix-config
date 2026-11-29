@@ -1,4 +1,4 @@
-# easy-hosts config. every hosts/<site>-<role>-NN dir is a server, hara and myputer are listed by hand
+# easy-hosts config. every hosts/<site>-<role>-NN dir is a server, hara, hara-wsl and myputer are listed by hand
 {
   lib,
   inputs,
@@ -107,6 +107,8 @@ in {
         path = ../hosts/hara;
         modules = quirks "hara";
       };
+
+      hara-wsl = {path = ../hosts/hara-wsl;};
 
       myputer = {
         path = ../hosts/myputer;
