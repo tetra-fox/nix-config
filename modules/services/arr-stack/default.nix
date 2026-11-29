@@ -60,7 +60,7 @@
     auth = {
       method = "Forms";
       # caddy dials from a local address, so forward_auth stays the only login. direct
-      # LAN access (api key readable via /initialize.json) is blocked by accessibleFrom
+      # LAN access (api key readable via /initialize.json) is blocked by allowedIngress
       required = "DisabledForLocalAddresses";
     };
     # the local-address bypass is skipped while an untrusted X-Forwarded-For is present
@@ -197,7 +197,7 @@ in {
     torrentsPath = lib.mkOption {type = lib.types.str;};
     nzbPath = lib.mkOption {type = lib.types.str;};
 
-    accessibleFrom = lib.mkOption {
+    allowedIngress = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = edgeCidrs;
       description = ''
@@ -264,7 +264,7 @@ in {
         topology = {
           provides = [caps.arr.name];
 
-          # netns arrs are DNAT'd (forward chain), scoped by accessibleFrom instead of the
+          # netns arrs are DNAT'd (forward chain), scoped by allowedIngress instead of the
           # input firewall. sabnzbd is outside the netns
           routes = let
             mw = ["lan_only"] ++ lib.optional (topo.authServerIp != null) "forward_auth";
@@ -336,7 +336,7 @@ in {
       vpnNamespaces.${vpnNs} = {
         enable = true;
         wireguardConfigFile = config.sops.templates."wg.conf".path;
-        inherit (cfg) accessibleFrom;
+        inherit (cfg) allowedIngress;
         allowedEgress = cfg.netnsSnatHosts ++ [vpn.bridgeAddress];
         portMappings = lib.optionals cfg.lanProxy (
           lib.mapAttrsToList (_: port: {

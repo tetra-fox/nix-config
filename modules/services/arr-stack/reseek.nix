@@ -129,7 +129,7 @@ in {
         inherit host;
         title = "reseek";
         port = webPort;
-        # the netns port is DNAT'd and scoped by accessibleFrom, not the input firewall
+        # the netns port is DNAT'd and scoped by allowedIngress, not the input firewall
         openFirewall = false;
         # reseek signs users in itself through authentik's oidc, so no forward_auth
         middlewares = ["lan_only"];
@@ -137,12 +137,7 @@ in {
     ];
 
     vpnNamespaces.${vpnNs} = {
-      openVPNPorts = [
-        {
-          port = cfg.reseek.soulseekPort;
-          protocol = "tcp";
-        }
-      ];
+      vpn.allowedTCPPorts = [cfg.reseek.soulseekPort];
       portMappings = lib.optional cfg.lanProxy {
         from = webPort;
         to = webPort;
