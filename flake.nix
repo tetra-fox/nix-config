@@ -127,7 +127,7 @@
     };
     nowplaying = {
       url = "github:tetra-fox/nowplaying";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.ci.inputs.nixpkgs.follows = "nixpkgs";
     };
     reseek = {
       url = "github:reseek-rs/reseek";
