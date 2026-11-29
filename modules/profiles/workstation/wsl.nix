@@ -40,5 +40,8 @@
     rclone
 
     git
+
+    # lsusb, to see what usbipd-win attached
+    usbutils
   ];
 }
