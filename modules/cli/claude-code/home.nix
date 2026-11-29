@@ -8,6 +8,8 @@
 
   home.packages = [pkgs.claude-code];
 
+  home.file.".claude/CLAUDE.md".source = ./CLAUDE.md;
+
   programs.agent-skills = {
     enable = true;
 
