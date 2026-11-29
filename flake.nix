@@ -8,7 +8,10 @@
       url = "github:nix-community/NUR";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixpkgs-xr.url = "github:nix-community/nixpkgs-xr";
+    nixpkgs-xr = {
+      url = "github:nix-community/nixpkgs-xr";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-vscode-extensions = {
       url = "github:nix-community/nix-vscode-extensions";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -19,7 +22,10 @@
       url = "github:nix-community/nix-vscode-extensions?rev=1c7bb95446387973178363916a51b14515fa5ee4";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
-    tetra-nurpkgs.url = "github:tetra-fox/nurpkgs";
+    tetra-nurpkgs = {
+      url = "github:tetra-fox/nurpkgs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # flake tools
     flake-parts = {
