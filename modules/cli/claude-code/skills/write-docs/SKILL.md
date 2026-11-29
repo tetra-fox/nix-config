@@ -6,12 +6,12 @@ description: How to write and audit every piece of text a person reads in a soft
 # Write docs
 
 Every piece of text a person reads, written so they get what they came for fast and nothing
-they have to wade through. The owner's `~/.claude/CLAUDE.md` holds the comment voice and the
-forbidden words; read it first. This skill adds everything else.
+they have to wade through. The owner's `~/.claude/CLAUDE.md` holds the comment voice ("comment
+voice"); this skill owns everything else about text a person reads.
 
 | Text | Reader wants | Shape |
 |---|---|---|
-| Code comment | why this line is the way it is | one lowercase line, or nothing |
+| Code comment | why this line is the way it is | the comment voice, or nothing |
 | Doc comment | what an item is and how to use it | one-line summary, then detail paragraphs |
 | README | what this is, can I use it, how | skimmable sections, tables, short bullets |
 | CLI help | what a flag does | imperative phrase, then sentences in long help |
@@ -76,7 +76,19 @@ The owner's rules win where the field disagrees with them (no "you", see below).
   network: searches, transfers, rooms"), never an abstraction ("offers actions and reports what
   happens as events").
 - **No lead-in sentence** that announces or summarizes the list or section under it.
-- **No three-item lists by reflex** and no parallel triplets ("fast, reliable, simple").
+- **No three-item lists by reflex** and no parallel triplets ("fast, reliable, simple"). If the
+  real answer is two or four, write two or four.
+- **Sections take the shape their content needs.** Not every section gets the same layout of
+  intro, bullets and summary. Use structure only where it helps a reader find something.
+- **No trailing periods on bullet fragments.** A bullet that is a full sentence keeps its period.
+- **No semicolons in prose.** Split the clauses with a period or reword ("x, and y"). Semicolons
+  in code (Nix attribute sets, shell) are fine.
+- **Promotional and filler wording** reads as generated: "robust", "seamless", "powerful",
+  "comprehensive", "production-ready" used to praise the project, "it's worth noting that",
+  sentences opening on "moreover" or "additionally". Say the concrete property or cut the clause.
+  The words themselves are fine in their literal sense.
+- **Test and tool names say what they exercise** (`stream-check`, `chamber-probe`), never "smoke
+  test" or "sanity check".
 - **Headings and table headers are nouns**, the plain ones a reader expects: "Option" and
   "Description", "Exit code" and "Description", "Usage", "Limitations". Never verbs, verb
   phrases or questions ("Does", "When", "Means", "Adds", "Asked for", "What it reads", "How to
@@ -88,7 +100,11 @@ The owner's rules win where the field disagrees with them (no "you", see below).
   report if not. Never invent a rationale, a guarantee or a default.
 - **No first or second person** in docs, READMEs, help or messages: no I, we, us, our, you,
   your. Name the role instead: the caller, the client, the server, the user, the file. Many
-  reference projects say "you"; the owner wants none.
+  reference projects say "you"; the owner wants none. The exception is the owner's personal
+  infra repos (tetra-fox/ci and the like): there the README is first person ("my repos"), short,
+  and mostly tables.
+- **When a phrase is rejected, the whole register is rejected.** Rewrite in a plainer register,
+  don't swap in a synonym of the same kind. When unsure about a phrase, ask before committing it.
 - **Standard boilerplate stays word for word**: license notices (the Rust "Licensed under
   either of ... at your option" block), contribution terms, legal headers. None of these rules
   apply inside them, including the one on "you".
@@ -97,16 +113,13 @@ The owner's rules win where the field disagrees with them (no "you", see below).
   README's References section, with full citations.
 - **Units in words** next to the number ("in seconds", "in Hz", "in bytes"), and a fraction
   says what it is a fraction of.
-- The forbidden words in `~/.claude/CLAUDE.md` apply everywhere.
 
 ## Code comments
 
-The owner's comment voice in `~/.claude/CLAUDE.md` applies: lowercase, plain, one or two
-lines, no trailing period on a single line, why over what, nothing the code already says.
-A comment exists only to carry what the code cannot: a reason, a constraint, an invariant, an
-external quirk, or a line that looks wrong on purpose. The default for anything else is
-deletion. `references/comments.md` has the full decision procedure and the taxonomy of bad
-comments for an audit.
+Comments follow the comment voice in `~/.claude/CLAUDE.md`. A comment exists only to carry what
+the code cannot: a reason, a constraint, an invariant, an external quirk, or a line that looks
+wrong on purpose. The default for anything else is deletion. `references/comments.md` has the
+full decision procedure and the taxonomy of bad comments for an audit.
 
 ## Doc comments
 
@@ -163,6 +176,8 @@ The first thing a stranger reads. It must be skimmable in under a minute.
 - Error types' messages (`#[error]`, `Display`) and log messages: lowercase, no trailing period,
   one consistent form across the project.
 - `expect`, `assert!` and `unreachable!` messages say what holds, lowercase.
+- Progress and result lines are glanceable while the program runs: a short label and the value,
+  in the style of the established CLI tools in the field, not full sentences.
 - Printed lines and JSON output are behaviour: a wording change is listed in the report, and
   any test asserting on the string is updated in the same commit.
 
@@ -174,6 +189,23 @@ The first thing a stranger reads. It must be skimmable in under a minute.
   Enter" instructions, no internal mechanics, no enumeration where a category name works.
 - Single-sentence captions and notices drop the trailing period. Tool names spelled properly
   ("Nix", "FLAC").
+- Titles and subtitles name the thing ("Answers", "Queries by hour"). No taglines, clauses,
+  questions or prompts ("Who asks", "What your network asked"). A subtitle shows a fact the page
+  doesn't show elsewhere, or is omitted.
+- Formal and proper over chatty. No "the x's thing does this" narration.
+
+## PR descriptions and replies posted under the owner's name
+
+Drafted for the owner to review and never posted directly (see `~/.claude/CLAUDE.md`).
+
+- A short title. The body is a summary in plain paragraphs: why, how the change fixes it, the
+  owner's case where it came up, and whether existing setups are affected. No structured
+  sections.
+- Replies lead with evidence (measured numbers, captures, repro steps in a `<details>` block),
+  quote the other person's line with `>` and answer each point under it.
+- Sentence case and normal punctuation, since it is public prose, not a code comment. Written
+  as the owner, so first person is fine here. The decision goes back to the maintainer
+  explicitly.
 
 ## Before handing back
 
@@ -186,10 +218,9 @@ Run this over every line of text you added or changed:
 - [ ] table cells one phrase each, caveats as bullets under the table
 - [ ] no sentence true of every project of its kind; no possessive predicates
 - [ ] sentences listing more than three things turned into bullets or a table
-- [ ] every claim about a default or behaviour checked against the code
-- [ ] no forbidden words from `~/.claude/CLAUDE.md`; ASCII only
-- [ ] no first or second person in docs, READMEs, help or messages
 - [ ] every claim traced to the code; no invented rationale, guarantee or default
+- [ ] no promotional or filler wording, no prose semicolons; ASCII only
+- [ ] no first or second person in docs, READMEs, help or messages (personal infra repos aside)
 - [ ] no session narrative ("now", "no longer", "we tried", "verified on")
 - [ ] summaries one line, period, under about 60 characters
 - [ ] README skimmable: plain headings, tables, short bullets, compiled examples

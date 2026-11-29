@@ -131,7 +131,7 @@ ROLE: implementer, round ${round}. A reviewer audited this domain. Answer every 
 
 ${A.fixBrief}
 
-Stay in the files in scope; if a fix must touch another file, keep it minimal and list it in outside_scope_files. Comments and docs follow the CLAUDE.md voices.
+Stay in the files in scope; if a fix must touch another file, keep it minimal and list it in outside_scope_files. Comments follow the comment voice in ~/.claude/CLAUDE.md; every other piece of text follows the write-docs skill.
 
 Commit each logical fix on its own on this branch, in the commit style CLAUDE.md sets, with \`git -c commit.gpgsign=false commit\`: the owner's merge re-signs. Never add CLAUDE.md or .claude/, never push.
 

@@ -1,9 +1,8 @@
 # Comment audit
 
 Part of the `write-docs` skill: its rules for all text apply here, and comments are written in
-the comment voice of `~/.claude/CLAUDE.md` (lowercase, plain, one or two lines, no trailing
-period on a single line, ASCII only, no forbidden words). Doc comments on public items and
-READMEs are `SKILL.md`'s and `docs-pass.md`'s; this file covers implementation comments.
+the comment voice of `~/.claude/CLAUDE.md`. Doc comments on public items and READMEs are
+`SKILL.md`'s and `docs-pass.md`'s; this file covers implementation comments.
 
 Goal: after this pass, every surviving comment is **true, short, and necessary**. The code is the source of truth; comments exist only to carry information the code cannot.
 
@@ -185,8 +184,7 @@ Tells: past tense about the work, "we"/"I", "tried", "first", "then", "turned ou
 - One line when possible; wrap to a second only if truly needed.
 - Concrete: `// Safari <17 fires resize twice` beats `// browser quirk` (but only if you know it's Safari <17).
 - Links a bug/issue/spec when that's the real explanation.
-- In the owner's comment voice: lowercase, no trailing period on a single line, plain words.
-  Where a repository has its own established style, its `CLAUDE.md` says so; follow that.
+- In the comment voice of `~/.claude/CLAUDE.md`.
 - States the fact directly, without contrast framing ("x, not y").
 
 Legit keepers, examples:
