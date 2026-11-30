@@ -1,7 +1,7 @@
 _: {
   boot.loader.systemd-boot.windows = {
     "windows" = let
-      boot-drive = "FS0"; # find with map -c and ls EFI
+      boot-drive = "FS1"; # find with map -c and ls EFI
     in {
       title = "Window Evelyn";
       efiDeviceHandle = boot-drive;
