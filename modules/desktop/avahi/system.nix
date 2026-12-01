@@ -11,6 +11,9 @@ in {
     enable = true;
     openFirewall = true;
     nssmdns4 = true;
+    # avahi announces every interface's addresses by default, so a host on the internal vlan would
+    # hand LAN clients its unroutable internal address for <host>.local
+    settings.server.deny-interfaces = lib.mkIf (config.lab.site.internalIp != null) [config.lab.site.internalInterface];
     publish = lib.mkIf cfg.publish {
       enable = true;
       addresses = true;
