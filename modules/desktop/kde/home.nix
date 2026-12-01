@@ -3,7 +3,6 @@
   inputs,
   lib,
   osConfig,
-  pkgs,
   ...
 }: let
   sans = config.stylix.fonts.sansSerif.name;
@@ -30,7 +29,7 @@ in {
 
     workspace = {
       lookAndFeel = "org.kde.breezedark.desktop";
-      wallpaper = "${pkgs.kdePackages.plasma-workspace-wallpapers}/share/wallpapers/Nuvole/";
+      wallpaperPlainColor = "0,0,0";
     };
 
     fonts = {
