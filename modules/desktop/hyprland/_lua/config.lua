@@ -52,6 +52,9 @@ hl.config({
     force_default_wallpaper = -1,
     disable_hyprland_logo = true,
     focus_on_activate = true,
+  },
+
+  layers = {
     layers_hog_keyboard_focus = true,
   },
 
