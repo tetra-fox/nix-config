@@ -19,6 +19,7 @@ in {
     modules.desktop.kde.system
     modules.hardware.nvidia.system
     modules.hardware.ddcci.system
+    modules.hardware.piper.system
     # modules.hardware.openrgb.system
     modules.desktop.steam.system
     modules.desktop.sunshine.system
