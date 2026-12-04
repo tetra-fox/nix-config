@@ -25,6 +25,9 @@
           # fixes vrchat timezones
           unset TZ
           export PRESSURE_VESSEL_IMPORT_OPENXR_1_RUNTIMES=1
+          # proton only sees the compositor's hdr output through wine's wayland driver, xwayland is sdr-only.
+          # opt a game out with PROTON_ENABLE_WAYLAND=0 %command%
+          export PROTON_ENABLE_WAYLAND=1
         '';
       };
       # recommended proton for vrchat
