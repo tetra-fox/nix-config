@@ -14,5 +14,6 @@
 
   home-manager.users.${username}.imports = [
     ./hyprland-display-configuration.nix
+    ./pointer.nix
   ];
 }

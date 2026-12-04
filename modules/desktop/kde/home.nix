@@ -153,15 +153,6 @@ in {
         repeatRate = 60;
         numlockOnStartup = "on";
       };
-      mice = [
-        {
-          name = "Logitech G502";
-          vendorId = "046d";
-          productId = "407f";
-          acceleration = 0.6;
-          accelerationProfile = "none";
-        }
-      ];
     };
 
     configFile = {

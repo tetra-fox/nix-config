@@ -3,8 +3,9 @@
   lib,
   ...
 }: let
-  main_scale = 1.5;
-  side_scale = 1.6;
+  scales = import ./display-scales.nix;
+  main_scale = scales.main;
+  side_scale = scales.side;
 in {
   wayland.windowManager.hyprland.extraLuaFiles.displays.content = pkgs.replaceVars ./hyprland-displays.lua {
     main_scale = builtins.toJSON main_scale;
