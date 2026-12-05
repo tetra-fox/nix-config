@@ -45,6 +45,20 @@
         summary = "lvm.prom on {{ $labels.instance }} hasn't been rewritten in {{ $values.B }} minutes, check prometheus-node-exporter-lvm.timer";
         labels.severity = "warning";
       }
+      {
+        # a hung node panics or gets reset by the tco watchdog and comes back by itself, so a
+        # reboot nobody ran is the only sign it crashed. uptime, not changes(): the outage gap
+        # can be longer than any window
+        name = "proxmox node rebooted";
+        expr = ''round((time() - node_boot_time_seconds{job=~"node-.+"}) / 60)'';
+        condition = {
+          op = "lt";
+          value = 30;
+        };
+        for = "0s";
+        summary = "{{ $labels.job }} booted {{ $values.B }} minutes ago. if nobody rebooted it, it crashed: check /var/lib/systemd/pstore and journalctl -b -1 on it";
+        labels.severity = "warning";
+      }
     ];
   };
 
