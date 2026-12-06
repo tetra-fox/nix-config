@@ -101,6 +101,12 @@ creation_rules:
     key_groups:
       - age:
           - *user_tetra
+  - path_regex: secrets/shared/mesa/jellyfin-ldap-bind_password\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *host_mesa_auth_01
+          - *host_mesa_svc_01
   # one rule per host so no host decrypts another's secrets. no catch-all on purpose:
   # a file for an unlisted host fails closed
   - path_regex: secrets/mesa-svc-01\.yaml$

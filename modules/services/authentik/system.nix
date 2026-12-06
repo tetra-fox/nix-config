@@ -115,6 +115,26 @@
       attrs: { order: 10 }
   '';
 
+  # both ldap credentials set from sops, so neither originates in the admin ui. authentik
+  # names an outpost's api token after the outpost's pk. spliced in like the oidc secrets
+  ldapSecretsBlueprint = ''
+    version: 1
+    metadata:
+      name: ldap-secrets
+    entries:
+    - model: authentik_core.token
+      identifiers:
+        identifier: !Format [ak-outpost-%s-api, !Find [authentik_outposts.outpost, [name, ldap-outpost]]]
+      attrs: { key: ${q config.sops.placeholder."authentik/ldap_outpost/token"} }
+    - model: authentik_core.token
+      identifiers: { identifier: ldap-bind }
+      attrs:
+        user: !Find [authentik_core.user, [username, ${q cfg.ldapBindUser}]]
+        intent: app_password
+        expiring: false
+        key: ${q config.sops.placeholder."jellyfin/ldap/bind_password"}
+  '';
+
   # the folders users sit under in the admin ui. authentik keeps its outpost accounts
   # under goauthentik.io/outposts and resets that path itself
   usersPath = "${config.lab.site.domain}/users";
@@ -269,6 +289,7 @@ in {
         "postgres/roles/authentik/password" = {};
         "authentik/secret_key" = {};
         "authentik/ldap_outpost/token" = {};
+        "jellyfin/ldap/bind_password" = {};
         # a whole blueprint, so usernames and emails stay out of the repo. the worker runs as 1000
         "authentik/users_blueprint" = {
           uid = 1000;
@@ -288,6 +309,11 @@ in {
         uid = 1000;
         restartUnits = ["podman-auth-worker.service"];
         content = oidcProvidersBlueprint;
+      };
+      "authentik-ldap-secrets.yaml" = {
+        uid = 1000;
+        restartUnits = ["podman-auth-worker.service"];
+        content = ldapSecretsBlueprint;
       };
       "authentik-ldap.env".restartUnits = ["podman-auth-ldap.service"];
       "authentik-ldap.env".content = "AUTHENTIK_TOKEN=${config.sops.placeholder."authentik/ldap_outpost/token"}\n";
@@ -322,6 +348,7 @@ in {
             "${blueprintsDir}:/blueprints/custom:ro"
             "${config.sops.secrets."authentik/users_blueprint".path}:/blueprints/private/users.yaml:ro"
             "${config.sops.templates."authentik-oidc-providers.yaml".path}:/blueprints/private/oidc-providers.yaml:ro"
+            "${config.sops.templates."authentik-ldap-secrets.yaml".path}:/blueprints/private/ldap-secrets.yaml:ro"
           ];
         };
 
