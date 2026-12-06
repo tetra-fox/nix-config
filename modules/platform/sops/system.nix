@@ -36,6 +36,7 @@ in {
 
       # a hybrid ML-KEM-768 + X25519 key, made on first boot or switch. sops-nix's
       # age.generateKey only makes X25519 ones. the recipient is world-readable for .sops.yaml
+      # TODO: drop for age.generateKey = true once nixpkgs' age is 1.4+, its age-keygen defaults to pq
       {
         sops-pq-key = {
           # requiredBy so a switch that restarts sops-install-secrets alone pulls this in first.
