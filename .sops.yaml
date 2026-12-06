@@ -28,6 +28,79 @@ keys:
   # fairlane hosts get anchors back once their next deploy makes a pq key
 
 creation_rules:
+  # shared credentials, one file each, encrypted to exactly the hosts that use it. the file name
+  # is the secret name with / as -, which is how modules/platform/sops/system.nix finds it
+  - path_regex: secrets/shared/mesa/postgres-roles-arr-password\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *host_mesa_svc_01
+          - *host_mesa_db_01
+          - *host_mesa_db_02
+          - *host_mesa_db_03
+  - path_regex: secrets/shared/mesa/postgres-roles-authentik-password\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *host_mesa_auth_01
+          - *host_mesa_db_01
+          - *host_mesa_db_02
+          - *host_mesa_db_03
+  - path_regex: secrets/shared/mesa/postgres-admin-password\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *host_mesa_db_01
+          - *host_mesa_db_02
+          - *host_mesa_db_03
+  - path_regex: secrets/shared/mesa/postgres-superuser-password\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *host_mesa_db_01
+          - *host_mesa_db_02
+          - *host_mesa_db_03
+  - path_regex: secrets/shared/mesa/postgres-replication-password\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *host_mesa_db_01
+          - *host_mesa_db_02
+          - *host_mesa_db_03
+  - path_regex: secrets/shared/mesa/grafana-oidc-client_secret\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *host_mesa_auth_01
+          - *host_mesa_mon_01
+  - path_regex: secrets/shared/mesa/immich-oidc-client_secret\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *host_mesa_auth_01
+          - *host_mesa_svc_02
+  - path_regex: secrets/shared/mesa/bambuddy-oidc-client_secret\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *host_mesa_auth_01
+          - *host_mesa_svc_03
+  - path_regex: secrets/shared/mesa/reseek-oidc-client_secret\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *host_mesa_auth_01
+          - *host_mesa_svc_01
+  - path_regex: secrets/shared/mesa/reseek-metrics-password\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *host_mesa_svc_01
+          - *host_mesa_mon_01
+  - path_regex: secrets/shared/fairlane/postgres-roles-arr-password\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
   # one rule per host so no host decrypts another's secrets. no catch-all on purpose:
   # a file for an unlisted host fails closed
   - path_regex: secrets/mesa-svc-01\.yaml$
@@ -35,11 +108,6 @@ creation_rules:
       - age:
           - *user_tetra
           - *host_mesa_svc_01
-  - path_regex: secrets/mesa-svc-02\.yaml$
-    key_groups:
-      - age:
-          - *user_tetra
-          - *host_mesa_svc_02
   - path_regex: secrets/mesa-svc-03\.yaml$
     key_groups:
       - age:
@@ -74,21 +142,6 @@ creation_rules:
       - age:
           - *user_tetra
           - *host_mesa_mon_01
-  - path_regex: secrets/mesa-db-01\.yaml$
-    key_groups:
-      - age:
-          - *user_tetra
-          - *host_mesa_db_01
-  - path_regex: secrets/mesa-db-02\.yaml$
-    key_groups:
-      - age:
-          - *user_tetra
-          - *host_mesa_db_02
-  - path_regex: secrets/mesa-db-03\.yaml$
-    key_groups:
-      - age:
-          - *user_tetra
-          - *host_mesa_db_03
   - path_regex: secrets/mesa-auth-01\.yaml$
     key_groups:
       - age:
