@@ -86,9 +86,15 @@
   };
 in {
   config = {
-    # also declared by jellyfin-apikey, identical decls merge
+    # also declared by jellyfin-apikey, the restartUnits lists merge
     sops.secrets."jellyfin/api_key".restartUnits = map (arr: "${arr}-jellyfin-notify.service") (lib.attrNames arrs);
 
     systemd.services = lib.mapAttrs' mkUnit arrs;
+
+    # the arrs reach jellyfin from the netns over the veth bridge, both for this unit's
+    # connection test and for every rescan the notification sends
+    networking.firewall.extraInputRules = ''
+      ip saddr ${vpn.namespaceAddress} tcp dport ${toString config.lab.jellyfin.port} accept
+    '';
   };
 }
