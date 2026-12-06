@@ -93,11 +93,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793237099,
-        "narHash": "sha256-9ilgf5wI5uwyAV6hpDqvS/CoybNzL7WbTwAupukKAuI=",
+        "lastModified": 1796544254,
+        "narHash": "sha256-OTCMbpp08nGzvjcEcY9L3KDNTiipjiz4HoJLOiy4fkU=",
         "owner": "tetra-fox",
         "repo": "asterix",
-        "rev": "24fb98aac87d481c94219ebb63fb8e10f0c908bb",
+        "rev": "f060bdd79295844a20989cd7316715f3743f6b76",
         "type": "github"
       },
       "original": {
