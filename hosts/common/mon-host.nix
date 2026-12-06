@@ -3,7 +3,10 @@
   lib,
   modules,
   ...
-}: {
+}: let
+  proxmoxNodeJob = name: "node-${name}";
+  proxmoxJobs = lib.concatMapStringsSep "|" proxmoxNodeJob (lib.attrNames config.lab.appliances.proxmoxNodes);
+in {
   imports = [modules.profiles.server.system];
 
   lab.monitoring = {
@@ -12,7 +15,7 @@
     # proxmox nodes aren't nix hosts, so they come from the site facts instead of the flake
     extraScrapeConfigs =
       lib.mapAttrsToList (name: ip: {
-        job_name = "node-${name}";
+        job_name = proxmoxNodeJob name;
         static_configs = [{targets = ["${ip}:9100"];}];
       })
       config.lab.appliances.proxmoxNodes;
@@ -50,7 +53,7 @@
         # reboot nobody ran is the only sign it crashed. uptime, not changes(): the outage gap
         # can be longer than any window
         name = "proxmox node rebooted";
-        expr = ''round((time() - node_boot_time_seconds{job=~"node-.+"}) / 60)'';
+        expr = ''round((time() - node_boot_time_seconds{job=~"${proxmoxJobs}"}) / 60)'';
         condition = {
           op = "lt";
           value = 30;
