@@ -1,9 +1,18 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: let
   cfg = config.lab.sops;
+  persistence = config.environment.persistence.main;
+  # on the persistent volume directly, like the ssh host keys, so it's there as soon as the
+  # volume mounts
+  keyDir =
+    if persistence.enable
+    then "${persistence.persistentStoragePath}/var/lib/sops-nix"
+    else "/var/lib/sops-nix";
+  keyFile = "${keyDir}/key.txt";
 in {
   options.lab.sops.secretsFile = lib.mkOption {
     type = lib.types.nullOr lib.types.path;
@@ -16,18 +25,53 @@ in {
   };
 
   config = {
-    # sops-install-secrets queues its reloads and restarts before it points /run/secrets at the
-    # new secrets, so a unit that runs at once reads the old ones. ordering the units after it
-    # holds their jobs until it exits
-    # TODO: drop once sops-nix queues them after atomicSymlink (pkgs/sops-install-secrets/main.go)
-    systemd.services = lib.mkIf config.sops.useSystemdActivation (lib.genAttrs (map (lib.removeSuffix ".service") (lib.filter (lib.hasSuffix ".service") (lib.unique (lib.concatMap (secret: secret.reloadUnits ++ secret.restartUnits) (lib.attrValues config.sops.secrets))))) (_: {
-      after = ["sops-install-secrets.service"];
-    }));
+    systemd.services = lib.mkMerge [
+      # sops-install-secrets queues its reloads and restarts before it points /run/secrets at the
+      # new secrets, so a unit that runs at once reads the old ones. ordering the units after it
+      # holds their jobs until it exits
+      # TODO: drop once sops-nix queues them after atomicSymlink (pkgs/sops-install-secrets/main.go)
+      (lib.mkIf config.sops.useSystemdActivation (lib.genAttrs (map (lib.removeSuffix ".service") (lib.filter (lib.hasSuffix ".service") (lib.unique (lib.concatMap (secret: secret.reloadUnits ++ secret.restartUnits) (lib.attrValues config.sops.secrets))))) (_: {
+        after = ["sops-install-secrets.service"];
+      })))
+
+      # a hybrid ML-KEM-768 + X25519 key, made on first boot or switch. sops-nix's
+      # age.generateKey only makes X25519 ones. the recipient is world-readable for .sops.yaml
+      {
+        sops-pq-key = {
+          # requiredBy so a switch that restarts sops-install-secrets alone pulls this in first.
+          # sysinit too, so a host with no secrets yet still gets a recipient
+          wantedBy = ["sysinit.target"];
+          requiredBy = ["sops-install-secrets.service"];
+          after = ["local-fs.target"];
+          # sops-install-secrets runs before sysinit.target without default dependencies, so
+          # this has to as well to come first
+          before = ["sops-install-secrets.service" "sysinit.target" "shutdown.target"];
+          conflicts = ["shutdown.target"];
+          unitConfig = {
+            DefaultDependencies = false;
+            RequiresMountsFor = keyDir;
+          };
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+          };
+          script = ''
+            if [ ! -e ${keyFile} ]; then
+              install -d -m 755 ${keyDir}
+              ${pkgs.age}/bin/age-keygen -pq -o ${keyFile}
+            fi
+            ${pkgs.age}/bin/age-keygen -y ${keyFile} > ${keyDir}/recipient.txt
+            chmod 644 ${keyDir}/recipient.txt
+          '';
+        };
+      }
+    ];
 
     sops = {
-      # sshKeyPaths defaults to the ed25519 key in services.openssh.hostKeys
+      # sshKeyPaths defaults to the ed25519 key in services.openssh.hostKeys. the host holds
+      # both keys until its secrets file moves to the pq recipient
       age = {
-        keyFile = null;
+        inherit keyFile;
         generateKey = false;
       };
 
