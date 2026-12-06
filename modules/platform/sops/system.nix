@@ -2,9 +2,11 @@
   config,
   lib,
   pkgs,
+  fleet,
   ...
 }: let
   cfg = config.lab.sops;
+  sharedDir = ../../../secrets/shared + "/${fleet.site-prefix config.networking.hostName}";
   persistence = config.environment.persistence.main;
   # on the persistent volume directly, like the ssh host keys, so it's there as soon as the
   # volume mounts
@@ -14,6 +16,17 @@
     else "/var/lib/sops-nix";
   keyFile = "${keyDir}/key.txt";
 in {
+  # a credential more than one host uses lives once, encrypted to exactly those hosts, e.g.
+  # postgres/roles/arr/password in secrets/shared/mesa/postgres-roles-arr-password.yaml. every
+  # host declaring the secret reads it from there
+  options.sops.secrets = lib.mkOption {
+    type = lib.types.attrsOf (lib.types.submodule ({name, ...}: let
+      shared = sharedDir + "/${lib.replaceStrings ["/"] ["-"] name}.yaml";
+    in {
+      config.sopsFile = lib.mkIf (builtins.pathExists shared) shared;
+    }));
+  };
+
   options.lab.sops.secretsFile = lib.mkOption {
     type = lib.types.nullOr lib.types.path;
     default = let
