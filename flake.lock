@@ -269,11 +269,11 @@
         "rust-overlay": "rust-overlay_3"
       },
       "locked": {
-        "lastModified": 1795906576,
-        "narHash": "sha256-xkUf21/AntoKe0WmSju0Q3LtaqBUul8IaTzV9GSetFM=",
+        "lastModified": 1795917027,
+        "narHash": "sha256-kcwjhzxGMYcfaxVb2GUstA8um+06g+F40MnhNeSYjtg=",
         "owner": "tetra-fox",
         "repo": "ci",
-        "rev": "025bf268351b66bff74661219ecda727b6b646c7",
+        "rev": "460f00e289b6d5b72679b21dbcc82207ec8df0d5",
         "type": "github"
       },
       "original": {
@@ -338,11 +338,11 @@
     },
     "crane_2": {
       "locked": {
-        "lastModified": 1794962885,
-        "narHash": "sha256-zrweT2tXbcWiJMACOhOr2eYFJKVa6g59ouRaZ3BS5Do=",
+        "lastModified": 1796168165,
+        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
         "owner": "ipetkov",
         "repo": "crane",
-        "rev": "95e62def851e9d650f0eab63cb4f59a3306e20bd",
+        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
         "type": "github"
       },
       "original": {
@@ -1394,11 +1394,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795927185,
-        "narHash": "sha256-HfprUWGBso9dGI8cSsCObE6uy+/lbEVLYmdWsFseuLI=",
+        "lastModified": 1796595830,
+        "narHash": "sha256-9bNRJsZgs8NwbSm21/CCDk8W2My5z88bQzr8/ZFfZ6Q=",
         "owner": "reseek-rs",
         "repo": "reseek",
-        "rev": "95634a839c2a0a1ebff197130bff81617c1a27f7",
+        "rev": "63efd63c74076bac6a1f73d2c48cce56b6797e0c",
         "type": "github"
       },
       "original": {
