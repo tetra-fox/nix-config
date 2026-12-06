@@ -28,7 +28,7 @@ in {
     enable = true;
 
     workspace = {
-      lookAndFeel = "org.kde.breezedark.desktop";
+      lookAndFeel = "org.kde.oxygen";
       wallpaperPlainColor = "0,0,0";
     };
 
@@ -163,8 +163,18 @@ in {
           XftAntialias = true;
           XftHintStyle = "hintmedium";
           XftSubPixel = "none";
+          # oxygen dark has a TintFactor, so this tints the whole palette, not just highlights
+          AccentColor = "184,117,220";
         };
         KDE.AnimationDurationFactor = 0.75;
+        # downloaded through get new sounds into ~/.local/share/sounds, not declared
+        Sounds.Theme = "Windows7";
+      };
+
+      kwinrc."org.kde.kdecoration2".theme = "Oxygen";
+      oxygenrc = {
+        ActiveShadow.Enabled = false;
+        Windeco.ButtonSize = "ButtonSmall";
       };
 
       # any kde app (dolphin under hyprland too) dbus-activates kded6, whose gtkconfig

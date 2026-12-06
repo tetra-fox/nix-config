@@ -16,13 +16,14 @@
   };
 
   # qt.enable also writes these into the systemd --user env, which every session of
-  # this uid shares. hyprland gets qt5ct through uwsm/env-hyprland (hyprland/home.nix)
+  # this uid shares. hyprland gets qt5ct through uwsm/env-hyprland (hyprland/home.nix).
+  # an empty style override counts as unset to qt, so plasma's widgetStyle picks it
   home.sessionVariables = {
     QT_QPA_PLATFORMTHEME = lib.mkForce "kde";
-    QT_STYLE_OVERRIDE = lib.mkForce "breeze";
+    QT_STYLE_OVERRIDE = lib.mkForce "";
   };
   systemd.user.sessionVariables = {
     QT_QPA_PLATFORMTHEME = lib.mkForce "kde";
-    QT_STYLE_OVERRIDE = lib.mkForce "breeze";
+    QT_STYLE_OVERRIDE = lib.mkForce "";
   };
 }
