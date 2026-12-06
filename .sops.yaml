@@ -119,6 +119,11 @@ creation_rules:
           - *user_tetra
           - *host_mesa_edge_01
           - *host_mesa_edge_02
+  - path_regex: secrets/shared/sabnzbd-servers\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *host_mesa_svc_01
   # one rule per host so no host decrypts another's secrets. no catch-all on purpose:
   # a file for an unlisted host fails closed
   - path_regex: secrets/mesa-svc-01\.yaml$
