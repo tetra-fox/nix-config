@@ -138,6 +138,10 @@
         intent: app_password
         expiring: false
         key: ${q config.sops.placeholder."jellyfin/ldap/bind_password"}
+    # the app password authentik made with the service account, replaced by ldap-bind
+    - model: authentik_core.token
+      identifiers: { identifier: ${q "service-account-${cfg.ldapBindUser}-password"} }
+      state: absent
   '';
 
   # the folders users sit under in the admin ui. authentik keeps its outpost accounts
