@@ -115,17 +115,20 @@
       attrs: { order: 10 }
   '';
 
-  # both ldap credentials set from sops, so neither originates in the admin ui. authentik
-  # names an outpost's api token after the outpost's pk. spliced in like the oidc secrets
+  # both ldap credentials set from sops, so neither originates in the admin ui. spliced in
+  # like the oidc secrets. the outpost was made in the admin ui, and authentik names its api
+  # token and service account after its pk. a token entry needs its user even to update it
+  ldapOutpostPk = "9a18bf25-4a1a-40bc-b61f-d82b99648e71";
   ldapSecretsBlueprint = ''
     version: 1
     metadata:
       name: ldap-secrets
     entries:
     - model: authentik_core.token
-      identifiers:
-        identifier: !Format [ak-outpost-%s-api, !Find [authentik_outposts.outpost, [name, ldap-outpost]]]
-      attrs: { key: ${q config.sops.placeholder."authentik/ldap_outpost/token"} }
+      identifiers: { identifier: ${q "ak-outpost-${ldapOutpostPk}-api"} }
+      attrs:
+        user: !Find [authentik_core.user, [username, ${q "ak-outpost-${lib.replaceStrings ["-"] [""] ldapOutpostPk}"}]]
+        key: ${q config.sops.placeholder."authentik/ldap_outpost/token"}
     - model: authentik_core.token
       identifiers: { identifier: ldap-bind }
       attrs:
