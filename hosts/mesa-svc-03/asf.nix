@@ -3,16 +3,11 @@
   lib,
   ...
 }: {
-  sops.secrets = {
-    "asf/tetra/username" = {
-      owner = "archisteamfarm";
-      group = "archisteamfarm";
-    };
-    "asf/tetra/password" = {
-      owner = "archisteamfarm";
-      group = "archisteamfarm";
-    };
-  };
+  sops.secrets = lib.genAttrs ["asf/tetra/username" "asf/tetra/password"] (_: {
+    owner = "archisteamfarm";
+    group = "archisteamfarm";
+    restartUnits = ["archisteamfarm.service"];
+  });
 
   services.archisteamfarm = {
     enable = true;
