@@ -181,6 +181,8 @@ in {
           config.lab.caddy.environmentSecrets);
       owner = "caddy";
       group = "caddy";
+      # caddy reads the environment only at start, a reload keeps the old token
+      restartUnits = ["caddy.service"];
     };
 
     systemd = {

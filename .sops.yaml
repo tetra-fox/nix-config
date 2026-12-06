@@ -113,6 +113,12 @@ creation_rules:
           - *user_tetra
           - *host_hara
           - *host_mesa_store_01
+  - path_regex: secrets/shared/caddy-cloudflare-token\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *host_mesa_edge_01
+          - *host_mesa_edge_02
   # one rule per host so no host decrypts another's secrets. no catch-all on purpose:
   # a file for an unlisted host fails closed
   - path_regex: secrets/mesa-svc-01\.yaml$
@@ -141,14 +147,6 @@ creation_rules:
     key_groups:
       - age:
           - *user_tetra
-  - path_regex: secrets/fairlane-edge-01\.yaml$
-    key_groups:
-      - age:
-          - *user_tetra
-  - path_regex: secrets/fairlane-edge-02\.yaml$
-    key_groups:
-      - age:
-          - *user_tetra
   - path_regex: secrets/mesa-mon-01\.yaml$
     key_groups:
       - age:
@@ -159,16 +157,6 @@ creation_rules:
       - age:
           - *user_tetra
           - *host_mesa_auth_01
-  - path_regex: secrets/mesa-edge-01\.yaml$
-    key_groups:
-      - age:
-          - *user_tetra
-          - *host_mesa_edge_01
-  - path_regex: secrets/mesa-edge-02\.yaml$
-    key_groups:
-      - age:
-          - *user_tetra
-          - *host_mesa_edge_02
   - path_regex: secrets/mesa-store-01\.yaml$
     key_groups:
       - age:
