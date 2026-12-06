@@ -68,12 +68,14 @@ in {
     ];
 
     sops = {
-      # sshKeyPaths defaults to the ed25519 key in services.openssh.hostKeys. the host holds
-      # both keys until its secrets file moves to the pq recipient
+      # sops-nix derives X25519 and gpg keys from the ssh host keys by default. no file is
+      # encrypted to those, and a fallback would hide a missing pq key
       age = {
         inherit keyFile;
+        sshKeyPaths = [];
         generateKey = false;
       };
+      gnupg.sshKeyPaths = [];
 
       defaultSopsFile = cfg.secretsFile;
     };

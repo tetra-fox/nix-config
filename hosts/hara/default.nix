@@ -45,7 +45,7 @@ in {
   boot.tmp.useTmpfs = true;
 
   # /etc is an erofs image under a writable overlay at /.rw-etc/upper, which holds the state
-  # nothing generates: ssh host keys (sops' age key), userborn's passwd/shadow, machine-id
+  # nothing generates: ssh host keys, userborn's passwd/shadow, machine-id
   system.etc.overlay.enable = true;
 
   # sched_ext scheduler tuned for interactive and game threads under load

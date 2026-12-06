@@ -12,7 +12,7 @@ in {
   options.lab.sshd.hostKeyDir = lib.mkOption {
     type = lib.types.str;
     default = "/etc/ssh";
-    description = "directory holding the host keys. sops derives the host's age key from the ed25519 one";
+    description = "directory holding the host keys";
   };
 
   config.users.users.${username}.openssh.authorizedKeys.keys =

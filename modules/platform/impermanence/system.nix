@@ -45,8 +45,7 @@ in {
 
     (lib.mkIf cfg.enable {
       # used in place on the volume instead of bound into /etc: userborn replaces passwd by
-      # rename, which a bind mount blocks, and the host key is there for sops as soon as
-      # the volume mounts
+      # rename, which a bind mount blocks
       services.userborn.passwordFilesLocation = etc;
       lab.sshd.hostKeyDir = "${etc}/ssh";
 
