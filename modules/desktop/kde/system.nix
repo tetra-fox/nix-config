@@ -19,15 +19,20 @@
   programs.kde-pim.enable = false;
 
   # meta+middle maximize toggle and meta+right raise, kwin finds it through QT_PLUGIN_PATH
-  environment.systemPackages = [(pkgs.callPackage ./_meta-click {})];
+  # plasma6.nix doesn't ship the oxygen style or decoration, only its icons
+  environment.systemPackages = [
+    (pkgs.callPackage ./_meta-click {})
+    pkgs.kdePackages.oxygen
+  ];
 
+  # union can't be excluded. plasma-workspace still puts its style plugin on
+  # QT_PLUGIN_PATH, and without share/union in the profile it segfaults kcm_style
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
     elisa
     khelpcenter
     krdp
     plasma-keyboard
     qtvirtualkeyboard
-    union
     aurorae
     qrca
   ];
