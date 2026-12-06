@@ -76,7 +76,7 @@ in {
     "networkmanager/puppygirlplaypen/psk"
     "networkmanager/fairlane/private_key"
     "networkmanager/fairlane/preshared_key"
-    "samba/password"
+    "samba/passwords/tetra"
     "nix/github_token"
   ] (_: {});
 
@@ -88,7 +88,7 @@ in {
     '';
     "samba-credentials".content = ''
       username=${username}
-      password=${secret "samba/password"}
+      password=${secret "samba/passwords/tetra"}
     '';
     "nix-access-tokens.conf" = {
       # flake evaluation runs as the user, so the user has to read it
