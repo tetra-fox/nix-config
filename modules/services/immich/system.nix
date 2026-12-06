@@ -63,6 +63,7 @@ in {
     sops.secrets."immich/oidc/client_secret" = lib.mkIf (cfg.oauth.clientId != null) {
       owner = config.services.immich.user;
       group = config.services.immich.group;
+      restartUnits = ["immich-server.service"];
     };
 
     users.users.immich.uid = cfg.uid;

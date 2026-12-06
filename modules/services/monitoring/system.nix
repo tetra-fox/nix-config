@@ -335,17 +335,18 @@ in {
           group = "grafana";
         };
       in {
-        "grafana/secret_key" = ownedByGrafana;
+        "grafana/secret_key" = ownedByGrafana // {restartUnits = ["grafana.service"];};
 
         # nixpkgs defaults this to "admin", and fairlane keeps the login form (no oauth).
         # grafana only reads it when creating the admin user, grafana-admin-password applies it after
-        "grafana/admin/password" = ownedByGrafana;
+        "grafana/admin/password" = ownedByGrafana // {restartUnits = ["grafana-admin-password.service"];};
 
         "telegram/bot_token" = lib.mkIf cfg.telegram.enable {};
         "telegram/chat_id" = lib.mkIf cfg.telegram.enable {};
       };
       # grafana interpolates these into the contact point
       sops.templates."grafana-telegram.env" = lib.mkIf cfg.telegram.enable {
+        restartUnits = ["grafana.service"];
         content = ''
           TELEGRAM_BOT_TOKEN=${config.sops.placeholder."telegram/bot_token"}
           TELEGRAM_CHAT_ID=${config.sops.placeholder."telegram/chat_id"}

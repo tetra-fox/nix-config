@@ -29,10 +29,14 @@ in {
       "sabnzbd/nzb_key" = {};
       # json array of objects keyed like sabnzbd's server config, e.g.
       #   [{"host":"news.example.com","port":563,"ssl":1,"username":"<u>","password":"<p>"}]
-      "sabnzbd/servers" = {owner = "sabnzbd";};
+      "sabnzbd/servers" = {
+        owner = "sabnzbd";
+        restartUnits = ["sabnzbd.service"];
+      };
     };
 
     sops.templates."sabnzbd-secrets.ini" = {
+      restartUnits = ["sabnzbd.service"];
       owner = "sabnzbd";
       content = ''
         [misc]

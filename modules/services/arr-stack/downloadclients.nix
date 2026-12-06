@@ -93,5 +93,6 @@
 in {
   config = {
     systemd.services = lib.mapAttrs' mkUnit arrs;
+    sops.secrets."sabnzbd/api_key".restartUnits = map (arr: "${arr}-downloadclients.service") (lib.attrNames arrs);
   };
 }

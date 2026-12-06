@@ -346,14 +346,16 @@ in {
       };
     };
 
-    # patroni reads these directly, per-role secrets go through LoadCredential
+    # patroni reads these directly, per-role secrets go through LoadCredential. patroni only
+    # sets superuser and replication at bootstrap, so a new value needs ALTER ROLE on the leader
+    # first and then a member-by-member restart, nothing here restarts it
     sops.secrets = lib.mkMerge [
       {
         "postgres/superuser/password" = lib.mkDefault {owner = "patroni";};
         "postgres/replication/password" = lib.mkDefault {owner = "patroni";};
       }
       (lib.mapAttrs' (_name: role:
-        lib.nameValuePair role.passwordSecret (lib.mkDefault {}))
+        lib.nameValuePair role.passwordSecret {restartUnits = ["patroni-role-reconcile.service"];})
       cfg.roles)
     ];
 

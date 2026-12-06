@@ -269,6 +269,7 @@ in {
       // lib.genAttrs (map oidcClientSecret oidcClients) (_: {});
 
     sops.templates = {
+      "authentik.env".restartUnits = ["podman-auth-server.service" "podman-auth-worker.service"];
       "authentik.env".content =
         ''
           AUTHENTIK_POSTGRESQL__PASSWORD=${config.sops.placeholder."postgres/roles/authentik/password"}
@@ -278,6 +279,7 @@ in {
           ${lib.toUpper name}_OIDC_CLIENT_SECRET=${config.sops.placeholder.${oidcClientSecret name}}
         '')
         oidcClients;
+      "authentik-ldap.env".restartUnits = ["podman-auth-ldap.service"];
       "authentik-ldap.env".content = "AUTHENTIK_TOKEN=${config.sops.placeholder."authentik/ldap_outpost/token"}\n";
     };
 

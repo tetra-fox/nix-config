@@ -11,9 +11,10 @@ in {
   sops.secrets."grafana/oidc/client_secret" = {
     owner = "grafana";
     group = "grafana";
+    restartUnits = ["grafana.service"];
   };
 
-  # same value as reseek/metrics/password in mesa-svc-01's sops file
+  # prometheus re-reads password_file on every scrape, so no restart
   sops.secrets."reseek/metrics/password".owner = "prometheus";
 
   lab = {

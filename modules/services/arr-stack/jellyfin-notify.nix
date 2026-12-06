@@ -87,7 +87,7 @@
 in {
   config = {
     # also declared by jellyfin-apikey, identical decls merge
-    sops.secrets."jellyfin/api_key" = {};
+    sops.secrets."jellyfin/api_key".restartUnits = map (arr: "${arr}-jellyfin-notify.service") (lib.attrNames arrs);
 
     systemd.services = lib.mapAttrs' mkUnit arrs;
   };

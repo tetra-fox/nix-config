@@ -14,7 +14,7 @@
   };
 in {
   config = {
-    sops.secrets."jellyfin/api_key" = {};
+    sops.secrets."jellyfin/api_key".restartUnits = ["jellyfin-apikey.service"];
 
     systemd.services.jellyfin-apikey = {
       description = "Set *arr API key in Jellyfin";

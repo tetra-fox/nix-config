@@ -95,11 +95,10 @@ in {
 
       networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [5432];
 
-      # mkDefault so a consumer redeclaring the same secret (e.g. for owner/group) wins
       sops.secrets =
         lib.mapAttrs' (
-          _name: role:
-            lib.nameValuePair role.passwordSecret (lib.mkDefault {})
+          name: role:
+            lib.nameValuePair role.passwordSecret {restartUnits = ["postgresql-set-${name}-password.service"];}
         )
         cfg.roles;
 
