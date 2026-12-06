@@ -8,6 +8,7 @@
     modules.platform.nixpkgs.system
     modules.cli.zsh.system
     modules.cli.nix-purge.system
+    modules.cli.sudo-keepalive.system
   ];
 
   # situational kit lives in modules/toolsets, imported per host
