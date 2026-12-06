@@ -27,8 +27,8 @@ entries:
     state: absent
 
   # every client here does an authorization code login. proxy providers reset their own
-  # grant types and mappings on save, so they aren't listed. client secrets come from
-  # authentik.env, see oidcClients in system.nix
+  # grant types and mappings on save, so they aren't listed. each !Env client secret is
+  # replaced with the sops value at activation, see oidcProvidersBlueprint in system.nix
   - model: authentik_providers_oauth2.oauth2provider
     id: provider-grafana
     identifiers: { name: Provider for Grafana }

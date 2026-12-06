@@ -32,9 +32,16 @@
   }) (lib.filter (r: lib.elem "forward_auth" r.middlewares) topo.routesInSite);
   q = builtins.toJSON;
 
-  # each secret reaches oidc-providers.yaml as <NAME>_OIDC_CLIENT_SECRET through authentik.env
+  # authentik applies a blueprint only when its file changes, so a secret read through !Env
+  # never reaches it after the first apply. the secrets are spliced into the file instead,
+  # and a new value means a new hash
   oidcClients = ["bambuddy" "grafana" "home_assistant" "immich" "proxmox" "reseek"];
   oidcClientSecret = name: "${name}/oidc/client_secret";
+  oidcProvidersBlueprint =
+    builtins.replaceStrings
+    (map (name: "!Env ${lib.toUpper name}_OIDC_CLIENT_SECRET") oidcClients)
+    (map (name: q config.sops.placeholder.${oidcClientSecret name}) oidcClients)
+    (builtins.readFile ./blueprints/oidc-providers.yaml);
 
   forwardAuthEntries = a: ''
     - model: authentik_providers_proxy.proxyprovider
@@ -155,6 +162,8 @@
     cp ${pathsBlueprint} $out/paths.yaml
     cp ${assetsBlueprint} $out/assets.yaml
     for f in $out/*.yaml; do yq e . "$f" > /dev/null; done
+    # mounted from its sops template instead, see oidcProvidersBlueprint
+    rm $out/oidc-providers.yaml
     # authentik escapes these when it embeds the brand css and never unescapes them
     if grep -n '[>&]' ${./assets/custom.css}; then
       echo "custom.css: > and & break once authentik embeds it" >&2
@@ -270,15 +279,16 @@ in {
 
     sops.templates = {
       "authentik.env".restartUnits = ["podman-auth-server.service" "podman-auth-worker.service"];
-      "authentik.env".content =
-        ''
-          AUTHENTIK_POSTGRESQL__PASSWORD=${config.sops.placeholder."postgres/roles/authentik/password"}
-          AUTHENTIK_SECRET_KEY=${config.sops.placeholder."authentik/secret_key"}
-        ''
-        + lib.concatMapStrings (name: ''
-          ${lib.toUpper name}_OIDC_CLIENT_SECRET=${config.sops.placeholder.${oidcClientSecret name}}
-        '')
-        oidcClients;
+      "authentik.env".content = ''
+        AUTHENTIK_POSTGRESQL__PASSWORD=${config.sops.placeholder."postgres/roles/authentik/password"}
+        AUTHENTIK_SECRET_KEY=${config.sops.placeholder."authentik/secret_key"}
+      '';
+      # the worker runs as 1000. discovery on its startup sees the new hash and applies it
+      "authentik-oidc-providers.yaml" = {
+        uid = 1000;
+        restartUnits = ["podman-auth-worker.service"];
+        content = oidcProvidersBlueprint;
+      };
       "authentik-ldap.env".restartUnits = ["podman-auth-ldap.service"];
       "authentik-ldap.env".content = "AUTHENTIK_TOKEN=${config.sops.placeholder."authentik/ldap_outpost/token"}\n";
     };
@@ -311,6 +321,7 @@ in {
             authentikTemplatesVol
             "${blueprintsDir}:/blueprints/custom:ro"
             "${config.sops.secrets."authentik/users_blueprint".path}:/blueprints/private/users.yaml:ro"
+            "${config.sops.templates."authentik-oidc-providers.yaml".path}:/blueprints/private/oidc-providers.yaml:ro"
           ];
         };
 
