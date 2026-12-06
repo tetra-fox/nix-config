@@ -370,6 +370,8 @@ in {
           "wg.conf" = {
             content = wgConfTemplate;
             mode = "0400";
+            # the arr units are bound to wg, so they cycle with it and never run without the tunnel
+            restartUnits = ["${vpnNs}.service"];
           };
         }
         // lib.mapAttrs' (name: svc:
