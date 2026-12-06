@@ -75,6 +75,7 @@ in {
   sops.secrets = lib.genAttrs [
     "networkmanager/puppygirlplaypen/psk"
     "networkmanager/fairlane/private_key"
+    "networkmanager/fairlane/preshared_key"
     "samba/password"
     "nix/github_token"
   ] (_: {});
@@ -83,6 +84,7 @@ in {
     "nm.env".content = ''
       PUPPYGIRLPLAYPEN_PSK=${secret "networkmanager/puppygirlplaypen/psk"}
       FAIRLANE_WG_PRIVATE_KEY=${secret "networkmanager/fairlane/private_key"}
+      FAIRLANE_WG_PSK=${secret "networkmanager/fairlane/preshared_key"}
     '';
     "samba-credentials".content = ''
       username=${username}
@@ -177,6 +179,11 @@ in {
             "wireguard-peer.ftaCyjMGvM5td69yufR94zSL92ZxUiRrRRtJkfmC7wc=" = {
               endpoint = "fairlane.tetra.cool:51820";
               allowed-ips = "0.0.0.0/0;";
+              # a symmetric key mixed into the handshake, so a recorded session stays sealed
+              # even once the curve25519 exchange can be broken
+              preshared-key = "$FAIRLANE_WG_PSK";
+              # 0: stored in the profile, not asked of a secret agent
+              preshared-key-flags = 0;
             };
             ipv4 = {
               method = "manual";
