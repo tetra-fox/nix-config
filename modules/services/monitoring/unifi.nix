@@ -32,6 +32,7 @@ in {
     sops.secrets."unpoller/password" = {
       owner = "unpoller-exporter";
       group = "unpoller-exporter";
+      restartUnits = ["prometheus-unpoller-exporter.service"];
     };
 
     # controller side: "Local Only User", limited admin / view only
