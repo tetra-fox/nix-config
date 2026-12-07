@@ -1,15 +1,31 @@
-{pkgs, ...}: {
+{pkgs, ...}: let
+  obs = pkgs.obs-studio.override {
+    cudaSupport = true;
+  };
+in {
   programs.obs-studio = {
     enable = true;
 
-    package = pkgs.obs-studio.override {
-      cudaSupport = true;
-    };
+    package = obs;
 
     plugins = with pkgs.obs-studio-plugins; [
       obs-pipewire-audio-capture
       obs-vkcapture
+      pkgs.obs-kwin-capture
       wlrobs
     ];
   };
+
+  # obs-kwin-capture looks for this entry in XDG_DATA_DIRS before writing its
+  # own into ~/.local/share/applications. Exec has to be the binary obs runs as
+  home.packages = [
+    (pkgs.writeTextDir "share/applications/org.codeberg.marvin1099.obskwin.desktop" ''
+      [Desktop Entry]
+      Type=Application
+      Name=OBS KWin screencast permission
+      Exec=${obs}/bin/.obs-wrapped
+      X-KDE-Wayland-Interfaces=zkde_screencast_unstable_v1
+      NoDisplay=true
+    '')
+  ];
 }
