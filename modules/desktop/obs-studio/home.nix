@@ -19,7 +19,7 @@ in {
   # obs-kwin-capture looks for this entry in XDG_DATA_DIRS before writing its
   # own into ~/.local/share/applications. Exec has to be the binary obs runs as
   home.packages = [
-    (pkgs.writeTextDir "share/applications/org.codeberg.marvin1099.obskwin.desktop" ''
+    (pkgs.writeTextDir "share/applications/org.codeberg.marvin1099.obskwin.kwin.desktop" ''
       [Desktop Entry]
       Type=Application
       Name=OBS KWin screencast permission
