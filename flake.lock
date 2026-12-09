@@ -19,6 +19,24 @@
         "type": "github"
       }
     },
+    "activated": {
+      "inputs": {
+        "ci": "ci"
+      },
+      "locked": {
+        "lastModified": 1796816088,
+        "narHash": "sha256-P4I+WU5UuEaHtEJumGA+EfmbHl2ryZx59UdGq1BdFCE=",
+        "owner": "tetra-fox",
+        "repo": "activated",
+        "rev": "e9eb8d2492c10fe67b0f45ae97cd0a2f23573a68",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tetra-fox",
+        "repo": "activated",
+        "type": "github"
+      }
+    },
     "agent-skills": {
       "inputs": {
         "nixpkgs": [
@@ -41,7 +59,7 @@
     },
     "apple-fonts": {
       "inputs": {
-        "ci": "ci",
+        "ci": "ci_2",
         "nixpkgs": "nixpkgs_2",
         "ny": "ny",
         "sf-arabic": "sf-arabic",
@@ -222,6 +240,27 @@
     },
     "ci": {
       "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1796678619,
+        "narHash": "sha256-LrHUPSshGLtf/kV/rOiNK1IuY6pHtcq+bKGY+KH+wHQ=",
+        "owner": "tetra-fox",
+        "repo": "ci",
+        "rev": "4a7f613e52ac0c809e4419fd927a01fde85930b0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tetra-fox",
+        "repo": "ci",
+        "type": "github"
+      }
+    },
+    "ci_2": {
+      "inputs": {
         "blueprint": "blueprint",
         "nixpkgs": [
           "apple-fonts",
@@ -242,12 +281,12 @@
         "type": "github"
       }
     },
-    "ci_2": {
+    "ci_3": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_2"
+        "rust-overlay": "rust-overlay_3"
       },
       "locked": {
         "lastModified": 1795917027,
@@ -263,10 +302,10 @@
         "type": "github"
       }
     },
-    "ci_3": {
+    "ci_4": {
       "inputs": {
         "nixpkgs": "nixpkgs_4",
-        "rust-overlay": "rust-overlay_3"
+        "rust-overlay": "rust-overlay_4"
       },
       "locked": {
         "lastModified": 1795917027,
@@ -775,7 +814,7 @@
           "nixpkgs"
         ],
         "pre-commit": "pre-commit",
-        "rust-overlay": "rust-overlay"
+        "rust-overlay": "rust-overlay_2"
       },
       "locked": {
         "lastModified": 1790423250,
@@ -1200,7 +1239,7 @@
     },
     "nowplaying": {
       "inputs": {
-        "ci": "ci_2"
+        "ci": "ci_3"
       },
       "locked": {
         "lastModified": 1796272053,
@@ -1387,7 +1426,7 @@
     },
     "reseek": {
       "inputs": {
-        "ci": "ci_3",
+        "ci": "ci_4",
         "crane": "crane_2",
         "home-manager": [
           "home-manager"
@@ -1410,6 +1449,7 @@
     "root": {
       "inputs": {
         "ableton-linux": "ableton-linux",
+        "activated": "activated",
         "agent-skills": "agent-skills",
         "apple-fonts": "apple-fonts",
         "artcraft": "artcraft",
@@ -1458,6 +1498,28 @@
     "rust-overlay": {
       "inputs": {
         "nixpkgs": [
+          "activated",
+          "ci",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796151532,
+        "narHash": "sha256-63hPYv/hYH04y0RhFwlmJSgnT9QKLQ26Uza3GWH0x5U=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "5543c39be2dcdd4e126736a764789e7ed7af4f74",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_2": {
+      "inputs": {
+        "nixpkgs": [
           "lanzaboote",
           "nixpkgs"
         ]
@@ -1476,7 +1538,7 @@
         "type": "github"
       }
     },
-    "rust-overlay_2": {
+    "rust-overlay_3": {
       "inputs": {
         "nixpkgs": [
           "nowplaying",
@@ -1498,7 +1560,7 @@
         "type": "github"
       }
     },
-    "rust-overlay_3": {
+    "rust-overlay_4": {
       "inputs": {
         "nixpkgs": [
           "reseek",
@@ -1520,7 +1582,7 @@
         "type": "github"
       }
     },
-    "rust-overlay_4": {
+    "rust-overlay_5": {
       "inputs": {
         "nixpkgs": [
           "yazi",
@@ -1793,11 +1855,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796610717,
-        "narHash": "sha256-GorRjx2WJntq8ohVL/GtaSIZXFzksnpJ3Ha4I6P8PqI=",
+        "lastModified": 1796815294,
+        "narHash": "sha256-VpPHok3zaGspZZUlQ/CH9CS6Xw+AJ2Acbnke8rmd/Z4=",
         "owner": "tetra-fox",
         "repo": "nurpkgs",
-        "rev": "f7e2795bb58713f5a3861aa1ae87c4e5328443b4",
+        "rev": "50abf78982a3d88e8ddc07bbff6cf48cf1fdf153",
         "type": "github"
       },
       "original": {
@@ -1947,7 +2009,7 @@
       "inputs": {
         "flake-utils": "flake-utils_3",
         "nixpkgs": "nixpkgs_5",
-        "rust-overlay": "rust-overlay_4"
+        "rust-overlay": "rust-overlay_5"
       },
       "locked": {
         "lastModified": 1796286825,

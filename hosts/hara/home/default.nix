@@ -21,6 +21,7 @@ in {
     modules.profiles.workstation.home
 
     modules.cli.opencode.home
+    modules.desktop.activated.home
     modules.desktop.catppuccin.home
     modules.desktop.dolphin.home
     modules.desktop.hyprland.home

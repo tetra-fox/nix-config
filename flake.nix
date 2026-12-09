@@ -113,6 +113,10 @@
       url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    activated = {
+      url = "github:tetra-fox/activated";
+      inputs.ci.inputs.nixpkgs.follows = "nixpkgs";
+    };
     zsh-patina = {
       url = "github:michel-kraemer/zsh-patina";
       # only used on 26.05-darwin, which lacks zsh-patina. unstable errors on x86_64-darwin
