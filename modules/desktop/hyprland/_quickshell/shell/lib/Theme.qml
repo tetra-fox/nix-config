@@ -65,8 +65,6 @@ QtObject {
     readonly property int radiusMd: 4
     readonly property int radiusLg: 6
 
-    readonly property bool activateWindows: true
-
     readonly property real barInactiveOpacity: 0.3
     readonly property int barHeight: 30
     readonly property int barVPad: 4

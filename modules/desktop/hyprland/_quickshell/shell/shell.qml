@@ -192,7 +192,5 @@ ShellRoot {
         id: switcher
     }
 
-    ActivateWindows {}
-
     ScreencopyPrewarm {}
 }
