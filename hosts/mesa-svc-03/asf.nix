@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  fleet,
   ...
 }: {
   sops.secrets = lib.genAttrs ["asf/tetra/username" "asf/tetra/password"] (_: {
@@ -63,7 +64,5 @@
   };
 
   # match KnownNetworks, there's no IPCPassword behind asf's own subnet check
-  networking.firewall.extraInputRules = ''
-    ip saddr ${config.lab.net.trustedCidr} tcp dport 1242 accept
-  '';
+  networking.firewall.extraInputRules = fleet.allow-from [config.lab.net.trustedCidr] [1242];
 }
