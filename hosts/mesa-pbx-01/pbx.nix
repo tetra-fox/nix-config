@@ -54,10 +54,13 @@
     "Goto(s,listen)"
   ];
   # asterisk restarts a program that exits, but can crash reloading music on hold while it is
-  # down, so this keeps retrying the stream instead of exiting
+  # down, so this keeps retrying the stream instead of exiting.
+  # the stream is receive-only, so a peer that vanishes (the edge vip moving) sends no reset
+  # and only a read timeout ends the connection. rw_timeout is in microseconds
   radioHold = pkgs.writeShellScript "fc05-hold" ''
     while true; do
       ${lib.getExe pkgs.ffmpeg-headless} -nostdin -loglevel error \
+        -rw_timeout 10000000 \
         -i https://${radio.subdomain}.${site.domain}/${radio.mount} \
         -f s16le -ar 16000 -ac 1 -
       ${pkgs.coreutils}/bin/sleep 5
