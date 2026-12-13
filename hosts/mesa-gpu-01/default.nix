@@ -24,8 +24,9 @@ in {
   services.ollama = {
     enable = true;
     package = pkgs.ollama-cuda;
-    # no auth on ollama's api, so it listens east-west and only HAOS gets through the firewall
-    host = config.lab.site.internalIp;
+    # HAOS comes in east-west and the trusted vlan over the server vlan, and ollama binds one address.
+    # its api has no auth, so the firewall rule below is the only gate
+    host = "0.0.0.0";
     environmentVariables = {
       # keep the model in vram so voice commands don't wait on a reload
       OLLAMA_KEEP_ALIVE = "-1";
@@ -74,7 +75,7 @@ in {
       DynamicUser = true;
     };
     script = ''
-      api=http://${config.services.ollama.host}:${toString config.services.ollama.port}/api
+      api=http://127.0.0.1:${toString config.services.ollama.port}/api
       # ollama.service is Type=exec, so it counts as started before the api listens
       until curl -sf "$api/version" >/dev/null; do sleep 1; done
       # pulled here, not via loadModels: the loader is Type=exec and returns before the pull ends.
@@ -109,7 +110,10 @@ in {
     '';
   };
 
-  networking.firewall.extraInputRules = fleet.allow-from [config.lab.appliances.haosIp] [config.services.ollama.port whisperPort];
+  networking.firewall.extraInputRules = lib.concatLines [
+    (fleet.allow-from [config.lab.appliances.haosIp] [config.services.ollama.port whisperPort])
+    (fleet.allow-from [config.lab.net.trustedCidr] [config.services.ollama.port])
+  ];
 
   lab = {
     site = {
