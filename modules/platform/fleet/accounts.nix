@@ -1,0 +1,24 @@
+# class-agnostic, unlike system.nix: darwin hosts and the home-manager ssh client read these too
+{lib, ...}: {
+  options.lab = {
+    user = lib.mkOption {
+      type = lib.types.str;
+      description = "login of the human account the profiles and home-manager configure on this host";
+      example = "admin";
+    };
+
+    fleet = {
+      user = lib.mkOption {
+        type = lib.types.str;
+        description = "login of the admin account on every fleet server";
+        example = "admin";
+      };
+
+      sites = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        description = "site prefix of every hosts/<site>-<role>-NN dir";
+        example = ["mesa" "fairlane"];
+      };
+    };
+  };
+}

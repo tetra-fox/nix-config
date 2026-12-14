@@ -57,7 +57,7 @@
     path = ../hosts + "/${name}";
     tags = [(fleet.site-prefix name)];
     specialArgs.username = serverUsername;
-    modules = quirks name;
+    modules = quirks name ++ [{lab.user = serverUsername;}];
   };
 in {
   # a tag with no modules/sites/<tag>.nix should fail eval
@@ -68,6 +68,16 @@ in {
   shared = {
     inherit specialArgs;
     modules = [
+      modules.platform.fleet.accounts
+      {
+        lab = {
+          user = lib.mkDefault username;
+          fleet = {
+            user = serverUsername;
+            sites = lib.unique (map fleet.site-prefix serverNames);
+          };
+        };
+      }
       # not specialArgs, so `self` doesn't leak into home-manager
       {_module.args.nixosConfigurations = inputs.self.nixosConfigurations;}
       ({config, ...}: {
