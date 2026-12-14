@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  shared,
   ...
 }: let
   common = import ./_common.nix;
@@ -15,7 +14,7 @@ in {
   };
 
   config.users.users.${config.lab.user}.openssh.authorizedKeys.keys =
-    common.keyringKeys lib shared.keyring;
+    common.keyringKeys lib;
 
   config.services.openssh = {
     enable = true;

@@ -15,10 +15,6 @@
   specialArgs = {
     inherit modules fleet;
     inherit (fleet) caps;
-    shared = {
-      wallpapers = ../shared/wallpapers;
-      keyring = ../shared/keyring;
-    };
   };
 
   # each overlays/ file is `inputs: final: prev: {...}`

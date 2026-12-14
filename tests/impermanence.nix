@@ -8,10 +8,7 @@
 }: {
   name = "impermanence";
 
-  node.specialArgs = {
-    inherit modules inputs;
-    shared.keyring = ../shared/keyring;
-  };
+  node.specialArgs = {inherit modules inputs;};
 
   nodes.machine = {lib, ...}: {
     imports = [

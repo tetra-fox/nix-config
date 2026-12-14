@@ -3,7 +3,6 @@
 {
   config,
   lib,
-  shared,
   ...
 }: let
   common = import ./_common.nix;
@@ -31,7 +30,7 @@ in {
   # not via home-manager: ~/.ssh/authorized_keys would symlink into the group-writable
   # store, and StrictModes refuses it
   users.users.${config.lab.user}.openssh.authorizedKeys.keys =
-    common.keyringKeys lib shared.keyring;
+    common.keyringKeys lib;
 
   # keep Remote Login on; launchctl instead of systemsetup so activation
   # doesn't need Full Disk Access

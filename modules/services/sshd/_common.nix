@@ -1,7 +1,9 @@
 # shared by system.nix and darwin.nix
-{
+let
+  keyring = ../../../shared/keyring;
+in {
   # every .pub in the shared keyring gets shell
-  keyringKeys = lib: keyring:
+  keyringKeys = lib:
     map (f: lib.fileContents (keyring + "/${f}"))
     (lib.filter (lib.hasSuffix ".pub")
       (builtins.attrNames (builtins.readDir keyring)));
