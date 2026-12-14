@@ -5,7 +5,7 @@
   config,
   lib,
   topo,
-  caps,
+  fleet,
   ...
 }: let
   cfg = config.lab.immich;
@@ -50,7 +50,7 @@ in {
       }
     ];
 
-    lab.topology.provides = [caps.immich.name];
+    lab.topology.provides = [fleet.caps.immich.name];
     # uploads are one request per asset, this is the only body cap in the path
     lab.topology.routes = [
       {

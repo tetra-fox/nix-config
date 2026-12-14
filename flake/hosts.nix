@@ -14,7 +14,6 @@
 
   specialArgs = {
     inherit modules fleet;
-    inherit (fleet) caps;
   };
 
   # each overlays/ file is `inputs: final: prev: {...}`

@@ -3,7 +3,7 @@
   config,
   lib,
   pkgs,
-  caps,
+  fleet,
   ...
 }: let
   cfg = config.lab.bind;
@@ -201,7 +201,7 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    lab.topology.provides = [caps.dns.name];
+    lab.topology.provides = [fleet.caps.dns.name];
 
     services.bind = {
       enable = true;

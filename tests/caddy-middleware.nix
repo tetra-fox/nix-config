@@ -4,7 +4,6 @@
 {
   modules,
   fleet,
-  caps,
 }: let
   hostNames = {
     edge = "testsite-edge-01";
@@ -29,7 +28,7 @@
 in {
   name = "caddy-middleware";
 
-  node.specialArgs = {inherit modules fleet caps;};
+  node.specialArgs = {inherit modules fleet;};
 
   # the 1G default is 3x what this uses, too much for small runners
   defaults.virtualisation.memorySize = 512;

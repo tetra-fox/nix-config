@@ -6,7 +6,6 @@
   nixosConfigurations,
   fleet,
   topo,
-  caps,
   ...
 }: let
   siteData = config.lab.site.dataDir;
@@ -15,8 +14,8 @@
 
   selfIp = config.lab.site.internalIp;
 
-  haNodeNames = topo.hostsProviding caps.dbHaNode.name;
-  haNodeIps = topo.ipsProviding caps.dbHaNode.name;
+  haNodeNames = topo.hostsProviding fleet.caps.dbHaNode.name;
+  haNodeIps = topo.ipsProviding fleet.caps.dbHaNode.name;
   otherNodeIps = lib.filter (ip: ip != selfIp) haNodeIps;
 
   # lets the assertion name the host, instead of a null coercion error mid-string

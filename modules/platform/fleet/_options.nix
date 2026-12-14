@@ -1,7 +1,7 @@
 # fleet-wide, not per site: the topology layer and colmena read these on every host
 {
   lib,
-  caps,
+  fleet,
   ...
 }: {
   options.lab = {
@@ -9,7 +9,7 @@
       # gate on a plain input, never a derived value, or the cross-host read can cycle
       provides = lib.mkOption {
         # a name outside caps.nix fails here at the producer
-        type = lib.types.listOf (lib.types.enum (map (c: c.name) (lib.attrValues caps)));
+        type = lib.types.listOf (lib.types.enum (map (c: c.name) (lib.attrValues fleet.caps)));
         default = [];
         example = ["db-server" "db-client"];
       };

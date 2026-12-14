@@ -1,7 +1,7 @@
 {
   config,
   lib,
-  caps,
+  fleet,
   ...
 }: {
   imports = [./apikey.nix ./ldap.nix];
@@ -21,7 +21,7 @@
   };
 
   config = {
-    lab.topology.provides = [caps.media.name];
+    lab.topology.provides = [fleet.caps.media.name];
     lab.topology.routes = [
       {
         inherit (config.lab.jellyfin) host port;

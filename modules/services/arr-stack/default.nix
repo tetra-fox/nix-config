@@ -5,7 +5,7 @@
   inputs,
   modules,
   topo,
-  caps,
+  fleet,
   ...
 }: let
   siteData = config.lab.site.dataDir;
@@ -262,7 +262,7 @@ in {
     {
       lab = {
         topology = {
-          provides = [caps.arr.name];
+          provides = [fleet.caps.arr.name];
 
           # netns arrs are DNAT'd (forward chain), scoped by allowedIngress instead of the
           # input firewall. sabnzbd is outside the netns

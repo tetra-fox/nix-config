@@ -4,7 +4,6 @@
 {
   modules,
   fleet,
-  caps,
 }: let
   hostNames = {
     edge1 = "testsite-edge-01";
@@ -44,7 +43,7 @@
 in {
   name = "edge-vip-failover";
 
-  node.specialArgs = {inherit modules fleet caps;};
+  node.specialArgs = {inherit modules fleet;};
 
   nodes = {
     edge1 = mkEdge "testsite-edge-01" "192.168.2.1";

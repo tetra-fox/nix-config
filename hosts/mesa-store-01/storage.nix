@@ -13,7 +13,6 @@
   pkgs,
   fleet,
   topo,
-  caps,
   ...
 }: let
   svcIp = topo.mediaHostIp;
@@ -163,7 +162,7 @@ in {
       accounts = ["tetra" "lori"];
     };
     site.dataDirGroup = config.lab.media.group;
-    topology.provides = [caps.storage.name];
+    topology.provides = [fleet.caps.storage.name];
     backup.restic.datasets = protectedDatasets;
   };
 

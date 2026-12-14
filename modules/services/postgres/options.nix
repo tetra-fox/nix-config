@@ -4,16 +4,15 @@
   lib,
   pkgs,
   fleet,
-  caps,
   ...
 }: let
   cfg = config.lab.postgres;
 in {
   # from the plain enable flags, so topology finds db hosts without importing the server or HA module
   config.lab.topology.provides =
-    lib.optional cfg.server.enable caps.dbServer.name
-    ++ lib.optional cfg.ha.enable caps.dbHaNode.name
-    ++ lib.optional cfg.client.enable caps.dbClient.name;
+    lib.optional cfg.server.enable fleet.caps.dbServer.name
+    ++ lib.optional cfg.ha.enable fleet.caps.dbHaNode.name
+    ++ lib.optional cfg.client.enable fleet.caps.dbClient.name;
 
   # a role, so both the single-server unit and the HA reconcile create it
   config.lab.postgres.roles = lib.mkIf cfg.admin.enable {

@@ -2,7 +2,6 @@
 {
   modules,
   fleet,
-  caps,
 }: let
   hostNames = {
     db1 = "testsite-db-01";
@@ -59,7 +58,7 @@
 in {
   name = "db-failover";
 
-  node.specialArgs = {inherit modules fleet caps;};
+  node.specialArgs = {inherit modules fleet;};
 
   nodes = {
     db1 = mkDb "testsite-db-01" dbIps.db1;

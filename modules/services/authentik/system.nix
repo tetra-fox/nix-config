@@ -4,7 +4,7 @@
   pkgs,
   modules,
   topo,
-  caps,
+  fleet,
   ...
 }: let
   siteData = config.lab.site.dataDir;
@@ -273,7 +273,7 @@ in {
     lab = {
       topology = {
         # authLdap has no nix consumer, jellyfin's ldap plugin is configured by hand
-        provides = [caps.authServer.name caps.authLdap.name];
+        provides = [fleet.caps.authServer.name fleet.caps.authLdap.name];
         routes = [
           {
             host = authHost;

@@ -5,7 +5,6 @@
   config,
   fleet,
   topo,
-  caps,
   ...
 }: let
   svcIp = topo.mediaHostIp;
@@ -46,7 +45,7 @@ in {
     options = ["defaults" "noatime" "nofail" "commit=60"];
   };
 
-  lab.topology.provides = [caps.storage.name];
+  lab.topology.provides = [fleet.caps.storage.name];
 
   services.nfs.server = {
     enable = true;

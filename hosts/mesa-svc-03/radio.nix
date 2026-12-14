@@ -1,7 +1,6 @@
 # furryconvention2005's archive on shuffle forever, as an icy mp3 stream. liquidsoap's harbor
 # serves listeners itself, so there is no icecast and no source password
 {
-  caps,
   config,
   fleet,
   pkgs,
@@ -92,7 +91,7 @@
   '';
 in {
   lab.topology = {
-    provides = [caps.radio.name];
+    provides = [fleet.caps.radio.name];
     routes = [
       {
         host = "${radio.subdomain}.${config.lab.site.domain}";

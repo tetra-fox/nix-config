@@ -4,9 +4,8 @@
   inputs,
   modules,
   fleet,
-  caps,
 }: let
-  deps = {inherit modules fleet caps;};
+  deps = {inherit modules fleet;};
 in {
   edge-vip-failover = pkgs.testers.runNixOSTest (import ./edge-vip.nix deps);
   db-failover = pkgs.testers.runNixOSTest (import ./db-failover.nix deps);

@@ -1,5 +1,5 @@
 {
-  caps,
+  fleet,
   config,
   lib,
   pkgs,
@@ -69,7 +69,7 @@
 in {
   imports = [inputs.asterix.nixosModules.default];
 
-  lab.topology.provides = [caps.pbx.name];
+  lab.topology.provides = [fleet.caps.pbx.name];
 
   # astdb, voicemail
   environment.persistence.main.directories = ["/var/lib/asterisk"];

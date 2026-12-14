@@ -5,7 +5,7 @@
   pkgs,
   nixosConfigurations,
   topo,
-  caps,
+  fleet,
   ...
 }: let
   siteData = config.lab.site.dataDir;
@@ -99,7 +99,7 @@
     lib.sort (a: b: a < b)
     (lib.filter (ip: ip != null)
       (map (name: nixosConfigurations.${name}.config.lab.site.hostIp or null)
-        (topo.hostsProviding caps.edge.name)));
+        (topo.hostsProviding fleet.caps.edge.name)));
   otherEdgeServerIps = lib.filter (ip: ip != selfServerIp) allEdgeServerIps;
   selfEdgeIdx = lib.lists.findFirstIndex (i: i == selfServerIp) 0 allEdgeServerIps;
 in {
@@ -164,7 +164,7 @@ in {
   };
 
   config = {
-    lab.topology.provides = [caps.edge.name];
+    lab.topology.provides = [fleet.caps.edge.name];
 
     services.caddy = {
       enable = true;

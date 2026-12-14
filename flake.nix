@@ -234,7 +234,6 @@
         # vm tests need kvm
         checks = lib.mkIf (system == "x86_64-linux") (import ./tests {
           inherit pkgs inputs modules fleet;
-          inherit (fleet) caps;
         });
         # not inputs': nurpkgs has no x86_64-darwin output and the throwing accessor
         # breaks every `nix <cmd> .#...` on the mac

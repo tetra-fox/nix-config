@@ -6,7 +6,6 @@
   modules,
   fleet,
   topo,
-  caps,
   ...
 }: let
   siteData = config.lab.site.dataDir;
@@ -321,7 +320,7 @@ in {
         }
       ];
 
-      lab.topology.provides = [caps.monitoring.name];
+      lab.topology.provides = [fleet.caps.monitoring.name];
       lab.topology.routes = [
         {
           host = statsFqdn;
