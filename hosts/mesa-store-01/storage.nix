@@ -14,7 +14,6 @@
   fleet,
   topo,
   caps,
-  username,
   ...
 }: let
   svcIp = topo.mediaHostIp;
@@ -203,7 +202,7 @@ in {
       browseable = "yes";
       "read only" = "no";
       "valid users" = "@users";
-      "write list" = username;
+      "write list" = config.lab.user;
       "create mask" = "0664";
       "directory mask" = "0775";
       "force group" = config.lab.media.group;

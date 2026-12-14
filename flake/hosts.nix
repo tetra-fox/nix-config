@@ -19,7 +19,7 @@
     (lib.attrNames (builtins.readDir ../hosts));
 
   specialArgs = {
-    inherit username serverUsername identity modules fleet;
+    inherit serverUsername identity modules fleet;
     inherit (fleet) caps;
     # the ssh client turns these into per-site Host blocks
     fleetSites = lib.unique (map fleet.site-prefix serverNames);
@@ -56,7 +56,6 @@
   server = name: {
     path = ../hosts + "/${name}";
     tags = [(fleet.site-prefix name)];
-    specialArgs.username = serverUsername;
     modules = quirks name ++ [{lab.user = serverUsername;}];
   };
 in {

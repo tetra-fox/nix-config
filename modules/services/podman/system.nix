@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  username,
   modules,
   ...
 }: let
@@ -58,7 +57,7 @@ in {
       timerConfig.OnCalendar = ["" "12:00"];
     };
 
-    users.users.${username}.extraGroups = ["podman"];
+    users.users.${config.lab.user}.extraGroups = ["podman"];
 
     # containers reach native host services without those ports opening to the LAN
     networking.firewall.trustedInterfaces = ["podman0"];

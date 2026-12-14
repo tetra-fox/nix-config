@@ -1,10 +1,10 @@
 # the workstation's terminal half for a nixos-wsl guest. windows owns the desktop, the
 # network and the hardware
 {
+  config,
   lib,
   modules,
   pkgs,
-  username,
   ...
 }: {
   imports = [
@@ -20,7 +20,7 @@
   ];
 
   # usb serial devices attached through usbip, uaccess doesn't tag tty devices
-  users.users.${username}.extraGroups = ["dialout"];
+  users.users.${config.lab.user}.extraGroups = ["dialout"];
 
   time.timeZone = "America/Los_Angeles";
 

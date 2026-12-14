@@ -1,8 +1,8 @@
 {
+  config,
   lib,
   modules,
   pkgs,
-  username,
   ...
 }: {
   imports = [
@@ -32,7 +32,7 @@
   # loopback grafana at http://localhost:3000 as a resource monitor
   lab.monitoring.local.enable = lib.mkDefault true;
 
-  users.users.${username} = {
+  users.users.${config.lab.user} = {
     isNormalUser = true;
     # video: backlight brightness nodes. dialout: usb serial for flashing microcontrollers,
     # uaccess doesn't tag tty devices

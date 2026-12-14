@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   modules,
-  username,
   ...
 }: {
   imports = [
@@ -20,7 +20,7 @@
 
   lab.logging.enable = true;
 
-  home-manager.users.${username}.imports = [modules.profiles.server.home];
+  home-manager.users.${config.lab.user}.imports = [modules.profiles.server.home];
 
   # every server disk shares one thin pool with little headroom, so gc and fstrim nightly
   # to hand freed blocks back the same day. see SCHEDULE.md

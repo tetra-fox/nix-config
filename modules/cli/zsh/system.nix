@@ -1,9 +1,9 @@
 {
+  config,
   pkgs,
-  username,
   ...
 }: {
-  users.users.${username}.shell = pkgs.zsh;
+  users.users.${config.lab.user}.shell = pkgs.zsh;
 
   environment.pathsToLink = ["/share/zsh"];
 

@@ -1,5 +1,4 @@
 {
-  username,
   config,
   lib,
   pkgs,
@@ -32,7 +31,7 @@ in {
 
       policies.ExtensionSettings = extensionPolicy;
 
-      profiles.${username} = {
+      profiles.${config.home.username} = {
         id = 0;
         isDefault = true;
 

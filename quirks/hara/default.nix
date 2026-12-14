@@ -1,4 +1,4 @@
-{username, ...}: {
+{config, ...}: {
   imports = [
     ./hardware-configuration.nix
     ./acpi-thermal-shutdown-fix.nix
@@ -12,7 +12,7 @@
     ./windows-systemd-boot-entry.nix
   ];
 
-  home-manager.users.${username}.imports = [
+  home-manager.users.${config.lab.user}.imports = [
     ./hyprland-display-configuration.nix
     ./pointer.nix
   ];

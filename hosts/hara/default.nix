@@ -3,7 +3,6 @@
   lib,
   modules,
   pkgs,
-  username,
   ...
 }: let
   secret = name: config.sops.placeholder.${name};
@@ -27,7 +26,7 @@ in {
     modules.services.ollama.system
   ];
 
-  home-manager.users.${username}.imports = [./home];
+  home-manager.users.${config.lab.user}.imports = [./home];
 
   lab = {
     # nvidia doesn't hand the DDC/CI bus to ddcci_backlight, so force the attach
@@ -87,12 +86,12 @@ in {
       FAIRLANE_WG_PSK=${secret "networkmanager/fairlane/preshared_key"}
     '';
     "samba-credentials".content = ''
-      username=${username}
+      username=${config.lab.user}
       password=${secret "samba/passwords/tetra"}
     '';
     "nix-access-tokens.conf" = {
       # flake evaluation runs as the user, so the user has to read it
-      owner = username;
+      owner = config.lab.user;
       content = ''
         access-tokens = github.com=${secret "nix/github_token"}
       '';
@@ -113,7 +112,7 @@ in {
         "vers=3.1.1"
         # the server requires encryption
         "seal"
-        "uid=${username}"
+        "uid=${config.lab.user}"
         "gid=users"
         "nofail"
         # caps mount and unmount, so a dead store box can't hold up an access or a shutdown for

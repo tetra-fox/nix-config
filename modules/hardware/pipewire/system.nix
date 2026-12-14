@@ -1,4 +1,4 @@
-{username, ...}: {
+{config, ...}: {
   services.pipewire = {
     enable = true;
     audio.enable = true;
@@ -41,7 +41,7 @@
   # extraGroups doesn't create groups, without this the limits above match no one
   users.groups.realtime = {};
 
-  users.users.${username}.extraGroups = [
+  users.users.${config.lab.user}.extraGroups = [
     "audio"
     "realtime"
   ];

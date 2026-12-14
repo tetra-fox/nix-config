@@ -1,9 +1,9 @@
 # sshd keeps the first value it sees and the stock config Includes sshd_config.d/* first,
 # so a 000- drop-in overrides macos' 100-macos.conf and defaults
 {
+  config,
   lib,
   shared,
-  username,
   ...
 }: let
   common = import ./_common.nix;
@@ -14,7 +14,7 @@ in {
     PasswordAuthentication no
     KbdInteractiveAuthentication no
     PermitRootLogin no
-    AllowUsers ${username}
+    AllowUsers ${config.lab.user}
 
     KexAlgorithms ${lib.concatStringsSep "," kex}
     Ciphers ${lib.concatStringsSep "," common.ciphers}
@@ -30,7 +30,7 @@ in {
 
   # not via home-manager: ~/.ssh/authorized_keys would symlink into the group-writable
   # store, and StrictModes refuses it
-  users.users.${username}.openssh.authorizedKeys.keys =
+  users.users.${config.lab.user}.openssh.authorizedKeys.keys =
     common.keyringKeys lib shared.keyring;
 
   # keep Remote Login on; launchctl instead of systemsetup so activation

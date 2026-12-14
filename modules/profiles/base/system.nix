@@ -1,8 +1,8 @@
 {
+  config,
   lib,
   modules,
   pkgs,
-  username,
   ...
 }: {
   imports = [
@@ -17,7 +17,7 @@
     modules.platform.lanzaboote.system
   ];
 
-  users.users.${username} = {
+  users.users.${config.lab.user} = {
     isNormalUser = true;
     uid = lib.mkDefault 1000;
     extraGroups = ["wheel"];

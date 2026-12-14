@@ -1,6 +1,5 @@
 {
   config,
-  username,
   modules,
   ...
 }: {
@@ -28,7 +27,7 @@
     podman.autoUpdate.enable = true;
   };
 
-  users.users.${username}.extraGroups = [
+  users.users.${config.lab.user}.extraGroups = [
     "podman"
     config.lab.media.group
   ];

@@ -10,12 +10,12 @@
 
   node.specialArgs = {
     inherit modules inputs;
-    username = "admin";
     shared.keyring = ../shared/keyring;
   };
 
   nodes.machine = {lib, ...}: {
     imports = [
+      modules.platform.fleet.accounts
       modules.platform.impermanence.system
       modules.services.sshd.system
     ];
@@ -24,6 +24,8 @@
       enable = true;
       directories = ["/var/lib/kept" "/var/lib/recreated"];
     };
+
+    lab.user = "admin";
 
     services.userborn.enable = true;
     users = {

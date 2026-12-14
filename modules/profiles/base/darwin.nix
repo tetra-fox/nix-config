@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   modules,
-  username,
   ...
 }: {
   imports = [
@@ -11,14 +11,14 @@
   ];
 
   # nix-darwin ignores `shell` for users not in knownUsers. 501 is the first macos user
-  users.knownUsers = [username];
-  users.users.${username} = {
+  users.knownUsers = [config.lab.user];
+  users.users.${config.lab.user} = {
     uid = lib.mkDefault 501;
-    home = "/Users/${username}";
+    home = "/Users/${config.lab.user}";
   };
 
   # user-scoped system.defaults and homebrew run as this user
-  system.primaryUser = username;
+  system.primaryUser = config.lab.user;
 
   # sudo via touch id; pam_reattach keeps it working inside zellij
   security.pam.services.sudo_local = {

@@ -1,13 +1,13 @@
 # nixos-wsl guest on hara's windows install
 {
+  config,
   modules,
   pkgs,
-  username,
   ...
 }: {
   imports = [modules.profiles.workstation.wsl];
 
-  home-manager.users.${username}.imports = [./home];
+  home-manager.users.${config.lab.user}.imports = [./home];
 
   # the 3090, through the windows driver
   services.ollama.package = pkgs.ollama-cuda;

@@ -3,7 +3,6 @@
   lib,
   pkgs,
   shared,
-  username,
   ...
 }: let
   common = import ./_common.nix;
@@ -15,7 +14,7 @@ in {
     description = "directory holding the host keys";
   };
 
-  config.users.users.${username}.openssh.authorizedKeys.keys =
+  config.users.users.${config.lab.user}.openssh.authorizedKeys.keys =
     common.keyringKeys lib shared.keyring;
 
   config.services.openssh = {
@@ -44,7 +43,7 @@ in {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
       PermitRootLogin = "no";
-      AllowUsers = [username];
+      AllowUsers = [config.lab.user];
 
       KexAlgorithms = common.kexAlgorithms;
       Ciphers = common.ciphers;

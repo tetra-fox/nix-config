@@ -1,9 +1,9 @@
-{username, ...}: {
+{config, ...}: {
   # needed for browser integration
   programs._1password.enable = true;
   programs._1password-gui = {
     enable = true;
-    polkitPolicyOwners = [username];
+    polkitPolicyOwners = [config.lab.user];
   };
 
   environment.etc."1password/custom_allowed_browsers" = {

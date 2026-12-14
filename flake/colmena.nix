@@ -12,7 +12,7 @@
       # by name, never hostIp: the sites share one address layout, so an IP target reaches the
       # other site's box with the same address whenever the deploy runs from the wrong LAN
       targetHost = "${name}.${c.config.lab.site.domain}";
-      targetUser = c._module.specialArgs.username;
+      targetUser = c.config.lab.user;
       tags = [(fleet.site-prefix name)];
       # the default, stated because targets are too small to build (edges are 1 core / 900M).
       # the deploy host must build x86_64-linux, see modules/platform/nix/darwin.nix

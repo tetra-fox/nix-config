@@ -1,7 +1,7 @@
 # 2020 13" macbook pro (intel, MacBookPro16,2)
 {
+  config,
   modules,
-  username,
   ...
 }: {
   imports = [
@@ -9,7 +9,7 @@
     modules.desktop.zen-browser.darwin
   ];
 
-  home-manager.users.${username}.imports = [./home];
+  home-manager.users.${config.lab.user}.imports = [./home];
 
   networking.applicationFirewall = {
     enable = true;
@@ -118,8 +118,8 @@
           "/Applications/rekordbox 7/rekordbox.app"
           "/Applications/DaVinci Resolve/DaVinci Resolve.app"
           "/System/Applications/Music.app"
-          "/Users/${username}/Applications/Home Manager Apps/VSCodium.app"
-          "/Users/${username}/Applications/Home Manager Apps/Ghostty.app"
+          "/Users/${config.lab.user}/Applications/Home Manager Apps/VSCodium.app"
+          "/Users/${config.lab.user}/Applications/Home Manager Apps/Ghostty.app"
           "/System/Applications/System Settings.app"
         ];
       };
@@ -219,13 +219,13 @@
 
       # ByHost prefs, CustomUserPreferences can't reach them. ctrl/cmd swap on the corsair
       # keyboard (vendor 6940, product 7037). hid usage ids: e0=lctrl e3=lcmd e4=rctrl e7=rcmd
-      sudo -u ${username} defaults -currentHost write -g com.apple.keyboard.modifiermapping.6940-7037-0 -array \
+      sudo -u ${config.lab.user} defaults -currentHost write -g com.apple.keyboard.modifiermapping.6940-7037-0 -array \
         '{HIDKeyboardModifierMappingSrc=30064771299;HIDKeyboardModifierMappingDst=30064771296;}' \
         '{HIDKeyboardModifierMappingSrc=30064771303;HIDKeyboardModifierMappingDst=30064771300;}' \
         '{HIDKeyboardModifierMappingSrc=30064771300;HIDKeyboardModifierMappingDst=30064771303;}' \
         '{HIDKeyboardModifierMappingSrc=30064771296;HIDKeyboardModifierMappingDst=30064771299;}'
-      sudo -u ${username} defaults -currentHost write com.apple.screensaver idleTime -int 1200
-      sudo -u ${username} defaults -currentHost write com.apple.screensaver showClock -bool false
+      sudo -u ${config.lab.user} defaults -currentHost write com.apple.screensaver idleTime -int 1200
+      sudo -u ${config.lab.user} defaults -currentHost write com.apple.screensaver showClock -bool false
     '';
 
     # paws off!

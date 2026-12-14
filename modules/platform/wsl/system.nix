@@ -1,13 +1,13 @@
 {
+  config,
   inputs,
-  username,
   ...
 }: {
   imports = [inputs.nixos-wsl.nixosModules.default];
 
   wsl = {
     enable = true;
-    defaultUser = username;
+    defaultUser = config.lab.user;
     # cuda through the windows nvidia driver
     useWindowsDriver = true;
     # usbipd-win on the windows side attaches a device on demand
