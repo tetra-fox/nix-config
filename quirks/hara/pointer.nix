@@ -1,4 +1,4 @@
-{...}: let
+_: let
   scales = import ./display-scales.nix;
   # a flat profile multiplies deltas by 1 + speed, and they land in logical px. 1/scale puts
   # one mouse count on one physical pixel of the main display
