@@ -19,10 +19,8 @@
     (lib.attrNames (builtins.readDir ../hosts));
 
   specialArgs = {
-    inherit serverUsername identity modules fleet;
+    inherit identity modules fleet;
     inherit (fleet) caps;
-    # the ssh client turns these into per-site Host blocks
-    fleetSites = lib.unique (map fleet.site-prefix serverNames);
     shared = {
       wallpapers = ../shared/wallpapers;
       keyring = ../shared/keyring;
@@ -73,6 +71,7 @@ in {
           user = lib.mkDefault username;
           fleet = {
             user = serverUsername;
+            # the ssh client turns these into per-site Host blocks
             sites = lib.unique (map fleet.site-prefix serverNames);
           };
         };

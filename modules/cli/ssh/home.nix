@@ -1,9 +1,8 @@
 {
   config,
-  fleetSites,
   lib,
+  osConfig,
   pkgs,
-  serverUsername,
   ...
 }: let
   opAgent =
@@ -17,10 +16,10 @@
       name = "${site}-* !*.*";
       value = {
         hostname = "%h.${site}.tetra.cool";
-        user = serverUsername;
+        user = osConfig.lab.fleet.user;
       };
     })
-    fleetSites);
+    osConfig.lab.fleet.sites);
 in {
   options.my.ssh.opVaults = lib.mkOption {
     type = lib.types.listOf lib.types.str;
