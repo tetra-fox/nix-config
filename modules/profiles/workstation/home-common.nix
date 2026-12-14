@@ -1,6 +1,6 @@
 # shared by home.nix and the darwin hosts
 {
-  identity,
+  config,
   modules,
   pkgs,
   ...
@@ -21,7 +21,12 @@
     modules.desktop.vscode.home
   ];
 
-  my.git.identity = identity;
+  my.git.identity = {
+    name = config.home.username;
+    email = "me@tetra.cool";
+    # the 1password ssh signing key, not shared/keyring/tetra.pub
+    signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHseoQ278Qrc45S8MUE8vwXnmdxd8OiWXViK0yHYYELz";
+  };
 
   home.packages = with pkgs; [
     rustup

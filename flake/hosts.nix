@@ -7,19 +7,13 @@
 }: let
   username = "tetra";
   serverUsername = "admin";
-  # signingKey is the 1password ssh signing key, not shared/keyring/tetra.pub
-  identity = {
-    name = username;
-    email = "me@tetra.cool";
-    signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHseoQ278Qrc45S8MUE8vwXnmdxd8OiWXViK0yHYYELz";
-  };
 
   serverNames =
     lib.filter (name: fleet.site-prefix name != name)
     (lib.attrNames (builtins.readDir ../hosts));
 
   specialArgs = {
-    inherit identity modules fleet;
+    inherit modules fleet;
     inherit (fleet) caps;
     shared = {
       wallpapers = ../shared/wallpapers;
