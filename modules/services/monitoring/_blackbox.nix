@@ -1,6 +1,6 @@
 # probes the paths users hit rather than per-box health: https through the edge for every
 # published route, dns against the resolver endpoint, tcp to the db endpoint
-{
+{statsHost}: {
   config,
   lib,
   pkgs,
@@ -8,14 +8,21 @@
   ...
 }: let
   cfg = config.lab.monitoring;
-  inherit (topo) routesInSite dnsEndpointIp dbEndpointIp;
+  inherit (topo) routesInSite;
+
+  dnsEndpoint = (topo.provider "dns").endpoint;
+
+  # a single server is the site's db while one exists, else the patroni cluster's vip
+  dbEndpoint = let
+    single = topo.provider "db-server";
+  in
+    if single.hosts != []
+    then single.ip
+    else (topo.provider "db-ha-node").endpoint;
 
   blackboxPort = config.services.prometheus.exporters.blackbox.port;
 
   probeUrls = lib.unique (map (r: "https://${r.host}${r.probePath}") routesInSite);
-
-  # a name the resolver must answer; every monitored site publishes its stats vhost
-  dnsProbeName = "stats.${config.lab.site.domain}";
 
   # prometheus scrapes the exporter, the real target travels as a query param
   probeJob = {
@@ -64,7 +71,7 @@
         timeout = "5s";
         dns = {
           preferred_ip_protocol = "ip4";
-          query_name = dnsProbeName;
+          query_name = statsHost config.lab.site.domain;
           query_type = "A";
         };
       };
@@ -91,16 +98,16 @@ in {
           module = "https";
           targets = probeUrls;
         })
-        ++ lib.optional (dnsEndpointIp != null) (probeJob {
+        ++ lib.optional (dnsEndpoint != null) (probeJob {
           name = "blackbox-dns";
           module = "dns";
-          targets = ["${dnsEndpointIp}:53"];
+          targets = ["${dnsEndpoint}:53"];
         })
         # 5432 for both plain postgres and the ha haproxy
-        ++ lib.optional (dbEndpointIp != null) (probeJob {
+        ++ lib.optional (dbEndpoint != null) (probeJob {
           name = "blackbox-tcp";
           module = "tcp";
-          targets = ["${dbEndpointIp}:5432"];
+          targets = ["${dbEndpoint}:5432"];
         });
 
       dashboards = [pkgs.grafana-dashboards.prometheus-blackbox-exporter];

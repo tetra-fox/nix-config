@@ -1,3 +1,4 @@
+# unpoller scraped by the prometheus on this host, so it goes where that prometheus runs
 {
   config,
   lib,
@@ -6,13 +7,16 @@
 }: let
   cfg = config.lab.monitoring.unifi;
   hn = config.networking.hostName;
+  inherit (config.services.prometheus.exporters.unpoller) listenAddress port;
 in {
   options.lab.monitoring.unifi = {
     enable = lib.mkEnableOption "UniFi (unpoller) metrics + dashboards";
 
     controllerUrl = lib.mkOption {
       type = lib.types.str;
-      description = "UniFi controller URL to poll; a site fact, set where unifi.enable is set.";
+      default = "https://${config.lab.net.gateway}";
+      defaultText = lib.literalExpression ''"https://''${config.lab.net.gateway}"'';
+      description = "UniFi controller URL to poll. the site's router runs the controller by default";
       example = "https://192.168.10.1";
     };
   };
@@ -20,8 +24,8 @@ in {
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        assertion = config.lab.monitoring.server.enable;
-        message = "lab.monitoring.unifi requires lab.monitoring.server.enable (no prometheus/grafana to scrape/show UniFi otherwise) on host '${hn}'";
+        assertion = config.services.prometheus.enable;
+        message = "lab.monitoring.unifi on '${hn}' needs a prometheus on the same host to scrape unpoller";
       }
     ];
 
@@ -47,14 +51,14 @@ in {
       ];
     };
 
-    lab.monitoring.extraScrapeConfigs = [
+    services.prometheus.scrapeConfigs = [
       {
         job_name = "unpoller-${hn}";
-        static_configs = [{targets = ["127.0.0.1:9130"];}];
+        static_configs = [{targets = ["${listenAddress}:${toString port}"];}];
       }
     ];
 
-    services.grafana-dashboards.community = with pkgs.grafana-dashboards; [
+    lab.monitoring.dashboards = with pkgs.grafana-dashboards; [
       unpoller-uap-prometheus
       unpoller-clients-prometheus
       unpoller-usw-prometheus
