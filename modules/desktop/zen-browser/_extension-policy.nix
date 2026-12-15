@@ -1,4 +1,4 @@
-# separate from home.nix so darwin.nix can use it without the hm module
+# a function of pkgs so the home-manager and darwin faces share it
 {
   pkgs,
   lib,

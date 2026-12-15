@@ -1,7 +1,10 @@
 {
+  mainMod,
+  sessionTarget,
+  ...
+}: {
   pkgs,
   lib,
-  main_mod,
   ...
 }: let
   material-symbols-filled = import ./material-symbols-filled.nix {inherit pkgs;};
@@ -12,11 +15,10 @@
 in {
   programs.quickshell = {
     enable = true;
-    package = pkgs.quickshell;
     configs.default = shell;
     systemd = {
       enable = true;
-      target = "wayland-session@hyprland.desktop.target";
+      target = sessionTarget;
     };
   };
 
@@ -39,5 +41,5 @@ in {
   ];
 
   wayland.windowManager.hyprland.extraLuaFiles.quickshell.content =
-    pkgs.replaceVars ./hyprland-binds.lua {inherit main_mod;};
+    pkgs.replaceVars ./hyprland-binds.lua {main_mod = mainMod;};
 }

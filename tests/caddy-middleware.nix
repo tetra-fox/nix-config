@@ -2,6 +2,7 @@
 # remote_ip reads the real TCP peer, so edge and client also carry a TEST-NET-3 (non-RFC1918)
 # address, and each request picks its source by which edge address it targets
 {
+  inputs,
   modules,
   fleet,
 }: let
@@ -9,7 +10,7 @@
     edge = "testsite-edge-01";
     web = "testsite-web-01";
   };
-  fleetNode = import ./fleet-node.nix {inherit hostNames;};
+  fleetNode = import ./fleet-node.nix {inherit hostNames inputs;};
 
   edgeLanIp = "192.168.2.1";
   edgeOutsideIp = "203.0.113.1";

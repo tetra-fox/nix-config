@@ -2,6 +2,7 @@
 # that the recovered node doesn't take it back (noPreempt), and that a networkd restart
 # doesn't drop the VIP
 {
+  inputs,
   modules,
   fleet,
 }: let
@@ -10,7 +11,7 @@
     edge2 = "testsite-edge-02";
     web = "testsite-web-01";
   };
-  fleetNode = import ./fleet-node.nix {inherit hostNames;};
+  fleetNode = import ./fleet-node.nix {inherit hostNames inputs;};
 
   vip = "192.168.2.100";
   route = "app.testsite.test";

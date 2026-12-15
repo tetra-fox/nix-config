@@ -1,8 +1,11 @@
 {
+  mainMod,
+  sessionTarget,
+  ...
+}: {
   config,
   lib,
   pkgs,
-  main_mod,
   ...
 }: {
   home.packages = [pkgs.wl-clipboard];
@@ -10,25 +13,24 @@
   services = {
     clipse = {
       enable = true;
-      systemdTarget = "wayland-session@hyprland.desktop.target";
+      systemdTarget = sessionTarget;
     };
     wl-clip-persist = {
       enable = true;
-      systemdTargets = "wayland-session@hyprland.desktop.target";
+      systemdTargets = sessionTarget;
     };
   };
 
   # the hm module hardcodes graphical-session.target ordering, which with uwsm's own
   # ordering cycles on stop. then session shutdown never runs and the hyprland env leaks into kde
-  systemd.user.services.clipse.Unit = let
-    target = config.services.clipse.systemdTarget;
-  in {
-    After = lib.mkForce [target];
-    PartOf = lib.mkForce [target];
+  systemd.user.services.clipse.Unit = {
+    After = lib.mkForce [sessionTarget];
+    PartOf = lib.mkForce [sessionTarget];
   };
 
   wayland.windowManager.hyprland.extraLuaFiles.clipboard.content = pkgs.replaceVars ./_clipboard.lua {
-    inherit main_mod;
+    main_mod = mainMod;
+    # kitty, not the default terminal: the window rule matches the class --class sets
     kitty = lib.getExe pkgs.kitty;
     clipse = lib.getExe config.services.clipse.package;
   };

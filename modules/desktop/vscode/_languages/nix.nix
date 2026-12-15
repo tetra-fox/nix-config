@@ -1,7 +1,6 @@
-{
+{fleet}: {
   pkgs,
   osConfig,
-  fleet,
   ...
 }: {
   programs.vscodium.profiles.default = {

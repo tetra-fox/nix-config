@@ -1,4 +1,4 @@
-{
+{sessionTarget, ...}: {
   lib,
   pkgs,
   osConfig,
@@ -15,8 +15,7 @@ in {
   # brings them back without a lockscreen
   services.hypridle = {
     enable = true;
-    # default is graphical-session.target, which plasma reaches too
-    systemdTarget = "wayland-session@hyprland.desktop.target";
+    systemdTarget = sessionTarget;
     settings.listener = [
       {
         timeout = 300;

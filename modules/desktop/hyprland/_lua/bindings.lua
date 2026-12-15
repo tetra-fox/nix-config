@@ -2,7 +2,7 @@ local mod = "@main_mod@"
 
 hl.bind(mod .. " + GRAVE", hl.dsp.exec_cmd("@app2unit@ -- @terminal@"))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd("@app2unit@ -- @file_manager@"))
-hl.bind(mod .. " + SPACE", hl.dsp.exec_cmd("@menu@"))
+hl.bind(mod .. " + SPACE", hl.dsp.exec_cmd("@launcher@"))
 hl.bind(mod .. " + C", hl.dsp.exec_cmd("@hyprpicker@ -a"))
 
 -- floats the window under the cursor, not the focused one. the lua api has no

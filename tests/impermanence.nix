@@ -13,6 +13,8 @@
   nodes.machine = {lib, ...}: {
     imports = [
       inputs.impermanence.nixosModules.impermanence
+      # the contract every host gets, which carries the persistence volume's location
+      modules.platform.fleet.system
       modules.platform.fleet.accounts
       modules.platform.impermanence.system
       modules.services.sshd.system

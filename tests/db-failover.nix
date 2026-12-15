@@ -1,5 +1,6 @@
 # writes through the VIP, crashes the leader, asserts a replica promotes with the data intact
 {
+  inputs,
   modules,
   fleet,
 }: let
@@ -9,7 +10,7 @@
     db3 = "testsite-db-03";
     svc = "testsite-svc-01";
   };
-  fleetNode = import ./fleet-node.nix {inherit hostNames;};
+  fleetNode = import ./fleet-node.nix {inherit hostNames inputs;};
 
   vip = "192.168.2.115";
 

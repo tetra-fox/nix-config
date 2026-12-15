@@ -1,12 +1,18 @@
 # hostNames maps python-safe node attrs to fleet hostnames, so the engine sees the nodes as a fleet
-{hostNames}: {
+{
+  hostNames,
+  inputs,
+}: {
   config,
   lib,
   modules,
   nodes,
   ...
 }: {
+  # the input modules every real nixos host gets, which the contract and features write into
   imports = [
+    inputs.nix-topology.nixosModules.default
+    inputs.impermanence.nixosModules.impermanence
     modules.platform.fleet.system
     ./mock-sops.nix
   ];
