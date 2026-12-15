@@ -32,10 +32,6 @@
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-    haumea = {
-      url = "github:nix-community/haumea";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     easy-hosts.url = "github:tgirlcloud/easy-hosts";
     import-tree.url = "github:denful/import-tree";
 
@@ -57,7 +53,7 @@
     colmena = {
       url = "github:zhaofengli/colmena";
       # darwin pin: the devshell pulls colmena on x86_64-darwin. the CLI and makeHive
-      # (flake/colmena.nix) must come from one input, so it isn't split per platform
+      # (modules/flake/colmena) must come from one input, so it isn't split per platform
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     disko = {
@@ -185,19 +181,5 @@
   };
 
   outputs = inputs @ {flake-parts, ...}:
-    flake-parts.lib.mkFlake {inherit inputs;} (let
-      inherit (inputs.nixpkgs) lib;
-      # TODO: drop the filter once every legacy face is converted. until then only
-      # <name>/<name>.nix files are flake-parts modules
-      converted = inputs.import-tree.filter (path: let
-        parts = lib.splitString "/" path;
-        n = lib.length parts;
-      in
-        n >= 2 && lib.elemAt parts (n - 1) == "${lib.elemAt parts (n - 2)}.nix");
-    in {
-      imports = [
-        ./flake/compat.nix
-        (converted ./modules)
-      ];
-    });
+    flake-parts.lib.mkFlake {inherit inputs;} (inputs.import-tree ./modules);
 }

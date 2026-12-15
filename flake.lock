@@ -682,26 +682,6 @@
     "haumea": {
       "inputs": {
         "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1787503743,
-        "narHash": "sha256-+j7OOYezVrLpPQTUoSv6vlz551Zh+GbCg0tkjaJpDg4=",
-        "owner": "nix-community",
-        "repo": "haumea",
-        "rev": "252218e686de786f45311c323e105bd4340c2179",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "haumea",
-        "type": "github"
-      }
-    },
-    "haumea_2": {
-      "inputs": {
-        "nixpkgs": [
           "nix-yazi-plugins",
           "nixpkgs"
         ]
@@ -985,7 +965,7 @@
       "inputs": {
         "flake-utils": "flake-utils",
         "flake-utils-plus": "flake-utils-plus",
-        "haumea": "haumea_2",
+        "haumea": "haumea",
         "nixpkgs": [
           "nixpkgs"
         ],
@@ -1433,7 +1413,6 @@
         "easy-hosts": "easy-hosts",
         "emilkowalski-skills": "emilkowalski-skills",
         "flake-parts": "flake-parts",
-        "haumea": "haumea",
         "home-manager": "home-manager",
         "impermanence": "impermanence",
         "import-tree": "import-tree",

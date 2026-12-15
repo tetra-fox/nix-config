@@ -25,9 +25,10 @@
     lab.site = {
       hostIp = "10.0.0.10";
       internalIp = "10.1.0.10";
-      internalCidr = "10.1.0.0/24";
-      dataDir = "/var/lib/fixture";
-      domain = "fixture.test";
+      # the site-wide facts are stand-ins that a site module under check replaces
+      internalCidr = lib.mkDefault "10.1.0.0/24";
+      dataDir = lib.mkDefault "/var/lib/fixture";
+      domain = lib.mkDefault "fixture.test";
     };
 
     users.users.${config.lab.user}.isNormalUser = true;

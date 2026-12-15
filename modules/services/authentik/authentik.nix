@@ -140,11 +140,6 @@
       # the unit names and the trusted bridge below are podman's
       virtualisation.oci-containers.backend = "podman";
 
-      lab.authentik.clients = import ./_legacy-clients.nix {
-        inherit (config.lab.site) domain;
-        proxmoxNodes = lib.attrNames config.lab.appliances.proxmoxNodes;
-      };
-
       assertions = [
         {
           assertion = duplicates == [];

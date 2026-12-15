@@ -9,7 +9,6 @@
   inherit (config.fleet) caps;
 in {
   imports = [
-    ./_caps.nix
     ./_isolation.nix
   ];
 
