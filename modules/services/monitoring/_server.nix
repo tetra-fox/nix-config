@@ -4,7 +4,6 @@
   config,
   lib,
   pkgs,
-  nixosConfigurations,
   topo,
   ...
 }: let
@@ -12,7 +11,6 @@
   hn = config.networking.hostName;
   siteData = config.lab.site.dataDir;
   inherit (cfg) bindAddr;
-  inherit (topo) hostsInSite ipOf;
 
   servers = (topo.provider "monitoring").hosts;
   statsFqdn = statsHost config.lab.site.domain;
@@ -21,20 +19,20 @@
   # read only input options from other hosts, a derived value makes the cross-host eval cycle
   scrapeTuples =
     lib.concatMap (
-      name: let
+      h: let
         addr =
-          if name == hn
+          if h.host == hn
           then bindAddr
-          else ipOf name;
+          else h.ip;
       in
         lib.optionals (addr != null) (map (e: {
             inherit (e) name port;
-            host = name;
+            inherit (h) host;
             inherit addr;
           })
-          nixosConfigurations.${name}.config.lab.monitoring.exporters)
+          h.value)
     )
-    hostsInSite;
+    (topo.siteValues ["lab" "monitoring" "exporters"]);
 
   scrapeConfigs =
     lib.mapAttrsToList (exporterName: members: {
@@ -55,7 +53,7 @@
       if lib.any (q: q.outPath == p.outPath) acc
       then acc
       else acc ++ [p]
-  ) [] (lib.concatMap (name: nixosConfigurations.${name}.config.lab.monitoring.dashboards) hostsInSite);
+  ) [] (lib.concatMap (h: h.value) (topo.siteValues ["lab" "monitoring" "dashboards"]));
 in {
   config = lib.mkIf cfg.server.enable {
     lab.topology.provides = ["monitoring"];

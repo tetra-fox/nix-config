@@ -96,7 +96,7 @@
     selfServerIp = config.lab.site.hostIp;
     allEdgeServerIps =
       lib.sort lib.lessThan
-      (map (p: p.facts.heartbeatIp) (lib.filter (p: p.facts ? heartbeatIp) (topo.provider "edge").each));
+      (map (p: p.hostIp) (lib.filter (p: p.facts ? vip) (topo.provider "edge").each));
     otherEdgeServerIps = lib.filter (ip: ip != selfServerIp) allEdgeServerIps;
     selfEdgeIdx = lib.lists.findFirstIndex (ip: ip == selfServerIp) null allEdgeServerIps;
   in {
@@ -161,10 +161,7 @@
     config = {
       lab.topology = {
         provides = ["edge"];
-        publish.edge = lib.mkIf ha.enable {
-          inherit (ha) vip;
-          heartbeatIp = selfServerIp;
-        };
+        publish.edge = lib.mkIf ha.enable {inherit (ha) vip;};
       };
 
       services.caddy = {

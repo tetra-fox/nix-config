@@ -223,6 +223,13 @@ in {
         description = "the address services reach Home Assistant OS at; null = site has no HAOS box";
       };
 
+      haosNodeExporterPort = lib.mkOption {
+        type = lib.types.nullOr lib.types.port;
+        default = null;
+        description = "port of the node exporter running on the HAOS box, which the site's monitoring server scrapes; null = HAOS runs none";
+        example = 9100;
+      };
+
       # keys match lab.site.proxmoxParent
       proxmoxNodes = lib.mkOption {
         type = lib.types.attrsOf lib.types.str;

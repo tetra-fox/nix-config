@@ -12,4 +12,17 @@
       mode = "0755";
     };
   };
+
+  flake.modules.homeManager.onepassword = {
+    osConfig,
+    lib,
+    ...
+  }: {
+    # not pkgs._1password-gui: the nixos module's package bakes in polkitPolicyOwners,
+    # which browser integration needs
+    my.autostart.apps.onepassword = {
+      exec = "${lib.getExe' osConfig.programs._1password-gui.package "1password"} --silent";
+      tray = true;
+    };
+  };
 }

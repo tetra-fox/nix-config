@@ -11,7 +11,10 @@
 }: let
   hosts = config.easy-hosts;
 
-  # easy-hosts' own host builder, so the fixture gets the args and defaults a real host does
+  # easy-hosts' own host builder, so the fixture gets the args and defaults a real host does.
+  # easy-hosts exports only its flakeModule, and an easy-hosts.hosts entry would make the fixture
+  # a nixosConfigurations output that ci, colmena and the gate pick up. lib.nix is the file that
+  # module builds hosts with
   inherit (import "${inputs.easy-hosts}/lib.nix" {inherit lib inputs withSystem;}) mkHost;
 
   hostSystem = "x86_64-linux";

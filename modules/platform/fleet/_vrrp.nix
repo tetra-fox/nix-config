@@ -3,10 +3,37 @@
 {
   config,
   lib,
+  topo,
   ...
 }: let
   cfg = config.lab.vrrp;
   priority = 110 - (cfg.priorityIndex * 5);
+
+  # an instance is (interface, family, vrid). interface names stand for the VLAN since every site
+  # host takes them from lab.site, and v4 and v6 advertise from different virtual macs, so one
+  # vrid can serve both families. reads only plain inputs, a peer's derived value would cycle
+  instances = host: c:
+    lib.optionals c.enable (
+      [
+        {
+          inherit host;
+          id = "${c.vrrpInterface} v4 vrid ${toString c.virtualRouterId}";
+          inherit (c) vip;
+        }
+      ]
+      ++ lib.optional (c.vip6 != null) {
+        inherit host;
+        id = "${c.vipInterface} v6 vrid ${toString c.virtualRouterId6}";
+        vip = c.vip6;
+      }
+    );
+  hn = config.networking.hostName;
+  own = instances hn cfg;
+  peers = lib.concatMap (h: instances h.host h.value) (lib.filter (h: h.host != hn) (topo.siteValues ["lab" "vrrp"]));
+  mine = map (i: i.id) own;
+  siteInstances = lib.groupBy (i: i.id) (own ++ peers);
+  # instances sharing an id with a different vip fight over one virtual mac
+  clashes = lib.filterAttrs (id: is: lib.elem id mine && lib.length (lib.unique (map (i: i.vip) is)) > 1) siteInstances;
 in {
   options.lab.vrrp = {
     enable = lib.mkEnableOption "keepalived VRRP for an HA service VIP on this host";
@@ -118,6 +145,10 @@ in {
       {
         assertion = cfg.vip6 == null || (cfg.virtualRouterId6 != null && cfg.unicastSrcIp6 != null);
         message = "lab.vrrp: vip6 requires both virtualRouterId6 and unicastSrcIp6 (the v6 instance needs its own vrid + a v6 heartbeat source).";
+      }
+      {
+        assertion = clashes == {};
+        message = "lab.vrrp: site '${topo.mySite}' runs different vips on one VRRP instance: ${lib.concatStringsSep "; " (lib.mapAttrsToList (id: is: "${id}: ${lib.concatMapStringsSep ", " (i: "${i.host} ${i.vip}") is}") clashes)}. give each its own virtualRouterId";
       }
     ];
 

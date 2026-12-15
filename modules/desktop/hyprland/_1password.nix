@@ -11,9 +11,4 @@ in {
   wayland.windowManager.hyprland.extraLuaFiles."1password".content = pkgs.replaceVars ./_1password.lua {
     inherit onepassword;
   };
-
-  my.autostart.apps.onepassword = {
-    exec = "${onepassword} --silent";
-    tray = true;
-  };
 }

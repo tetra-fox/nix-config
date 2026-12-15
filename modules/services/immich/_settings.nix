@@ -1,5 +1,9 @@
 # immich's own settings, the ones its admin ui would otherwise keep in the db
-{fqdn}: {
+{
+  fqdn,
+  oidcSlug,
+  oidcSecret,
+}: {
   config,
   topo,
   ...
@@ -196,14 +200,14 @@ in {
         else "";
       clientSecret =
         if cfg.oauth.clientId != null
-        then {_secret = config.sops.secrets."immich/oidc/client_secret".path;}
+        then {_secret = config.sops.secrets.${oidcSecret}.path;}
         else "";
       defaultStorageQuota = null;
       enabled = cfg.oauth.clientId != null;
       endSessionEndpoint = "";
       issuerUrl =
         if cfg.oauth.clientId != null
-        then "${(topo.provider "auth-server").url}/application/o/immich/"
+        then "${(topo.provider "auth-server").url}/application/o/${oidcSlug}/"
         else "";
       mobileOverrideEnabled = false;
       mobileRedirectUri = "";

@@ -62,7 +62,7 @@ in {
       healthCheck = {
         name = "chk_bind";
         # authoritative zone, no recursion, so an upstream blip can't fail it
-        script = ''${pkgs.dnsutils}/bin/dig +short +tries=1 +time=2 @127.0.0.1 ${cfg.zone.name} A'';
+        script = ''${pkgs.dnsutils}/bin/dig +short +tries=1 +time=2 @127.0.0.1 ${config.lab.site.domain} A'';
       };
     };
   };

@@ -1,9 +1,9 @@
 # keys are hybrid ML-KEM-768 + X25519 age recipients. the repo is public, so any X25519 key in a
 # rule leaves that file harvestable now and readable once X25519 falls. keep them all age1pq1
-# user key: `age-keygen -pq >> ~/.config/sops/age/keys.txt`. modules/cli/sops/home.nix sets
+# user key: `age-keygen -pq >> ~/.config/sops/age/keys.txt`. modules/cli/sops/sops.nix sets
 # SOPS_AGE_KEY_FILE there since darwin's default differs; on a fresh mac export it by hand
 # host key: deploy once, then `ssh admin@<host> cat /persist/var/lib/sops-nix/recipient.txt`
-# (/var/lib/sops-nix off impermanence). modules/platform/sops/system.nix makes it
+# (/var/lib/sops-nix off impermanence). modules/platform/sops/sops.nix makes it
 # after changing recipients: sops updatekeys -y secrets/<path>.yaml && sops rotate -i secrets/<path>.yaml.
 # rotate is not optional, updatekeys keeps the old data key that git history still holds
 
@@ -30,7 +30,7 @@ keys:
 
 creation_rules:
   # shared credentials, one file each, encrypted to exactly the hosts that use it. the file name
-  # is the secret name with / as -, which is how modules/platform/sops/system.nix finds it
+  # is the secret name with / as -, which is how modules/platform/sops/sops.nix finds it
   - path_regex: secrets/shared/mesa/postgres-roles-arr-password\.yaml$
     key_groups:
       - age:

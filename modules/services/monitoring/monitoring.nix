@@ -17,6 +17,7 @@ in {
         inputs.tetra-nurpkgs.nixosModules.grafana-dashboards
         ./_agent.nix
         (lib.modules.importApply ./_server.nix {inherit statsHost;})
+        ./_appliances.nix
         (lib.modules.importApply ./_alerting.nix {inherit promDsUid;})
         (lib.modules.importApply ./_blackbox.nix {inherit statsHost;})
         ./_local.nix

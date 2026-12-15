@@ -6,24 +6,27 @@ _: {
     lib,
     ...
   }: let
-    inherit (config.lab.jellyfin) host;
+    host = "jellyfin.${config.lab.site.domain}";
     # upstream has no port option, 8096 is baked into its kestrel config
     port = 8096;
   in {
     imports = [./_ldap.nix];
 
-    # TODO: drop with the topology wrappers
-    options.lab.jellyfin.host = lib.mkOption {
-      type = lib.types.str;
-      readOnly = true;
-      default = "jellyfin.${config.lab.site.domain}";
-    };
-
     config = {
       lab.topology = {
-        provides = ["media"];
-        # host for authentik's launch url, the ldap provider has none of its own
-        publish.media = {inherit host port;};
+        provides = ["media" "auth-client"];
+        publish = {
+          media = {inherit host port;};
+          # the search filter is in _ldap.nix. not gated on the site having an outpost: that
+          # reads every host's provides, this one's included, and cycles
+          auth-client.ldap.jellyfin = {
+            title = "Jellyfin";
+            appGroup = "Media";
+            # the ldap provider has no url of its own to guess
+            launchUrl = "https://${host}";
+            accessGroups = ["jellyfin_users"];
+          };
+        };
         routes = [{inherit host port;}];
       };
 

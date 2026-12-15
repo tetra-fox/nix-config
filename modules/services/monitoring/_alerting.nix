@@ -3,7 +3,6 @@
 {promDsUid}: {
   config,
   lib,
-  nixosConfigurations,
   topo,
   ...
 }: let
@@ -11,7 +10,7 @@
 
   # identical registrations collapse, a reused name with a different body trips the assertion.
   # sorted so the provisioned file doesn't depend on host order
-  siteAlerts = lib.sort (a: b: a.name < b.name) (lib.unique (lib.concatMap (name: nixosConfigurations.${name}.config.lab.monitoring.alerts) topo.hostsInSite));
+  siteAlerts = lib.sort (a: b: a.name < b.name) (lib.unique (lib.concatMap (h: h.value) (topo.siteValues ["lab" "monitoring" "alerts"])));
 
   dupAlertNames = let
     names = map (a: a.name) siteAlerts;

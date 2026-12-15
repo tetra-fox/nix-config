@@ -19,11 +19,11 @@ lint:
     statix check .
     deadnix --fail .
 
-# assert the fleet discovery engine stays generic (lib/fleet-test.nix)
+# assert the fleet discovery engine stays generic (modules/lib/fleet/_fleet-test.nix)
 fleet-test:
-    @out=$(nix eval --impure --raw --expr 'import ./lib/fleet-test.nix { lib = (builtins.getFlake (toString ./.)).inputs.nixpkgs.lib; }'); [ "$out" = ok ] || { echo "fleet-test: $out"; exit 1; }; echo "fleet-test: ok"
+    @out=$(nix eval --impure --raw --expr 'import ./modules/lib/fleet/_fleet-test.nix { lib = (builtins.getFlake (toString ./.)).inputs.nixpkgs.lib; }'); [ "$out" = ok ] || { echo "fleet-test: $out"; exit 1; }; echo "fleet-test: ok"
 
-# list check names, space separated: `vm` for the tests/ VM tests, `isolation` for the per-feature evals
+# list check names, space separated: `vm` for the modules/tests/vm VM tests, `isolation` for the per-feature evals
 checks kind:
     @nix eval --raw .#checks.x86_64-linux --apply 'cs: toString (builtins.filter (n: (builtins.match "isolation-.*" n != null) == ("{{ kind }}" == "isolation")) (builtins.attrNames cs))'
 
@@ -41,7 +41,7 @@ isolation:
     fi
     echo "isolation: ok"
 
-# run a VM test named in tests/default.nix; needs kvm
+# run a VM test named in modules/tests/vm/vm.nix; needs kvm
 vm-test name:
     nix build .#checks.x86_64-linux.{{name}} -L --no-link
 

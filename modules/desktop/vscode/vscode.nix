@@ -65,6 +65,7 @@
         ];
 
         userSettings = {
+          "workbench.colorTheme" = "Catppuccin Mocha";
           "workbench.iconTheme" = "vscode-icons";
           "workbench.startupEditor" = "none";
 

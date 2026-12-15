@@ -13,12 +13,7 @@
   dnsEndpoint = (topo.provider "dns").endpoint;
 
   # a single server is the site's db while one exists, else the patroni cluster's vip
-  dbEndpoint = let
-    single = topo.provider "db-server";
-  in
-    if single.hosts != []
-    then single.ip
-    else (topo.provider "db-ha-node").endpoint;
+  dbEndpoint = topo.endpointOf ["db-server" "db-ha-node"];
 
   blackboxPort = config.services.prometheus.exporters.blackbox.port;
 

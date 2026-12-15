@@ -28,7 +28,8 @@ in {
     sub = path: lib.modules.importApply path {inherit netns;};
     vpn = config.vpnNamespaces.${netns};
 
-    dbHost = topo.dbEndpointIp;
+    # a single server is the site's db while one exists, else the patroni cluster's vip
+    dbHost = topo.endpointOf ["db-server" "db-ha-node"];
     dbRole = {
       name = "arr";
       passwordSecret = "postgres/roles/arr/password";
@@ -138,13 +139,6 @@ in {
     ];
 
     options.lab.arrStack = {
-      # read by the db host via topo.arrDbRole. static default so the cross-host read can't cycle
-      # TODO: drop with the topology wrappers
-      dbRole = lib.mkOption {
-        readOnly = true;
-        default = {inherit (dbRole) name passwordSecret owns;};
-      };
-
       # the store keeps library/, torrents/ and nzb/ in one dataset so the arrs can hardlink
       torrentsPath = lib.mkOption {
         type = lib.types.str;

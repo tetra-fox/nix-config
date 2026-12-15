@@ -15,9 +15,12 @@
       };
 
       sites = lib.mkOption {
-        type = lib.types.listOf lib.types.str;
-        description = "site prefix of every hosts/<site>-<role>-NN dir";
-        example = ["mesa" "fairlane"];
+        type = lib.types.attrsOf lib.types.str;
+        description = "every site's public domain, keyed by the site prefix of its <site>-<role>-NN hosts";
+        example = {
+          mesa = "mesa.tetra.cool";
+          fairlane = "fairlane.tetra.cool";
+        };
       };
     };
   };

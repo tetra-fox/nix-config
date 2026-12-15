@@ -6,9 +6,23 @@
     config,
     lib,
     pkgs,
+    topo,
     ...
   }: let
     cfg = config.lab.bind;
+    inherit (config.lab.site) domain;
+
+    zoneFile = pkgs.replaceVars ./site.zone.in {
+      inherit domain;
+      inherit (cfg.zone) extraRecords;
+      nsIp = config.lab.site.hostIp;
+      edgeVip = (topo.provider "edge").endpoint;
+      # hostIp, not ipOf's internal-VLAN pick: direct ssh/smb/nfs clients are on the server VLAN.
+      # without these, host names fall through to the zone's wildcard-to-edge record
+      hostRecords =
+        lib.concatMapStrings (h: lib.optionalString (h.value != null) "${h.host} IN A ${h.value}\n")
+        (topo.siteValues ["lab" "site" "hostIp"]);
+    };
 
     inherit (import ./_rpz-common.nix) rpzDir rpzStubText;
     rpzStub = pkgs.writeText "rpz-empty.zone" rpzStubText;
@@ -84,9 +98,9 @@
 
         ${rpzZoneClauses}
 
-        zone "${cfg.zone.name}" {
+        zone "${domain}" {
           type master;
-          file "${cfg.zone.file}";
+          file "${zoneFile}";
         };
 
         zone "." { type hint; file "${pkgs.dns-root-data}/root.hints"; };
@@ -107,16 +121,11 @@
     options.lab.bind = {
       enable = lib.mkEnableOption "a bind9 split-horizon resolver on this host";
 
-      zone = {
-        name = lib.mkOption {
-          type = lib.types.str;
-          example = "mesa.tetra.cool";
-          description = "the authoritative split-horizon zone name served to internal clients";
-        };
-        file = lib.mkOption {
-          type = lib.types.path;
-          description = "the zone file for zone.name (a real zone file, derives substituted by the caller)";
-        };
+      zone.extraRecords = lib.mkOption {
+        type = lib.types.lines;
+        default = "";
+        example = "unifi IN A 192.0.2.1";
+        description = "the site's own records, appended to the generated zone for lab.site.domain";
       };
 
       trustedRanges = lib.mkOption {

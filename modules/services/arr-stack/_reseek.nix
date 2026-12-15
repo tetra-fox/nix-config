@@ -15,6 +15,11 @@
   music = config.lab.storage.mounts.music.mountpoint;
   authUrl = (topo.provider "auth-server").url;
   authHost = lib.removePrefix "https://" authUrl;
+  edge = (topo.provider "edge").endpoint;
+  # the authentik app slug, which also names the issuer path
+  oidcSlug = "reseek";
+  oidcClientId = "reseek";
+  oidcSecret = "reseek/oidc/client_secret";
 in {
   imports = [inputs.reseek.nixosModules.default];
 
@@ -42,7 +47,7 @@ in {
       "reseek/soulseek/username" = {};
       "reseek/soulseek/password" = {};
       "reseek/admin/password" = {};
-      "reseek/oidc/client_secret" = {};
+      ${oidcSecret} = {};
     };
 
     sops.templates = {
@@ -63,13 +68,13 @@ in {
         reloadUnits = ["reseek.service"];
         file = (pkgs.formats.toml {}).generate "reseek-oidc.toml" {
           web.authentication.oidc.authentik = {
-            issuer = "${authUrl}/application/o/reseek/";
-            client_id = "reseek";
-            client_secret = config.sops.placeholder."reseek/oidc/client_secret";
+            issuer = "${authUrl}/application/o/${oidcSlug}/";
+            client_id = oidcClientId;
+            client_secret = config.sops.placeholder.${oidcSecret};
             display_name = "Authentik";
-            # authentik releases only these to reseek, see oidc-providers.yaml
+            # the auth-client entry asks for no extra scopes, so authentik releases only these
             scopes = ["openid" "profile"];
-            # authentik admits exactly these three groups to the app
+            # every group the auth-client entry admits
             role_mapping = {
               administrator = ["sysadmin"];
               readwrite = ["arr_users"];
@@ -126,17 +131,35 @@ in {
       };
     };
 
-    lab.topology.routes = [
-      {
-        inherit host;
+    lab.topology = {
+      routes = [
+        {
+          inherit host;
+          title = "reseek";
+          port = webPort;
+          # the netns port is DNAT'd and scoped by allowedIngress, not the input firewall
+          openFirewall = false;
+          # reseek signs users in itself through authentik's oidc, so no forward_auth
+          middlewares = ["lan_only"];
+        }
+      ];
+
+      provides = ["auth-client"];
+      # the backchannel logout ends the reseek session with the authentik one
+      publish.auth-client.oidc.${oidcSlug} = {
         title = "reseek";
-        port = webPort;
-        # the netns port is DNAT'd and scoped by allowedIngress, not the input firewall
-        openFirewall = false;
-        # reseek signs users in itself through authentik's oidc, so no forward_auth
-        middlewares = ["lan_only"];
-      }
-    ];
+        clientId = oidcClientId;
+        clientSecret = oidcSecret;
+        redirectUris = ["https://${host}/api/v0/auth/oidc/authentik/callback"];
+        logout = {
+          uri = "https://${host}/api/v0/auth/oidc/authentik/backchannel";
+          method = "backchannel";
+        };
+        appGroup = "stealing";
+        launchUrl = "https://${host}";
+        accessGroups = ["sysadmin" "arr_users" "local_users"];
+      };
+    };
 
     vpnNamespaces.${netns} = {
       vpn.allowedTCPPorts = [cfg.reseek.soulseekPort];
@@ -149,12 +172,12 @@ in {
       ];
       # oidc discovery and token calls reach authentik through the edge over the LAN instead
       # of leaving through the tunnel and coming back in at the WAN address
-      allowedEgress = [topo.edgeEndpointIp];
+      allowedEgress = [edge];
     };
 
     # the netns resolves through the VPN's public dns, which answers the WAN address for the
     # auth host. this is the site dns answer, and the netns reads the host's /etc/hosts
-    networking.hosts.${topo.edgeEndpointIp} = [authHost];
+    networking.hosts.${edge} = [authHost];
 
     systemd.services.reseek = {
       # vpnConfinement already binds to the wg unit, `requires` is a redundant fail-closed guard

@@ -13,14 +13,12 @@
 
     # `ssh mesa-db-01` works from any workstation. `!*.*` skips targets that
     # already carry a domain
-    fleetBlocks = lib.listToAttrs (map (site: {
-        name = "${site}-* !*.*";
-        value = {
-          hostname = "%h.${site}.tetra.cool";
-          user = osConfig.lab.fleet.user;
-        };
+    fleetBlocks = lib.mapAttrs' (site: domain:
+      lib.nameValuePair "${site}-* !*.*" {
+        hostname = "%h.${domain}";
+        user = osConfig.lab.fleet.user;
       })
-      osConfig.lab.fleet.sites);
+    osConfig.lab.fleet.sites;
   in {
     options.my.ssh.opVaults = lib.mkOption {
       type = lib.types.listOf lib.types.str;

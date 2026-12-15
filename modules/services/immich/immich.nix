@@ -12,8 +12,14 @@ _: {
   }: let
     cfg = config.lab.immich;
     fqdn = "immich.${config.lab.site.domain}";
+    oauth = cfg.oauth.clientId != null;
+    # pinned, the store box owns immich's dataset dirs with it and NFS squashes on uid
+    uid = 990;
+    # the authentik app slug, which also names the issuer path
+    oidcSlug = "immich";
+    oidcSecret = "immich/oidc/client_secret";
   in {
-    imports = [(lib.modules.importApply ./_settings.nix {inherit fqdn;})];
+    imports = [(lib.modules.importApply ./_settings.nix {inherit fqdn oidcSlug oidcSecret;})];
 
     options.lab.immich = {
       mediaLocation = lib.mkOption {
@@ -21,16 +27,6 @@ _: {
         default = "/mnt/immich";
         description = ''
           library and db-dump location, an NFS mount of megamax/immich
-        '';
-      };
-
-      # TODO: drop with the topology wrappers
-      uid = lib.mkOption {
-        type = lib.types.int;
-        default = 990;
-        description = ''
-          pinned uid, must match the store box's owner of /mnt/megamax/immich since NFS
-          squashes on uid
         '';
       };
 
@@ -50,32 +46,57 @@ _: {
           message = "immich listens on this host's east-west address (lab.site.internalIp, falling back to hostIp); neither is set.";
         }
         {
-          assertion = cfg.oauth.clientId == null || (topo.provider "auth-server").url != null;
+          assertion = !oauth || (topo.provider "auth-server").url != null;
           message = "lab.immich.oauth.clientId is set but immich's oauth issuerUrl derives from the same-site auth-server route and no host in this site provides 'auth-server'; deploy authentik there or unset the clientId.";
         }
       ];
 
-      lab.topology = {
-        provides = ["immich"];
-        # the store box owns immich's dataset dirs with this uid, the export doesn't squash
-        publish.immich = {inherit (cfg) uid;};
-        # uploads are one request per asset, this is the only body cap in the path
-        routes = [
-          {
-            host = fqdn;
-            port = config.services.immich.port;
-            maxBodySize = "128GB";
-          }
-        ];
-      };
+      lab.topology = lib.mkMerge [
+        {
+          provides = ["immich"];
+          # the store box owns immich's dataset dirs with this uid, the export doesn't squash
+          publish.immich = {inherit uid;};
+          # uploads are one request per asset, this is the only body cap in the path
+          routes = [
+            {
+              host = fqdn;
+              port = config.services.immich.port;
+              maxBodySize = "128GB";
+            }
+          ];
+        }
 
-      sops.secrets."immich/oidc/client_secret" = lib.mkIf (cfg.oauth.clientId != null) {
+        (lib.mkIf oauth {
+          provides = ["auth-client"];
+          # immich keys accounts on email and takes its role from entitlements. it only applies
+          # a role of admin or user, anything else leaves the account as is
+          publish.auth-client.oidc.${oidcSlug} = {
+            title = "Immich";
+            inherit (cfg.oauth) clientId;
+            clientSecret = oidcSecret;
+            redirectUris = [
+              "https://${fqdn}/auth/login"
+              "https://${fqdn}/user-settings"
+              "app.immich:///oauth-callback"
+            ];
+            scopes = ["email" "entitlements"];
+            appGroup = "Media";
+            accessGroups = ["immich_users"];
+            entitlements = {
+              admin = ["sysadmin"];
+              user = ["immich_users"];
+            };
+          };
+        })
+      ];
+
+      sops.secrets.${oidcSecret} = lib.mkIf oauth {
         owner = config.services.immich.user;
         group = config.services.immich.group;
         restartUnits = ["immich-server.service"];
       };
 
-      users.users.immich.uid = cfg.uid;
+      users.users.immich.uid = uid;
 
       environment.persistence.main.directories = [
         "/var/lib/immich"

@@ -98,10 +98,6 @@
       url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    catppuccin = {
-      url = "github:catppuccin/nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     apple-fonts.url = "github:Lyndeno/apple-fonts.nix";
 
     # programs
@@ -189,24 +185,8 @@
   };
 
   outputs = inputs @ {flake-parts, ...}:
-    flake-parts.lib.mkFlake {inherit inputs;} ({
-      legacyModules,
-      config,
-      ...
-    }: let
+    flake-parts.lib.mkFlake {inherit inputs;} (let
       inherit (inputs.nixpkgs) lib;
-      modules = legacyModules;
-      # fleet.<file> is lib/<file>.nix already applied to {lib}
-      fleet =
-        inputs.haumea.lib.load {
-          src = ./lib;
-          inputs = {inherit lib;};
-        }
-        // {
-          # the camelCase records lib/caps.nix had, over the registry
-          # TODO: delete once every module names its capability as a string
-          caps = lib.mapAttrs' (name: _: lib.nameValuePair (lib.toCamelCase name) {inherit name;}) config.fleet.caps;
-        };
       # TODO: drop the filter once every legacy face is converted. until then only
       # <name>/<name>.nix files are flake-parts modules
       converted = inputs.import-tree.filter (path: let
@@ -216,64 +196,8 @@
         n >= 2 && lib.elemAt parts (n - 1) == "${lib.elemAt parts (n - 2)}.nix");
     in {
       imports = [
-        inputs.flake-parts.flakeModules.modules
-        inputs.easy-hosts.flakeModule
         ./flake/compat.nix
         (converted ./modules)
       ];
-
-      _module.args.fleet = fleet;
-
-      systems = [
-        "x86_64-linux"
-        "aarch64-linux"
-        "x86_64-darwin"
-        "aarch64-darwin"
-      ];
-
-      easy-hosts = import ./flake/hosts.nix {inherit lib inputs fleet modules;};
-
-      flake = {
-        topology = import ./flake/topology.nix {inherit lib inputs;};
-        inherit (import ./flake/colmena.nix {inherit lib inputs fleet;}) colmena colmenaHive;
-      };
-
-      perSystem = {
-        inputs',
-        pkgs,
-        system,
-        ...
-      }: {
-        # flake-parts defaults pkgs to inputs.nixpkgs, which throws on x86_64-darwin
-        _module.args.pkgs =
-          if system == "x86_64-darwin"
-          then inputs.nixpkgs-darwin.legacyPackages.${system}
-          else inputs.nixpkgs.legacyPackages.${system};
-
-        formatter = pkgs.alejandra;
-
-        # vm tests need kvm
-        checks = lib.mkIf (system == "x86_64-linux") (import ./tests {
-          inherit pkgs inputs modules fleet;
-        });
-        # not inputs': nurpkgs has no x86_64-darwin output and the throwing accessor
-        # breaks every `nix <cmd> .#...` on the mac
-        packages = inputs.tetra-nurpkgs.packages.${system} or {};
-
-        devShells.default = pkgs.mkShell {
-          packages = [
-            inputs'.colmena.packages.colmena
-            pkgs.nixos-anywhere
-            pkgs.sops
-            pkgs.age
-            pkgs.ssh-to-age
-            # ci pulls these via --inputs-from (ci.yml)
-            pkgs.just
-            pkgs.statix
-            pkgs.deadnix
-            pkgs.alejandra
-          ];
-        };
-      };
     });
 }

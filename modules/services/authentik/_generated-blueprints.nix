@@ -6,6 +6,7 @@
   topo,
   # oidc and ldap, the ones this host declares and the ones its site publishes
   clients,
+  ldapBaseDn,
 }: let
   cfg = config.lab.authentik;
 
@@ -146,7 +147,7 @@
       id: provider-${slug}
       identifiers: { name: ${q "Provider for ${c.title}"} }
       attrs:
-        base_dn: ${q cfg.ldapBaseDn}
+        base_dn: ${q ldapBaseDn}
         authorization_flow: !Find [authentik_flows.flow, [slug, ldap-bind]]
         bind_mode: direct
         search_mode: direct

@@ -14,6 +14,9 @@
   }: let
     siteData = config.lab.site.dataDir;
     cfg = config.lab.authentik;
+    # baked into the image and published 1:1
+    port = 9000;
+    ldapBaseDn = lib.concatMapStringsSep "," (part: "DC=${part}") (lib.splitString "." config.lab.site.domain);
 
     # full patch tag: no podman-auto-update here, so a floating tag never re-pulls. bump one
     # major at a time, latest patch first
@@ -21,7 +24,8 @@
     authentikDataVol = "${siteData}/authentik/data:/data";
     authentikTemplatesVol = "${siteData}/authentik/custom-templates:/templates";
 
-    dbHost = topo.dbEndpointIp;
+    # a single server is the site's db while one exists, else the patroni cluster's vip
+    dbHost = topo.endpointOf ["db-server" "db-ha-node"];
     # database and role share the name
     db = "authentik";
     dbPasswordSecret = "postgres/roles/${db}/password";
@@ -48,9 +52,7 @@
       ++ blueprints.forwardAuthSlugs;
     duplicates = lib.filter (slug: lib.count (s: s == slug) slugs > 1) (lib.unique slugs);
 
-    blueprints = import ./_generated-blueprints.nix {inherit config lib pkgs topo clients;};
-
-    media = (topo.provider "media").facts;
+    blueprints = import ./_generated-blueprints.nix {inherit config lib pkgs topo clients ldapBaseDn;};
 
     authentikBase = {
       image = "ghcr.io/goauthentik/server:${authentikTag}";
@@ -81,26 +83,10 @@
     options.lab.authentik = {
       enable = lib.mkEnableOption "run the authentik SSO containers (server/worker/ldap) on this host";
 
-      # baked into the image and published 1:1
-      # TODO: drop with the topology wrappers, a let binding does once nothing outside reads it
-      port = lib.mkOption {
-        type = lib.types.port;
-        readOnly = true;
-        default = 9000;
-      };
-
       forwardAuthGroup = lib.mkOption {
         type = lib.types.str;
         default = "arr_users";
         description = "group bound to every forward_auth route's app; must already exist in authentik";
-      };
-
-      # TODO: drop with the topology wrappers, a let binding does once nothing outside reads it
-      ldapBaseDn = lib.mkOption {
-        type = lib.types.str;
-        readOnly = true;
-        default = lib.concatMapStringsSep "," (part: "DC=${part}") (lib.splitString "." config.lab.site.domain);
-        description = "base DN of the LDAP outpost, built from the site domain";
       };
 
       ldapBindUser = lib.mkOption {
@@ -127,10 +113,10 @@
         topology = {
           provides = ["auth-server" "auth-ldap"];
           publish = {
-            auth-server = {inherit (cfg) port;};
+            auth-server = {inherit port;};
             auth-ldap = {
               port = cfg.ldapPort;
-              baseDn = cfg.ldapBaseDn;
+              baseDn = ldapBaseDn;
               bindUser = cfg.ldapBindUser;
             };
             # the db host creates it from here
@@ -142,7 +128,7 @@
           routes = [
             {
               host = authHost;
-              inherit (cfg) port;
+              inherit port;
               # podman's published port DNATs before the input chain
               openFirewall = false;
             }
@@ -157,10 +143,6 @@
       lab.authentik.clients = import ./_legacy-clients.nix {
         inherit (config.lab.site) domain;
         proxmoxNodes = lib.attrNames config.lab.appliances.proxmoxNodes;
-        mediaHost =
-          if media == null
-          then null
-          else media.host;
       };
 
       assertions = [
@@ -212,7 +194,7 @@
             cmd = ["server"];
             # internal VLAN only, the edge proxies from there
             ports = [
-              "${config.lab.site.internalIp}:${toString cfg.port}:${toString cfg.port}"
+              "${config.lab.site.internalIp}:${toString port}:${toString port}"
               "${config.lab.site.internalIp}:9444:9443"
             ];
             volumes = [
@@ -243,7 +225,7 @@
           labels = config.lab.podman.autoUpdate.containerLabels;
           dependsOn = ["auth-server"];
           environment = {
-            AUTHENTIK_HOST = "http://auth-server:${toString cfg.port}";
+            AUTHENTIK_HOST = "http://auth-server:${toString port}";
             AUTHENTIK_INSECURE = "true";
           };
           ports = ["${config.lab.site.internalIp}:${toString cfg.ldapPort}:3389"];

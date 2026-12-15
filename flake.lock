@@ -218,26 +218,6 @@
         "type": "github"
       }
     },
-    "catppuccin": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796716074,
-        "narHash": "sha256-wGhwTKDAGrrQGbSApViwkp7FnvUweOaAm3gepWjGTUI=",
-        "owner": "catppuccin",
-        "repo": "nix",
-        "rev": "7a08da8dcaba5ac932ac3365a5dec0be3c594b70",
-        "type": "github"
-      },
-      "original": {
-        "owner": "catppuccin",
-        "repo": "nix",
-        "type": "github"
-      }
-    },
     "ci": {
       "inputs": {
         "nixpkgs": [
@@ -1447,7 +1427,6 @@
         "apple-fonts": "apple-fonts",
         "artcraft": "artcraft",
         "asterix": "asterix",
-        "catppuccin": "catppuccin",
         "cloudflare-security-audit": "cloudflare-security-audit",
         "colmena": "colmena",
         "disko": "disko",
