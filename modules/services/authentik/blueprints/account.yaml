@@ -96,7 +96,7 @@ entries:
         - !KeyOf field-mfa-notice
       validation_policies: [!KeyOf password-policy]
   # internal, so new users get the dashboard. the path template comes from the site
-  # domain (system.nix, paths.yaml)
+  # domain (_generated-blueprints.nix, paths.yaml)
   - model: authentik_stages_user_write.userwritestage
     id: enroll-write
     identifiers: { name: enroll-user-write }

@@ -4,7 +4,7 @@
    classes, which is why most overrides here need !important. authentik escapes the
    greater-than and ampersand characters when it embeds this file in the page and never
    unescapes them, so neither may appear (no child combinators, a single url parameter).
-   system.nix fails the build if one does */
+   _generated-blueprints.nix fails the build if one does */
 
 @import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600");
 

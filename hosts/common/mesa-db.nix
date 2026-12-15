@@ -1,9 +1,7 @@
 # the db config every mesa db node shares, single server or patroni member
 {
   config,
-  lib,
   modules,
-  topo,
   ...
 }: {
   imports = [
@@ -25,17 +23,6 @@
     };
 
     extraAllowedCidrs = [config.lab.net.trustedCidr];
-
-    roles =
-      {
-        authentik = {
-          passwordSecret = "postgres/roles/authentik/password";
-          owns = ["authentik"];
-        };
-      }
-      // lib.optionalAttrs (topo.arrDbRole != null) {
-        ${topo.arrDbRole.name} = {inherit (topo.arrDbRole) passwordSecret owns;};
-      };
   };
 
   system.stateVersion = "26.11";

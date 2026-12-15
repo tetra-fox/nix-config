@@ -2,30 +2,28 @@
   config,
   lib,
   pkgs,
-  nixosConfigurations,
   topo,
-  fleet,
   ...
 }: let
   cfg = config.lab.bind;
   inherit (cfg) ha;
 
+  # the resolvers in the vip's cluster. topo's address is the internal VLAN's, the heartbeat path
+  peers = lib.filter (p: p.facts ? vip) (topo.provider "dns").each;
+
   selfInternalIp = config.lab.site.internalIp;
-  allDnsInternalIps =
-    lib.sort (a: b: a < b)
-    (lib.filter (i: i != null)
-      (map (name: nixosConfigurations.${name}.config.lab.site.internalIp or null)
-        (topo.hostsProviding fleet.caps.dns.name)));
+  allDnsInternalIps = lib.sort lib.lessThan (map (p: p.ip) peers);
   otherDnsInternalIps = lib.filter (ip: ip != selfInternalIp) allDnsInternalIps;
-  selfIdx = lib.lists.findFirstIndex (i: i == selfInternalIp) 0 allDnsInternalIps;
+  selfIdx = lib.lists.findFirstIndex (ip: ip == selfInternalIp) null allDnsInternalIps;
 
   # empty unless the site is dual-stack (ha.hostV6 set)
-  otherDnsV6 =
-    lib.filter (v6: v6 != null && v6 != ha.hostV6)
-    (map (name: nixosConfigurations.${name}.config.lab.bind.ha.hostV6 or null)
-      (topo.hostsProviding fleet.caps.dns.name));
+  otherDnsV6 = map (p: p.facts.hostV6) (lib.filter (p: p.facts ? hostV6 && p.facts.hostV6 != ha.hostV6) peers);
 in {
   config = lib.mkIf (cfg.enable && ha.enable) {
+    lab.topology.publish.dns =
+      {inherit (ha) vip;}
+      // lib.optionalAttrs (ha.hostV6 != null) {inherit (ha) hostV6;};
+
     assertions = [
       {
         assertion = selfInternalIp != null;

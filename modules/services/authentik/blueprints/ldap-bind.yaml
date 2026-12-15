@@ -4,7 +4,7 @@ metadata:
 entries:
   # the login flow's mfa stage can't be answered by ldap clients, so a user with an
   # authenticator could never bind. this flow is password only. the provider that uses
-  # it is rendered in nix (system.nix, ldap.yaml)
+  # it is rendered in nix (_generated-blueprints.nix, ldap.yaml)
   - model: authentik_flows.flow
     id: flow
     identifiers: { slug: ldap-bind }

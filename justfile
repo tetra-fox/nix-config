@@ -1,6 +1,6 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-caddy_file := "modules/services/caddy/system.nix"
+caddy_file := "modules/services/caddy/caddy.nix"
 
 # list available recipes
 default:

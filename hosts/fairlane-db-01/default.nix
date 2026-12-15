@@ -1,9 +1,7 @@
 # single postgres node on purpose, 2 proxmox nodes can't quorum a db
 {
   config,
-  lib,
   modules,
-  topo,
   ...
 }: {
   imports = [
@@ -22,14 +20,9 @@
     postgres = {
       server.enable = true;
       admin.enable = true;
-      openFirewall = true;
       # local dumps only, this host has no restic: covers a bad migration, not the disk dying
       backup.enable = true;
       extraAllowedCidrs = [config.lab.net.trustedCidr];
-
-      roles = lib.optionalAttrs (topo.arrDbRole != null) {
-        ${topo.arrDbRole.name} = {inherit (topo.arrDbRole) passwordSecret owns;};
-      };
     };
   };
 

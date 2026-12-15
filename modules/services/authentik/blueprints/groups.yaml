@@ -5,9 +5,8 @@ entries:
   # the tree only, members are in the auth/users_blueprint secret. a group inherits from its
   # parents, so a member of superadmin is in every group below it. superadmin is everything,
   # sysadmin is the admin role inside whichever apps a user can reach, *_users groups gate
-  # access. the oidc
-  # groups claim carries the inherited groups (see oidc-providers.yaml), ldap memberOf
-  # only carries direct ones
+  # access. the oidc groups claim carries the inherited groups (the profile mapping in
+  # _generated-blueprints.nix), ldap memberOf only carries direct ones
   - model: authentik_core.group
     id: pve_viewer
     identifiers: { name: pve_viewer }

@@ -1,4 +1,4 @@
-# shared by system.nix (declares and seeds the zones) and rpz.nix (fetches into them)
+# shared by bind.nix (declares and seeds the zones) and _rpz.nix (fetches into them)
 {
   rpzDir = "/var/lib/named/rpz";
 
