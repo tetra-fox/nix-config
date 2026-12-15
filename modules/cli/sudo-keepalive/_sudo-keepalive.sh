@@ -17,7 +17,9 @@ esac
 sudo -v
 
 # sleep runs as a waited-on child so a signal interrupts the wait at once, and
-# the exit trap reaps it. a plain foreground sleep would outlive a `kill <pid>`
+# the exit trap reaps it. a plain foreground sleep would outlive a `kill <pid>`.
+# the sleeper may already be gone when a signal lands right after it finishes, so
+# kill's no-such-process error is silenced
 sleeper=
 trap 'if [ -n "$sleeper" ]; then kill "$sleeper" 2>/dev/null; fi' EXIT
 trap 'exit 130' INT
