@@ -16,6 +16,13 @@ in {
   config = {
     lab.topology.provides = lib.optional config.lab.postgres.client.enable "db-client";
 
+    # sshd, sops, disko and lanzaboote place their state by these. the impermanence feature
+    # turns persistence on, the input module's own defaults would name the volume "main"
+    environment.persistence.main = {
+      enable = lib.mkDefault false;
+      persistentStoragePath = "/persist";
+    };
+
     # facts nobody can find are a typo or a missing provides line
     assertions =
       lib.mapAttrsToList (cap: _: {

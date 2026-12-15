@@ -54,6 +54,12 @@ in {
       example = "kitty";
     };
 
+    terminalDesktopId = lib.mkOption {
+      type = lib.types.str;
+      description = "desktop entry id of the terminal, for desktops that track launched apps by it";
+      example = "kitty.desktop";
+    };
+
     fileManager = lib.mkOption {
       type = lib.types.str;
       description = "command that opens a file manager window";

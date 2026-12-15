@@ -99,11 +99,12 @@
 
   registrations = lib.concatLists (lib.mapAttrsToList (cat: dirs:
     lib.concatLists (lib.mapAttrsToList (dir: faces:
-      lib.concatLists (lib.mapAttrsToList (face: path: let
-        t = target cat dir face;
-      in
-        lib.optional (t != null && lib.isPath path) (t // {inherit path;}))
-      faces))
+      # a converted dir registers itself, its <dir>.nix is no legacy face
+        lib.optionals (!(faces ? ${dir})) (lib.concatLists (lib.mapAttrsToList (face: path: let
+          t = target cat dir face;
+        in
+          lib.optional (t != null && lib.isPath path) (t // {inherit path;}))
+        faces)))
     dirs))
   features);
 

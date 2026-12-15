@@ -39,12 +39,6 @@
     };
     boot.loader.grub.enable = false;
 
-    # the impermanence feature's defaults. the feature itself writes another feature's option
-    environment.persistence.main = {
-      enable = false;
-      persistentStoragePath = "/persist";
-    };
-
     # no secrets file exists for the fixture, and nothing decrypts at eval
     sops = {
       defaultSopsFile = "/fixture/secrets.yaml";
@@ -72,13 +66,20 @@
         ++ [
           fixture
           module
-        ];
+        ]
+        ++ lib.optional (config.fleet.isolation ? ${name}) config.fleet.isolation.${name};
       specialArgs = lib.recursiveUpdate hosts.shared.specialArgs (hosts.perClass "nixos").specialArgs;
     };
   in
     pkgs.writeText "isolation-${name}" (builtins.unsafeDiscardStringContext host.config.system.build.toplevel.drvPath);
 in {
-  perSystem = {
+  options.fleet.isolation = lib.mkOption {
+    type = lib.types.attrsOf lib.types.deferredModule;
+    default = {};
+    description = "host inputs a feature can't run without and a real site supplies, such as a peer providing a capability or a mount, keyed by the feature's name. a feature sets its own, so the fixture stays free of any one feature's needs";
+  };
+
+  config.perSystem = {
     pkgs,
     system,
     ...

@@ -15,7 +15,7 @@
       targetUser = c.config.lab.user;
       tags = [(fleet.site-prefix name)];
       # the default, stated because targets are too small to build (edges are 1 core / 900M).
-      # the deploy host must build x86_64-linux, see modules/platform/nix/darwin.nix
+      # the deploy host must build x86_64-linux, see the nix feature's darwin class
       buildOnTarget = false;
     };
     imports = c._module.args.modules or [];

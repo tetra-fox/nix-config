@@ -1,4 +1,4 @@
-# shared by system.nix and darwin.nix
+# shared by the nixos and darwin modules
 let
   keyring = ../../../shared/keyring;
 in {
