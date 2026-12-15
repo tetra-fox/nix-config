@@ -8,7 +8,7 @@ in {
     # mesa and fairlane share one address layout on purpose, so the sites can never route to each
     # other. if that changes, renumber a site
     site-mesa = {lib, ...}: {
-      imports = [../_common.nix];
+      imports = [./_common.nix];
 
       config.environment.persistence.main.enable = true;
 
@@ -35,7 +35,7 @@ in {
     };
 
     site-mesa-dns = {config, ...}: {
-      imports = [nixos.bind ../_dns-common.nix];
+      imports = [nixos.bind ./_dns-common.nix];
 
       # the UDM's web ui, the one appliance name that must resolve off the wildcard
       lab.bind.zone.extraRecords = "unifi IN A ${config.lab.net.gateway}";

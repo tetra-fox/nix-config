@@ -11,7 +11,7 @@
         overlays = [inputs.nix-topology.overlays.default];
       };
       modules = [
-        ../../../topology.nix
+        ../../topology.nix
         {nixosConfigurations = inputs.self.nixosConfigurations;}
       ];
     });

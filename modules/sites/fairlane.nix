@@ -8,7 +8,7 @@ in {
     # same address layout as mesa, see site-mesa. two proxmox nodes, so each host sets
     # lab.site.proxmoxParent
     site-fairlane = {
-      imports = [../_common.nix];
+      imports = [./_common.nix];
 
       config.lab = {
         site = {
@@ -29,7 +29,7 @@ in {
     };
 
     site-fairlane-dns = {
-      imports = [nixos.bind ../_dns-common.nix];
+      imports = [nixos.bind ./_dns-common.nix];
 
       lab.bind = {
         # real dual-stack WAN. -4 would refuse every v6 socket, the v6 VIP included

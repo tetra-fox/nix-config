@@ -1,6 +1,6 @@
 # keys are hybrid ML-KEM-768 + X25519 age recipients. the repo is public, so any X25519 key in a
 # rule leaves that file harvestable now and readable once X25519 falls. keep them all age1pq1
-# user key: `age-keygen -pq >> ~/.config/sops/age/keys.txt`. modules/cli/sops/sops.nix sets
+# user key: `age-keygen -pq >> ~/.config/sops/age/keys.txt`. modules/cli/sops.nix sets
 # SOPS_AGE_KEY_FILE there since darwin's default differs; on a fresh mac export it by hand
 # host key: deploy once, then `ssh admin@<host> cat /persist/var/lib/sops-nix/recipient.txt`
 # (/var/lib/sops-nix off impermanence). modules/platform/sops/sops.nix makes it

@@ -19,7 +19,7 @@
       autoEnable = false;
       polarity = "dark";
 
-      image = ../../../shared/wallpapers/sleepytime.jpg;
+      image = ../../shared/wallpapers/sleepytime.jpg;
       base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base24/catppuccin-mocha.yaml";
       # swap blue and mauve so the primary accent is mauve
       override = {
