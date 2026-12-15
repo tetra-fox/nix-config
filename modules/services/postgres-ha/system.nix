@@ -106,9 +106,46 @@
 
   selfIndex = lib.lists.findFirstIndex (ip: ip == selfIp) 0 haNodeIps;
 in {
-  imports = [modules.services.postgres.options modules.services.vrrp.system];
+  imports = [
+    ../postgres/_server.nix
+  ];
+
+  options.lab.postgres.ha = {
+    enable = lib.mkEnableOption "run the Patroni HA postgres stack on this host (instead of server.enable)";
+
+    vip = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = ''
+        the floating virtual IP HAProxy binds and clients reach. every HA node in the
+        site declares the same value; the topology dbEndpointIp derive returns it so
+        clients point at the VIP, which always routes to the current primary. on the
+        internal VLAN (east-west db traffic).
+      '';
+    };
+
+    scope = lib.mkOption {
+      type = lib.types.str;
+      default = "${fleet.site-prefix config.networking.hostName}-pg";
+      description = "Patroni cluster name (scope). shared by every node in the cluster. also names the etcd cluster token (<scope>-etcd).";
+    };
+
+    virtualRouterId = lib.mkOption {
+      type = lib.types.int;
+      default = 51;
+      description = "VRRP router id for the db VIP, unique per L2 segment (see lab.vrrp.virtualRouterId).";
+    };
+
+    bootstrapHold = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "install the HA stack but leave etcd/patroni/haproxy/keepalived stopped (for a coordinated cluster bootstrap)";
+    };
+  };
 
   config = lib.mkIf ha.enable {
+    lab.topology.provides = [fleet.caps.dbHaNode.name];
+
     assertions = [
       {
         assertion = !cfg.server.enable;
@@ -364,6 +401,6 @@ in {
 
     # clients reach the VIP across the internal VLAN, and 5432 has scram + pg_hba
     networking.firewall.interfaces.${config.lab.site.internalInterface}.allowedTCPPorts = [5432];
-    # the VRRP accept rule comes from modules.services.vrrp.system
+    # the VRRP accept rule comes from the fleet contract (lab.vrrp)
   };
 }

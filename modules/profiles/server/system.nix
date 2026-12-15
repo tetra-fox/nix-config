@@ -6,6 +6,7 @@
 }: {
   imports = [
     modules.profiles.base.system
+    modules.profiles.boot.system
 
     modules.platform.proxmox-vm.system
     modules.platform.disko.proxmox-vm

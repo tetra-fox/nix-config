@@ -149,8 +149,6 @@
     esac
   '';
 in {
-  imports = [../_autostart.nix];
-
   # kwin only lets krfb make virtual monitors if it finds krfb's desktop file declaring
   # X-KDE-Wayland-Interfaces=zkde_screencast_unstable_v1, matched by its Exec path
   home.packages = [krfb];

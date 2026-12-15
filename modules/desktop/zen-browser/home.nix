@@ -7,10 +7,7 @@
 }: let
   extensionPolicy = import ./_extension-policy.nix {inherit pkgs lib;};
 in {
-  imports = [
-    inputs.zen-browser.homeModules.beta
-    ../_autostart.nix
-  ];
+  imports = [inputs.zen-browser.homeModules.beta];
 
   options.my.zen-browser.bookmarks = lib.mkOption {
     type = with lib.types; listOf anything;

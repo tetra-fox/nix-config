@@ -7,6 +7,7 @@
 }: {
   imports = [
     modules.profiles.base.system
+    modules.profiles.boot.system
 
     modules.services.monitoring.system
 

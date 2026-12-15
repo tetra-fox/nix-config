@@ -67,7 +67,7 @@ in {
 
     # client.enable reaches the cluster's pg_hba through the topology, as in production
     svc = {pkgs, ...}: {
-      imports = [fleetNode modules.services.postgres.options];
+      imports = [fleetNode];
       networking.hostName = "testsite-svc-01";
       lab.site = site // {internalIp = "192.168.2.20";};
       lab.postgres.client.enable = true;

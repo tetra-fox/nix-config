@@ -12,6 +12,7 @@
 
   nodes.machine = {lib, ...}: {
     imports = [
+      inputs.impermanence.nixosModules.impermanence
       modules.platform.fleet.accounts
       modules.platform.impermanence.system
       modules.services.sshd.system

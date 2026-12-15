@@ -13,8 +13,6 @@
     modules.platform.impermanence.system
     modules.services.sshd.system
     modules.cli.nh.system
-    modules.platform.systemd-boot.system
-    modules.platform.lanzaboote.system
   ];
 
   users.users.${config.lab.user} = {

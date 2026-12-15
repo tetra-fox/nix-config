@@ -10,13 +10,22 @@
         lab = {
           site.hostIp = "10.0.0.1";
           site.internalIp = "10.1.0.1";
-          topology.provides = ["cache-node" "metrics"];
-          topology.routes = [
-            {
-              host = "cache1.acme.example";
-              port = 9000;
-            }
-          ];
+          topology = {
+            provides = ["cache-node" "metrics" "queue"];
+            publish = {
+              cache-node = {
+                port = 9000;
+                vip = "10.1.0.100";
+              };
+              queue.port = 5672;
+            };
+            routes = [
+              {
+                host = "cache1.acme.example";
+                port = 9000;
+              }
+            ];
+          };
           # cachevip matches its peer (HA fall-through test), badvip diverges (throw test)
           cachevip.vip = "10.1.0.100";
           badvip.vip = "10.1.0.1";
@@ -28,7 +37,17 @@
         networking.hostName = "acme-cache-02";
         lab = {
           site.hostIp = "10.0.0.2";
-          topology.provides = ["cache-node"];
+          topology = {
+            provides = ["cache-node" "queue"];
+            publish = {
+              cache-node = {
+                port = 9000;
+                vip = "10.1.0.100";
+              };
+              # differs from cache-01's, for the facts disagreement test
+              queue.port = 5673;
+            };
+          };
           cachevip.vip = "10.1.0.100";
           badvip.vip = "10.1.0.2";
         };
@@ -75,6 +94,7 @@
   f = engine {
     nixosConfigurations = cfgs;
     hostName = "acme-web-01";
+    caps = lib.genAttrs ["cache-node" "metrics" "queue" "web" "nonexistent"] (_: {});
   };
 
   checks = [
@@ -193,6 +213,50 @@
         });
       in
         !r.success;
+    }
+    {
+      name = "provider resolves hosts, ips and the published facts every provider agrees on";
+      ok = let
+        p = f.provider "cache-node";
+      in
+        p.hosts
+        == ["acme-cache-01" "acme-cache-02"]
+        && p.ips == ["10.1.0.1" "10.0.0.2"]
+        && p.facts
+        == {
+          port = 9000;
+          vip = "10.1.0.100";
+        };
+    }
+    {
+      name = "provider endpoint is the published vip";
+      ok = (f.provider "cache-node").endpoint == "10.1.0.100";
+    }
+    {
+      name = "provider endpoint is the lone provider's ip without a vip, and its facts are empty";
+      ok = let
+        p = f.provider "metrics";
+      in
+        p.endpoint == "10.1.0.1" && p.facts == {} && p.url == "https://cache1.acme.example";
+    }
+    {
+      name = "provider of an absent capability has no hosts, facts or endpoint";
+      ok = let
+        p = f.provider "nonexistent";
+      in
+        p.hosts == [] && p.ip == null && p.facts == null && p.endpoint == null;
+    }
+    {
+      name = "provider each keeps facts that differ per provider";
+      ok = map (e: e.facts.port) (f.provider "queue").each == [5672 5673];
+    }
+    {
+      name = "provider facts throw when providers publish different sets";
+      ok = !(builtins.tryEval (f.provider "queue").facts).success;
+    }
+    {
+      name = "provider throws on a capability outside the registry";
+      ok = !(builtins.tryEval (f.provider "typo")).success;
     }
     # the whole-name rows are bogus tags that fail at the perTag facts-file import
     {

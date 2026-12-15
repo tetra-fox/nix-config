@@ -3,7 +3,6 @@
 # volume and the ephemeral root come from the disk layout (modules.platform.disko.proxmox-vm)
 {
   config,
-  inputs,
   lib,
   pkgs,
   ...
@@ -11,8 +10,6 @@
   cfg = config.environment.persistence.main;
   etc = "${cfg.persistentStoragePath}/etc";
 in {
-  imports = [inputs.impermanence.nixosModules.impermanence];
-
   config = lib.mkMerge [
     {
       environment.persistence.main = {

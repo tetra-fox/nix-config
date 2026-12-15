@@ -30,6 +30,8 @@
       inputs.sops-nix.nixosModules.sops
       # topology.nix reads topology.self off every nixos host
       inputs.nix-topology.nixosModules.default
+      # features list their own state in environment.persistence.main
+      inputs.impermanence.nixosModules.impermanence
       modules.platform.fleet.system
     ];
     darwin = [inputs.home-manager.darwinModules.home-manager];
@@ -86,6 +88,7 @@ in {
       })
       ({pkgs, ...}: {
         home-manager = {
+          sharedModules = [modules.platform.fleet.home];
           extraSpecialArgs = specialArgs // {inherit inputs;};
           useGlobalPkgs = true;
           useUserPackages = true;

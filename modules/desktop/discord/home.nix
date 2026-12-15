@@ -3,10 +3,7 @@
   inputs,
   ...
 }: {
-  imports = [
-    inputs.nixcord.homeModules.default
-    ../_autostart.nix
-  ];
+  imports = [inputs.nixcord.homeModules.default];
 
   programs.nixcord = {
     enable = true;

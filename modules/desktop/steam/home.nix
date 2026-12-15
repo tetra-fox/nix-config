@@ -4,8 +4,6 @@
   pkgs,
   ...
 }: {
-  imports = [../_autostart.nix];
-
   # not pkgs.steam: only the system module's package carries the compat tools wrapping
   my.autostart.apps.steam = {
     exec = "${osConfig.programs.steam.package}/bin/steam -silent";

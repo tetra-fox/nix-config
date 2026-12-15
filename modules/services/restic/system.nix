@@ -3,7 +3,6 @@
 {
   config,
   lib,
-  modules,
   ...
 }: let
   cfg = config.lab.backup.restic;
@@ -79,8 +78,6 @@ in {
       description = "restic forget retention policy applied after each backup.";
     };
   };
-
-  imports = [modules.services.monitoring.registry];
 
   config = lib.mkIf cfg.enable {
     assertions = [

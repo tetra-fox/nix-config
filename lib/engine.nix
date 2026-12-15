@@ -1,9 +1,12 @@
 # see README.md. everything read across hosts must be a plain input, never peer-derived, or two
-# hosts deriving from each other eval-cycle. callers' `pred` and vipPath must keep the same rule
+# hosts deriving from each other eval-cycle. callers' `pred` and vipPath, and every published
+# fact, must keep the same rule
 {lib}: {
   # any {<name> = {config = ...};} attrset
   nixosConfigurations,
   hostName,
+  # the capability registry, name -> declaration
+  caps,
 }: let
   sitePrefix = import ./site-prefix.nix {inherit lib;};
 
@@ -77,16 +80,18 @@
       then "https://${(builtins.head routes).host}"
       else throw "fleet: '${cap}' provider '${host}' declares ${toString (lib.length routes)} routes; publicUrlProviding needs exactly one to name a public url";
 
-  vipAmong = hosts: vipPath: capLabel: let
-    vips =
-      lib.unique (lib.filter (v: v != null)
-        (map (name: lib.attrByPath vipPath null nixosConfigurations.${name}.config) hosts));
+  # the one non-null value every host agrees on, null when none has one
+  agreedAmong = hosts: get: what: let
+    values = lib.unique (lib.filter (v: v != null) (map (name: get nixosConfigurations.${name}.config) hosts));
   in
-    if lib.length vips > 1
-    then throw "fleet: site '${mySite}' HA cap '${capLabel}' has ${toString (lib.length vips)} distinct VIPs at ${lib.concatStringsSep "." vipPath} (${lib.concatStringsSep ", " vips}); every HA node must declare the same one"
-    else if vips != []
-    then builtins.head vips
+    if lib.length values > 1
+    then throw "fleet: site '${mySite}' has ${toString (lib.length values)} distinct ${what} among ${lib.concatStringsSep ", " hosts}; every one must declare the same"
+    else if values != []
+    then builtins.head values
     else null;
+
+  vipAmong = hosts: vipPath: capLabel:
+    agreedAmong hosts (lib.attrByPath vipPath null) "VIPs for HA cap '${capLabel}' at ${lib.concatStringsSep "." vipPath}";
 
   # one single-server host wins over the VIP. not ipProviding: two providers fall through to the
   # VIP instead of throwing
@@ -127,11 +132,42 @@
       inherit vipPath;
       capLabel = haCap;
     };
+
+  published = cap: c: c.lab.topology.publish.${cap} or {};
+
+  # everything a consumer needs about a capability in its own site. facts are what providers
+  # set under lab.topology.publish.<cap>, a `vip` fact turns endpoint into the floating address
+  provider = cap:
+    if !(caps ? ${cap})
+    then throw "fleet: unknown capability '${cap}', declare it in fleet.caps"
+    else let
+      hosts = hostsProviding cap;
+      vip = agreedAmong hosts (c: (published cap c).vip or null) "published VIPs for '${cap}'";
+    in {
+      inherit hosts;
+      ips = ipsProviding cap;
+      ip = ipProviding cap;
+      # null with no provider. several providers must publish the same set, `each` is for
+      # facts that differ per provider
+      facts = agreedAmong hosts (published cap) "published fact sets for '${cap}'";
+      each =
+        map (name: {
+          host = name;
+          ip = ipOf name;
+          facts = published cap nixosConfigurations.${name}.config;
+        })
+        hosts;
+      endpoint =
+        if vip != null
+        then vip
+        else ipProviding cap;
+      url = publicUrlProviding cap;
+    };
 in {
   inherit sitePrefix mySite hostsInSite ipOf;
   inherit hostsWhere ipWhere ipsWhere;
   inherit hostsProviding ipProviding ipsProviding routesInSite publicUrlProviding;
-  inherit haEndpointFor optionalHaEndpointFor;
+  inherit haEndpointFor optionalHaEndpointFor provider;
   multiHost = lib.length hostsInSite > 1;
   myIp = ipOf hostName;
 }

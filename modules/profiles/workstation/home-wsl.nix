@@ -1,5 +1,4 @@
-# home-common without the gui modules. subtracts instead of sharing a nested module, since
-# moving home-common's imports a level deeper reorders home.packages on hara and myputer
+# the cli home under wsl. the editor and fonts live on the windows side
 {
   lib,
   modules,
@@ -10,11 +9,6 @@
     ./home-common.nix
 
     modules.cli.opencode.home
-  ];
-
-  disabledModules = [
-    modules.desktop.fonts.home
-    modules.desktop.vscode.home
   ];
 
   # redhat.java finds the jdk through JAVA_HOME

@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   nixosConfigurations,
   modules,
   fleet,
@@ -16,7 +17,7 @@
   nodePort = 9100;
   systemdPort = 9558;
 
-  inherit (topo) hostsInSite ipOf siteServers multiHost;
+  inherit (topo) hostsInSite ipOf;
 
   statsFqdn = "stats.${config.lab.site.domain}";
 
@@ -58,8 +59,6 @@
         members;
     })
     byExporter;
-
-  myExporterPorts = map (e: e.port) cfg.exporters;
 
   localScrapes =
     map (e: {
@@ -211,9 +210,29 @@
 in {
   # blackbox gates itself on server.enable
   imports = [
-    modules.services.monitoring.registry
+    inputs.tetra-nurpkgs.nixosModules.grafana-dashboards
     modules.services.monitoring.blackbox
   ];
+
+  options.lab.monitoring = {
+    server.enable =
+      lib.mkEnableOption "the monitoring server (prometheus + grafana). one per site"
+      // {default = false;};
+
+    local.enable =
+      lib.mkEnableOption "a loopback-only prometheus + grafana on this host, a resource monitor for interactive machines. scrapes only this host's own registered exporters"
+      // {default = false;};
+
+    telegram.enable =
+      lib.mkEnableOption "declaratively provisioned telegram contact point + notification policy (needs the telegram/bot_token and telegram/chat_id sops secrets)"
+      // {default = false;};
+
+    retiredAlerts = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [];
+      description = "names of alert rules to delete from grafana. provisioned rules that simply vanish from the config are kept by grafana, so removing a rule means moving its name here (set on the server host)";
+    };
+  };
 
   config = lib.mkMerge [
     # agent, every host
@@ -303,13 +322,6 @@ in {
           }
         ];
       };
-
-      # open this host's exporter ports to this site's server only
-      networking.firewall.extraInputRules = lib.mkIf (multiHost && myExporterPorts != []) (
-        fleet.allow-from
-        (lib.filter (ip: ip != null) (map ipOf (lib.filter (name: name != hn) siteServers)))
-        myExporterPorts
-      );
     }
 
     (lib.mkIf cfg.server.enable {

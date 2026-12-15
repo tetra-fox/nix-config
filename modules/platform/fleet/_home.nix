@@ -1,3 +1,5 @@
+# the home-manager half of the contract, given to every home-manager user. the same rule as
+# _contract.nix: a home feature reads and writes these instead of importing another feature
 {
   config,
   lib,
@@ -43,6 +45,28 @@
     Install.WantedBy = targets;
   };
 in {
+  # no defaults: the feature providing the app sets it, so a desktop on a host without one
+  # fails eval instead of binding a key to a missing program
+  options.my.defaultApps = {
+    terminal = lib.mkOption {
+      type = lib.types.str;
+      description = "command that opens a terminal window";
+      example = "kitty";
+    };
+
+    fileManager = lib.mkOption {
+      type = lib.types.str;
+      description = "command that opens a file manager window";
+      example = "dolphin ~";
+    };
+
+    launcher = lib.mkOption {
+      type = lib.types.str;
+      description = "command that toggles the app launcher";
+      example = "vicinae toggle";
+    };
+  };
+
   options.my.autostart = {
     targets = lib.mkOption {
       type = lib.types.listOf lib.types.str;

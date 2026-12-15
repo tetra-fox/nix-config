@@ -2,15 +2,11 @@
   config,
   lib,
   pkgs,
-  modules,
   ...
 }: let
   cfg = config.lab.monitoring.unifi;
   hn = config.networking.hostName;
 in {
-  # declares the lab.monitoring options read here, so this evals without monitoring.system
-  imports = [modules.services.monitoring.registry];
-
   options.lab.monitoring.unifi = {
     enable = lib.mkEnableOption "UniFi (unpoller) metrics + dashboards";
 

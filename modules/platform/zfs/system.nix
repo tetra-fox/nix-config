@@ -3,12 +3,8 @@
   config,
   lib,
   pkgs,
-  modules,
   ...
 }: {
-  # options-only, registers the zfs exporter without pulling in the monitoring stack
-  imports = [modules.services.monitoring.registry];
-
   boot.supportedFilesystems = ["zfs"];
 
   # zfs needs a compatible kernel, pin the latest LTS

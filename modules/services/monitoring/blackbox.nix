@@ -4,7 +4,6 @@
   config,
   lib,
   pkgs,
-  modules,
   topo,
   ...
 }: let
@@ -77,8 +76,6 @@
     };
   };
 in {
-  imports = [modules.services.monitoring.registry];
-
   config = lib.mkIf cfg.server.enable {
     services.prometheus.exporters.blackbox = {
       enable = true;

@@ -10,7 +10,6 @@
   main_mod = "SUPER";
 in {
   imports = [
-    ../_autostart.nix
     ./_hyprpaper
     ./_hyprcursor.nix
     ./_hypridle.nix

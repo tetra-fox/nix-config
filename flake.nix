@@ -37,6 +37,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     easy-hosts.url = "github:tgirlcloud/easy-hosts";
+    import-tree.url = "github:denful/import-tree";
 
     # infra
     home-manager = {
@@ -188,20 +189,40 @@
   };
 
   outputs = inputs @ {flake-parts, ...}:
-    flake-parts.lib.mkFlake {inherit inputs;} (let
+    flake-parts.lib.mkFlake {inherit inputs;} ({
+      legacyModules,
+      config,
+      ...
+    }: let
       inherit (inputs.nixpkgs) lib;
-      # modules.<category>.<name>.<face> is the path to modules/<category>/<name>/<face>.nix
-      modules = inputs.haumea.lib.load {
-        src = ./modules;
-        loader = inputs.haumea.lib.loaders.path;
-      };
+      modules = legacyModules;
       # fleet.<file> is lib/<file>.nix already applied to {lib}
-      fleet = inputs.haumea.lib.load {
-        src = ./lib;
-        inputs = {inherit lib;};
-      };
+      fleet =
+        inputs.haumea.lib.load {
+          src = ./lib;
+          inputs = {inherit lib;};
+        }
+        // {
+          # the camelCase records lib/caps.nix had, over the registry
+          # TODO: delete once every module names its capability as a string
+          caps = lib.mapAttrs' (name: _: lib.nameValuePair (lib.toCamelCase name) {inherit name;}) config.fleet.caps;
+        };
+      # TODO: drop the filter once every legacy face is converted. until then only
+      # <name>/<name>.nix files are flake-parts modules
+      converted = inputs.import-tree.filter (path: let
+        parts = lib.splitString "/" path;
+        n = lib.length parts;
+      in
+        n >= 2 && lib.elemAt parts (n - 1) == "${lib.elemAt parts (n - 2)}.nix");
     in {
-      imports = [inputs.easy-hosts.flakeModule];
+      imports = [
+        inputs.flake-parts.flakeModules.modules
+        inputs.easy-hosts.flakeModule
+        ./flake/compat.nix
+        (converted ./modules)
+      ];
+
+      _module.args.fleet = fleet;
 
       systems = [
         "x86_64-linux"

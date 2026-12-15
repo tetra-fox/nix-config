@@ -3,12 +3,8 @@
 {
   config,
   pkgs,
-  modules,
   ...
 }: {
-  # options only, no monitoring stack
-  imports = [modules.services.monitoring.registry];
-
   services.prometheus.exporters.smartctl = {
     enable = true;
     listenAddress = config.lab.monitoring.bindAddr;

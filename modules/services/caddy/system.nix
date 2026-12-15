@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  modules,
   pkgs,
   nixosConfigurations,
   topo,
@@ -103,8 +102,6 @@
   otherEdgeServerIps = lib.filter (ip: ip != selfServerIp) allEdgeServerIps;
   selfEdgeIdx = lib.lists.findFirstIndex (i: i == selfServerIp) 0 allEdgeServerIps;
 in {
-  imports = [modules.services.vrrp.system];
-
   options.lab.caddy = {
     # another dns provider overrides this, environmentSecrets and package together
     certIssuer = lib.mkOption {

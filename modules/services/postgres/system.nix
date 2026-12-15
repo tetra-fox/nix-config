@@ -13,10 +13,9 @@
 
   effectiveCidrs = lib.unique (dbClientCidrs ++ cfg.extraAllowedCidrs);
 
-  # lab.storage only exists where store-mount is imported
   onStoreMount = dir:
     lib.any (m: dir == m.mountpoint || lib.hasPrefix "${m.mountpoint}/" dir)
-    (lib.attrValues (config.lab.storage.mounts or {}));
+    (lib.attrValues config.lab.storage.mounts);
 
   # idempotent, so running it after ensureUsers is fine
   roleSql = import modules.services.postgres.role-sql {inherit lib;};
@@ -50,7 +49,7 @@
     '';
   };
 in {
-  imports = [modules.services.postgres.options];
+  imports = [./_server.nix];
 
   config = lib.mkMerge [
     {

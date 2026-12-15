@@ -3,7 +3,6 @@
   lib,
   pkgs,
   nixosConfigurations,
-  modules,
   topo,
   fleet,
   ...
@@ -26,8 +25,6 @@
     (map (name: nixosConfigurations.${name}.config.lab.bind.ha.hostV6 or null)
       (topo.hostsProviding fleet.caps.dns.name));
 in {
-  imports = [modules.services.vrrp.system];
-
   config = lib.mkIf (cfg.enable && ha.enable) {
     assertions = [
       {

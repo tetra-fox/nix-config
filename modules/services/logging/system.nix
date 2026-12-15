@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  modules,
   topo,
   ...
 }: let
@@ -57,42 +56,12 @@
     }
   '';
 in {
-  # declares lab.monitoring.server.enable, so this evals without the monitoring stack
-  imports = [modules.services.monitoring.registry];
-
   options.lab.logging = {
     enable = lib.mkEnableOption "loki + alloy; journald ships every unit's logs (native services and podman-<name> containers) into the grafana on this host";
 
     lokiPort = lib.mkOption {
       type = lib.types.port;
       default = 3100;
-    };
-
-    fileSources = lib.mkOption {
-      type = lib.types.listOf (lib.types.submodule {
-        options = {
-          job = lib.mkOption {
-            type = lib.types.str;
-            description = "loki `job` label for this file, e.g. \"sonarr\"";
-          };
-          path = lib.mkOption {
-            type = lib.types.str;
-            description = "absolute path or glob to tail";
-          };
-        };
-      });
-      default = [];
-      description = ''
-        logfiles to tail in addition to the journal, for services that write to
-        a file rather than stdout. alloy must be able to read them; grant access
-        via extraGroups.
-      '';
-    };
-
-    extraGroups = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [];
-      description = "supplementary groups alloy needs to read fileSources (e.g. \"media\")";
     };
   };
 

@@ -2,14 +2,10 @@
   config,
   lib,
   pkgs,
-  modules,
   ...
 }: let
   cfg = config.lab.nvidia;
 in {
-  # options only, no monitoring stack
-  imports = [modules.services.monitoring.registry];
-
   options.lab.nvidia.exporter = {
     enable = lib.mkEnableOption "prometheus nvidia-gpu exporter";
     port = lib.mkOption {

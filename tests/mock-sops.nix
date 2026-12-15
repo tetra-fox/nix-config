@@ -24,6 +24,10 @@
             type = lib.types.str;
             default = "0400";
           };
+          restartUnits = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [];
+          };
         };
       }));
       default = {};
@@ -39,6 +43,10 @@
           path = lib.mkOption {
             type = lib.types.str;
             default = "/etc/mock-sops-templates/${name}";
+          };
+          restartUnits = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [];
           };
           owner = lib.mkOption {
             type = lib.types.str;

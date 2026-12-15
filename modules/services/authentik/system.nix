@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  modules,
   topo,
   fleet,
   ...
@@ -226,13 +225,6 @@
     ];
   };
 in {
-  # options only, the host imports podman.system. without these a host missing podman
-  # dies on an undeclared option before the assertion below can explain it
-  imports = [
-    modules.services.postgres.options
-    modules.services.podman.options
-  ];
-
   options.lab.authentik = {
     enable = lib.mkEnableOption "run the authentik SSO containers (server/worker/ldap) on this host";
 

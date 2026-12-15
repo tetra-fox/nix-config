@@ -3,7 +3,6 @@
   lib,
   pkgs,
   inputs,
-  modules,
   topo,
   fleet,
   ...
@@ -174,9 +173,9 @@ in {
     ./downloadclients.nix
     ./jellyfin-notify.nix
     ./cleanup-profiles.nix
-    # options only, a host running the server imports postgres.system itself
-    modules.services.postgres.options
-    modules.services.monitoring.registry
+    # TODO: drop once the db role reaches the db host as a published fact. until then this
+    # declares lab.postgres.{server.enable,passwordUnits,package} read above
+    ../postgres/_server.nix
   ];
 
   options.lab.arrStack = {

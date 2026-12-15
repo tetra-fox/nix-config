@@ -8,6 +8,8 @@
     modules.profiles.workstation.home-common
 
     modules.cli.ghostty.home
+    modules.desktop.fonts.home
+    modules.desktop.vscode.home
   ];
 
   my.ssh.opVaults = ["Private" "mesa" "fairlane"];

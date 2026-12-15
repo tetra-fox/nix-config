@@ -10,7 +10,7 @@
     modules.profiles.server.system
 
     modules.services.store-mount.system
-    modules.services.postgres.options
+    modules.services.postgres.system
   ];
 
   # the dump unit orders on the mount itself

@@ -15,10 +15,7 @@
     "org.kde.plasma.clipboard"
   ];
 in {
-  imports = [
-    ../_autostart.nix
-    inputs.plasma-manager.homeModules.plasma-manager
-  ];
+  imports = [inputs.plasma-manager.homeModules.plasma-manager];
 
   my.autostart.targets = ["plasma-workspace.target"];
 

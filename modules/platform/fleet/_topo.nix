@@ -1,12 +1,14 @@
 # nixos-only: darwin evals don't carry nixosConfigurations
 {
-  config,
   fleet,
+  caps,
+}: {
+  config,
   nixosConfigurations,
   ...
 }: {
   _module.args.topo = fleet.topology {
-    inherit nixosConfigurations;
+    inherit nixosConfigurations caps;
     hostName = config.networking.hostName;
   };
 }

@@ -29,6 +29,9 @@ in {
   imports = [
     ./home-common.nix
 
+    modules.desktop.fonts.home
+    modules.desktop.vscode.home
+
     modules.desktop.zen-browser.home
     modules.cli.kitty.home
     modules.desktop.obs-studio.home

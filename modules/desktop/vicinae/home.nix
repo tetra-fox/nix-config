@@ -6,8 +6,6 @@
 }: let
   targets = config.my.autostart.targets;
 in {
-  imports = [../_autostart.nix];
-
   programs.vicinae = {
     systemd.enable = true;
     enable = true;

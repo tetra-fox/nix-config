@@ -23,6 +23,24 @@ lint:
 fleet-test:
     @out=$(nix eval --impure --raw --expr 'import ./lib/fleet-test.nix { lib = (builtins.getFlake (toString ./.)).inputs.nixpkgs.lib; }'); [ "$out" = ok ] || { echo "fleet-test: $out"; exit 1; }; echo "fleet-test: ok"
 
+# list check names, space separated: `vm` for the tests/ VM tests, `isolation` for the per-feature evals
+checks kind:
+    @nix eval --raw .#checks.x86_64-linux --apply 'cs: toString (builtins.filter (n: (builtins.match "isolation-.*" n != null) == ("{{ kind }}" == "isolation")) (builtins.attrNames cs))'
+
+# evaluate each flake.modules.nixos feature alone on a fixture host (modules/platform/fleet/_isolation.nix)
+isolation:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    failed=()
+    for c in $(just checks isolation); do
+      nix build --no-link ".#checks.x86_64-linux.$c" || failed+=("$c")
+    done
+    if [ ${#failed[@]} -gt 0 ]; then
+      echo "isolation: ${#failed[@]} failed: ${failed[*]}" >&2
+      exit 1
+    fi
+    echo "isolation: ok"
+
 # run a VM test named in tests/default.nix; needs kvm
 vm-test name:
     nix build .#checks.x86_64-linux.{{name}} -L --no-link

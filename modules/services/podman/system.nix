@@ -2,17 +2,27 @@
   config,
   lib,
   pkgs,
-  modules,
   ...
 }: let
   cfg = config.lab.podman;
 in {
-  imports = [
-    modules.services.podman.options
-    modules.services.monitoring.registry
-  ];
+  options.lab.podman = {
+    autoUpdate.enable = lib.mkEnableOption "podman-auto-update timer (nightly pull+recreate of containers labelled io.containers.autoupdate=registry)";
+
+    cadvisor = {
+      enable = lib.mkEnableOption "cadvisor container metrics";
+      port = lib.mkOption {
+        type = lib.types.port;
+        default = 8081; # 8080 collides with sabnzbd
+      };
+    };
+  };
 
   config = {
+    lab.podman.autoUpdate.containerLabels = lib.mkIf cfg.autoUpdate.enable {
+      "io.containers.autoupdate" = "registry";
+    };
+
     services.cadvisor = lib.mkIf cfg.cadvisor.enable {
       enable = true;
       port = cfg.cadvisor.port;
