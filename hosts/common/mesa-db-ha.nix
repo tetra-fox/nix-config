@@ -1,9 +1,6 @@
 # identical on all three nodes, any one can be leader and must be able to bootstrap
-{modules, ...}: {
-  imports = [
-    ./mesa-db.nix
-    modules.services.postgres-ha.system
-  ];
+{
+  imports = [./mesa-db.nix];
 
   lab.postgres.ha = {
     enable = true;

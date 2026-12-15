@@ -32,7 +32,7 @@
   };
 
   mkDb = hostname: internalIp: {pkgs, ...}: {
-    imports = [fleetNode modules.services.postgres-ha.system];
+    imports = [fleetNode modules.services.postgres.system];
 
     networking.hostName = hostname;
     lab.site = site // {inherit internalIp;};
