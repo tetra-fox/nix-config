@@ -18,15 +18,18 @@
       # the deploy host must build x86_64-linux, see the nix feature's darwin class
       buildOnTarget = false;
     };
-    imports = c._module.args.modules or [];
+    # the host's own module list, so colmena's eval matches nixosConfigurations
+    imports = c._module.args.modules;
   };
 
   colmena =
     {
       meta = {
-        nixpkgs = import inputs.nixpkgs {system = "x86_64-linux";};
+        # colmena evaluates every node with this set's lib and mkBefore's its overlays and config
+        # into each node. no overlays or config, since the hosts set their own. the flake's lib,
+        # not the one `import` gives, carries the version label nixosSystem stamps on the system
+        nixpkgs = import inputs.nixpkgs {system = "x86_64-linux";} // {inherit (inputs.nixpkgs) lib;};
         nodeSpecialArgs = lib.mapAttrs (_: c: c._module.specialArgs) deployable;
-        nodeNixpkgs = lib.mapAttrs (_: c: c.pkgs) deployable;
       };
     }
     // lib.mapAttrs mkNode deployable;
