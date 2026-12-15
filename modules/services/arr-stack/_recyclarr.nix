@@ -1,16 +1,17 @@
-{
+{netns}: {
   config,
   lib,
+  pkgs,
   ...
 }: let
-  nsVethIp = config.vpnNamespaces.wg.namespaceAddress;
+  api = import ./_api.nix {inherit config lib pkgs netns;};
 
   # scores sum to one integer, so each axis gets a magnitude band that can't cancel
   # another: ban 1e6, HDR 1e5, group tier 1e3, audio 1. HDR formats stack, so
   # DV > HDR10+ > HDR > SDR. resolution is capped per profile, not scored.
   # trash_ids come from TRaSH-Guides/Guides docs/json/{sonarr,radarr}/cf/*.json
 
-  profiles = import ./profiles.nix;
+  profiles = import ./_profiles.nix;
   mkScore = score: ids: {
     trash_ids =
       if builtins.isList ids
@@ -270,7 +271,7 @@ in {
     schedule = "12:00"; # UTC, see SCHEDULE.md
     configuration = {
       sonarr.sonarr = {
-        base_url = "http://${nsVethIp}:8989";
+        base_url = api.url "sonarr";
         api_key._secret = config.sops.secrets."sonarr/api_key".path;
         delete_old_custom_formats = true;
         quality_definition.type = "series";
@@ -278,7 +279,7 @@ in {
         custom_formats = mkCustomFormats sonarrIds;
       };
       radarr.radarr = {
-        base_url = "http://${nsVethIp}:7878";
+        base_url = api.url "radarr";
         api_key._secret = config.sops.secrets."radarr/api_key".path;
         delete_old_custom_formats = true;
         quality_definition.type = "movie";
@@ -290,7 +291,7 @@ in {
 
   # wants, not requires: a missing arr shouldn't block recyclarr
   systemd.services.recyclarr = {
-    after = ["wg.service" "sonarr.service" "radarr.service"];
+    after = ["${netns}.service" "sonarr.service" "radarr.service"];
     wants = ["sonarr.service" "radarr.service"];
     # upstream renders config.yml (both api keys in plaintext) with a bare `>` and no
     # UMask, so it lands 0644

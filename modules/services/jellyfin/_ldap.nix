@@ -8,7 +8,8 @@
   topo,
   ...
 }: let
-  ldap = topo.authLdap;
+  outpost = topo.provider "auth-ldap";
+  ldap = outpost.facts;
   configFile = "${config.services.jellyfin.dataDir}/plugins/configurations/LDAP-Auth.xml";
 
   # group names from modules/services/authentik/blueprints/groups.yaml. ldap memberOf
@@ -17,7 +18,7 @@
   memberOf = group: "(memberOf=cn=${group},ou=groups,${ldap.baseDn})";
   anyOf = groups: "(|${lib.concatMapStrings memberOf groups})";
   settings = pkgs.writeText "ldap-auth-settings.json" (builtins.toJSON {
-    LdapServer = ldap.ip;
+    LdapServer = outpost.ip;
     LdapPort = ldap.port;
     # plaintext on the internal VLAN, same trust model as the outpost's listener
     UseSsl = false;
@@ -51,7 +52,7 @@
     tree.write(path, xml_declaration=True, encoding="utf-8")
   '';
 in {
-  config = lib.mkIf (ldap != null) {
+  config = lib.mkIf (outpost.hosts != []) {
     sops.secrets."jellyfin/ldap/bind_password" = {
       owner = config.services.jellyfin.user;
       restartUnits = ["jellyfin.service"];

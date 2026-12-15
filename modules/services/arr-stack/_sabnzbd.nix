@@ -1,4 +1,4 @@
-{
+{netns}: {
   config,
   lib,
   pkgs,
@@ -8,7 +8,8 @@
   cfg = config.lab.arrStack;
   mediaGroup = config.lab.media.group;
   sabnzbdStateDir = "${lib.removePrefix "/var/lib/" siteData}/sabnzbd";
-  hostVethIp = config.vpnNamespaces.wg.bridgeAddress;
+  vpn = config.vpnNamespaces.${netns};
+  hostVethIp = vpn.bridgeAddress;
 
   # under the state dir so the sabnzbd user can write it from preStart
   serversIni = "/var/lib/${sabnzbdStateDir}/.servers-rendered.ini";
@@ -72,7 +73,7 @@ in {
 
     # the arrs reach sabnzbd from the netns over the veth bridge
     networking.firewall.extraInputRules = ''
-      ip saddr ${config.vpnNamespaces.wg.namespaceAddress} tcp dport ${toString config.services.sabnzbd.settings.misc.port} accept
+      ip saddr ${vpn.namespaceAddress} tcp dport ${toString config.services.sabnzbd.settings.misc.port} accept
     '';
 
     services.sabnzbd = {

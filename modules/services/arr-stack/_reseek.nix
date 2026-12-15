@@ -1,18 +1,20 @@
 {
+  inputs,
+  netns,
+}: {
   config,
   lib,
   pkgs,
-  inputs,
   topo,
   ...
 }: let
   cfg = config.lab.arrStack;
-  vpnNs = "wg";
   host = "reseek.${config.lab.site.domain}";
   webPort = config.services.reseek.settings.web.port;
   media = config.lab.storage.mounts.media.mountpoint;
   music = config.lab.storage.mounts.music.mountpoint;
-  authHost = lib.removePrefix "https://" topo.authServerUrl;
+  authUrl = (topo.provider "auth-server").url;
+  authHost = lib.removePrefix "https://" authUrl;
 in {
   imports = [inputs.reseek.nixosModules.default];
 
@@ -31,7 +33,7 @@ in {
   config = lib.mkIf cfg.reseek.enable {
     assertions = [
       {
-        assertion = topo.authServerUrl != null;
+        assertion = authUrl != null;
         message = "arr-stack: reseek signs in through authentik's oidc, and this site has no auth server.";
       }
     ];
@@ -61,7 +63,7 @@ in {
         reloadUnits = ["reseek.service"];
         file = (pkgs.formats.toml {}).generate "reseek-oidc.toml" {
           web.authentication.oidc.authentik = {
-            issuer = "${topo.authServerUrl}/application/o/reseek/";
+            issuer = "${authUrl}/application/o/reseek/";
             client_id = "reseek";
             client_secret = config.sops.placeholder."reseek/oidc/client_secret";
             display_name = "Authentik";
@@ -117,7 +119,7 @@ in {
           https.disabled = true;
           external_url = "https://${host}";
           # caddy dials from its own box, and its X-Forwarded-Proto is what marks cookies Secure
-          trusted_proxies = map (ip: "${ip}/32") topo.edgeHostIps;
+          trusted_proxies = map (ip: "${ip}/32") (topo.provider "edge").ips;
           # the local login stays next to oidc until oidc is proven
           authentication.username = "admin";
         };
@@ -136,13 +138,15 @@ in {
       }
     ];
 
-    vpnNamespaces.${vpnNs} = {
+    vpnNamespaces.${netns} = {
       vpn.allowedTCPPorts = [cfg.reseek.soulseekPort];
-      portMappings = lib.optional cfg.lanProxy {
-        from = webPort;
-        to = webPort;
-        protocol = "tcp";
-      };
+      portMappings = [
+        {
+          from = webPort;
+          to = webPort;
+          protocol = "tcp";
+        }
+      ];
       # oidc discovery and token calls reach authentik through the edge over the LAN instead
       # of leaving through the tunnel and coming back in at the WAN address
       allowedEgress = [topo.edgeEndpointIp];
@@ -154,10 +158,10 @@ in {
 
     systemd.services.reseek = {
       # vpnConfinement already binds to the wg unit, `requires` is a redundant fail-closed guard
-      requires = ["${vpnNs}.service"];
+      requires = ["${netns}.service"];
       vpnConfinement = {
         enable = true;
-        vpnNamespace = vpnNs;
+        vpnNamespace = netns;
       };
       # don't race the automount and scan the empty mountpoint underneath
       unitConfig.RequiresMountsFor = [media music];

@@ -1,4 +1,4 @@
-{
+{netns}: {
   config,
   pkgs,
   ...
@@ -7,7 +7,7 @@
   cfg = config.lab.arrStack;
   mediaGroup = config.lab.media.group;
   torrents = cfg.torrentsPath;
-  hostVethIp = config.vpnNamespaces.wg.bridgeAddress;
+  hostVethIp = config.vpnNamespaces.${netns}.bridgeAddress;
 
   autoUnrar = pkgs.writeShellApplication {
     name = "qbittorrent-auto-unrar";
@@ -27,7 +27,7 @@ in {
       enable = true;
       group = mediaGroup;
       profileDir = "${siteData}/qbittorrent";
-      webuiPort = 8888; # 8080 would collide with sabnzbd
+      webuiPort = cfg.lanProxyPorts.qbittorrent;
       inherit (cfg) torrentingPort;
       serverConfig = {
         Application.FileLogger = {
