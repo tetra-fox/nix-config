@@ -14,7 +14,7 @@ in {
         site = {
           hostIp = "192.168.10.110";
           internalIp = "10.10.0.110";
-          proxmoxParent = "plush";
+          proxmoxParent = "pooltoy";
         };
 
         postgres = {

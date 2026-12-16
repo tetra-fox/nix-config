@@ -16,7 +16,7 @@ in {
         site = {
           hostIp = "192.168.10.160";
           internalIp = "10.10.0.160";
-          proxmoxParent = "plush";
+          proxmoxParent = "pooltoy";
         };
 
         # v6 heartbeat source

@@ -7,7 +7,7 @@
         site = {
           hostIp = "192.168.10.150";
           internalIp = "10.10.0.150";
-          proxmoxParent = "plush";
+          proxmoxParent = "pooltoy";
         };
       };
     }
