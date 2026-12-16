@@ -10,8 +10,6 @@ in {
     site-mesa = {lib, ...}: {
       imports = [./_common.nix];
 
-      config.environment.persistence.main.enable = true;
-
       config.lab = {
         site = {
           inherit domain;

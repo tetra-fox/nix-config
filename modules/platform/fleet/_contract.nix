@@ -16,8 +16,9 @@ in {
   config = {
     lab.topology.provides = lib.optional config.lab.postgres.client.enable "db-client";
 
-    # sshd, sops, disko and lanzaboote place their state by these. the impermanence feature
-    # turns persistence on, the input module's own defaults would name the volume "main"
+    # sshd, sops, disko and lanzaboote place their state by these. off here so hosts without
+    # the impermanence feature (workstations, wsl) bind nothing. the input module's own
+    # defaults would name the volume "main"
     environment.persistence.main = {
       enable = lib.mkDefault false;
       persistentStoragePath = "/persist";

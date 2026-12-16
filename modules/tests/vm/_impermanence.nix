@@ -16,10 +16,7 @@
       nixos.sshd
     ];
 
-    environment.persistence.main = {
-      enable = true;
-      directories = ["/var/lib/kept" "/var/lib/recreated"];
-    };
+    environment.persistence.main.directories = ["/var/lib/kept" "/var/lib/recreated"];
 
     lab.user = "admin";
 

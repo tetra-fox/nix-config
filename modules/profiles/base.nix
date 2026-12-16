@@ -55,8 +55,6 @@
       common
       nixos.fstrim
       nixos.nix
-      # off until a site turns environment.persistence.main on
-      nixos.impermanence
       nixos.sshd
       nixos.nh
     ];

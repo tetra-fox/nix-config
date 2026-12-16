@@ -16,6 +16,7 @@ in {
 
         nixos.proxmox-vm
         nixos.disko-proxmox-vm
+        nixos.impermanence
 
         # exporters on every server. lab.monitoring.server.enable makes the site's mon box the one
         # that scrapes them
