@@ -20,6 +20,5 @@
   # hara gets its theme from stylix
   programs.helix.settings.theme = "catppuccin_mocha";
 
-  # paws off!
   home.stateVersion = "26.05";
 }

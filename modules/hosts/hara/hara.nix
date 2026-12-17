@@ -27,7 +27,6 @@ in {
         nixos.nvidia
         nixos.ddcci
         nixos.piper
-        # nixos.openrgb
         nixos.steam
         nixos.sunshine
         nixos.stylix
@@ -37,12 +36,10 @@ in {
       home-manager.users.${config.lab.user}.imports = [(import ./_home.nix {inherit homeManager;})];
 
       lab = {
-        # nvidia doesn't hand the DDC/CI bus to ddcci_backlight, so force the attach
+        # the ddcci driver doesn't auto-probe on kernel 6.8 and later, so force the attach
         ddcci.forceProbe = true;
 
         nvidia.exporter.enable = true;
-
-        # steam.lighthouses = ["LHB-460730FA" "LHB-E0CEB24B"];
       };
 
       services.ollama.package = pkgs.ollama-cuda;
@@ -63,7 +60,6 @@ in {
         };
       };
 
-      # TODO: temporary
       hardware.nvidia-container-toolkit.enable = true;
 
       # named by permanent MAC so a PCI slot change can't rename them
@@ -134,7 +130,7 @@ in {
 
       networking = {
         networkmanager = {
-          # prevent NM from autogenerating profiles, we declare them
+          # every profile is declared in ensureProfiles below
           settings.main.no-auto-default = "*";
 
           ensureProfiles = {
@@ -219,7 +215,6 @@ in {
         ];
       };
 
-      # paws off!
       system.stateVersion = "25.11";
     })
     # hardware workarounds, apart from the host's own choices

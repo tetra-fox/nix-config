@@ -24,7 +24,7 @@ in {
           allowSignedApp = true;
         };
 
-        # gui apps and mac-only tooling only, generic cli lives in home/
+        # gui apps and mac-only tooling only, generic cli comes from modules/cli
         homebrew = {
           enable = true;
 
@@ -235,7 +235,6 @@ in {
             sudo -u ${config.lab.user} defaults -currentHost write com.apple.screensaver showClock -bool false
           '';
 
-          # paws off!
           stateVersion = 6;
         };
       })

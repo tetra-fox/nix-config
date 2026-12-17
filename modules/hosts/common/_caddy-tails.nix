@@ -21,7 +21,6 @@
   '';
 in {
   mesa = ''
-    # public
     ${lab.site.domain} {
     	import log
     	respond "my paws hurt :("
@@ -36,7 +35,6 @@ in {
   '';
 
   fairlane = ''
-    # public
     ${lab.site.domain} {
     	import log
     	respond "my paws hurt :("

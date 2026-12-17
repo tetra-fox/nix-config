@@ -13,7 +13,7 @@ in {
       ...
     }: let
       whisperPort = 10300;
-      # abliterated (refusals removed), text only. stock qwen3.5:9b-q4_K_M stays pulled as a fallback until this proves out
+      # abliterated (refusals removed). textModel is the copy without the vision projector
       baseModel = "lukey03/qwen3.5-9b-abliterated";
       textModel = "qwen3.5-abliterated-9b-text";
     in {
@@ -22,10 +22,6 @@ in {
 
         nixos.nvidia
       ];
-
-      # AI host, running an llm for home assistant natural language thru ollama
-      # potentially immich ML as well with the immich-machine-learning docker container
-      # and maybe, just maybe rffmpeg for remote transcoding with jellyfin
 
       services.ollama = {
         enable = true;
@@ -70,7 +66,7 @@ in {
       # the vision projector widens llama.cpp's fit target by its size plus 1GiB, which pushes layers
       # onto the cpu next to whisper. assist never sends images, so it uses a copy without it
       systemd.services.ollama-text-model = {
-        description = "Create ${textModel} from ${baseModel} without its vision projector";
+        description = "create ${textModel} from ${baseModel} without its vision projector";
         wantedBy = ["multi-user.target"];
         after = ["ollama.service"];
         bindsTo = ["ollama.service"];

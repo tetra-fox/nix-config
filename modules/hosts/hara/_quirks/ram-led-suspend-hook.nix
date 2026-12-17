@@ -1,6 +1,6 @@
 {pkgs, ...}: {
   systemd.services.ram-led-suspend-hook = {
-    description = "Manage RAM LEDs during suspend and resume";
+    description = "turn the RAM LEDs off for suspend and back on at resume";
 
     before = ["sleep.target"];
     wantedBy = ["sleep.target"];

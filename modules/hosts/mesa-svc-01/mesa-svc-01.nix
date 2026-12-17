@@ -33,7 +33,8 @@
         podman.cadvisor.enable = true;
       };
 
-      # data of services that no longer run on this host
+      # leftover state dirs nothing on this host reads. qbittorrent's profile is under the site
+      # data dir and asf runs on mesa-svc-03
       environment.persistence.main.directories = [
         "/var/lib/qBittorrent"
         "/var/lib/asf"
@@ -59,7 +60,7 @@
 
             music is for the critters!!!!
           '';
-          # reseek sends JPEG, GIF or BMP; the png is the source
+          # reseek sends JPEG, GIF or BMP. the png is the source
           picture = pkgs.runCommand "slsk_pic.jpg" {nativeBuildInputs = [pkgs.imagemagick];} ''
             magick ${./slsk_pic.png} -resize '512x512>' -quality 90 $out
           '';

@@ -15,7 +15,6 @@ in {
       # the 3090, through the windows driver
       services.ollama.package = pkgs.ollama-cuda;
 
-      # paws off!
       system.stateVersion = "27.05";
     })
   ];

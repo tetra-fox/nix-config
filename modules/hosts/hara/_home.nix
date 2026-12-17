@@ -26,7 +26,6 @@ in {
     homeManager.kde
     homeManager.onepassword
     homeManager.nvidia
-    # homeManager.openrgb
     homeManager.steam
     homeManager.sunshine
     homeManager.stylix
@@ -205,6 +204,5 @@ in {
     vrcx
   ];
 
-  # paws off!
   home.stateVersion = "26.05";
 }

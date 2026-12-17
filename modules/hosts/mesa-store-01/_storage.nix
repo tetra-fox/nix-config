@@ -1,6 +1,6 @@
 # megamax is a hand-created raidz1 pool, zfs mounts its datasets itself:
 #   megamax                        /mnt/megamax, the NFS v4 root, holds only the mountpoint dirs
-#   megamax/media                  library/ torrents/ nzb/ soulseek/ as dirs in ONE dataset, arr hardlinks can't cross datasets
+#   megamax/media                  library/ torrents/ nzb/ soulseek/ as dirs in one dataset, arr hardlinks can't cross datasets
 #   megamax/music                  hand-curated library, edited over samba, read by services over NFS
 #   megamax/store                  per-user %U subdirs
 #   megamax/backup/homeassistant   HA backups pushed over NFS by HAOS
@@ -134,7 +134,7 @@ in {
       };
     };
 
-    # runs after the pool mounts, NOT before zfs-mount. otherwise random shit breaks and sshd dies
+    # ordered before zfs-mount instead, unrelated things break and sshd dies
     services.megamax-dataset-properties = {
       description = "assert zfs properties on the megamax datasets";
       wantedBy = ["multi-user.target"];
@@ -184,7 +184,7 @@ in {
       "force group" = config.lab.media.group;
     };
 
-    # the library you curate. group media and group-readable so services can read what you add
+    # the hand-curated library. group media and group-readable so services can read what is added
     music = {
       path = "/mnt/megamax/music";
       browseable = "yes";

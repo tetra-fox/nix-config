@@ -25,6 +25,5 @@
 
   users.users.${config.lab.user}.extraGroups = [config.lab.media.group];
 
-  # paws off!
   system.stateVersion = "26.05";
 }

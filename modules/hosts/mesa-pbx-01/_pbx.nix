@@ -107,9 +107,8 @@ in {
       openFirewall = true;
 
       # one transport on every address, so the kernel picks the source of each reply by route.
-      # with a transport per address, pjsip sends replies to a request without rport (the
-      # 7962g's) from whichever udp transport it finds first (pjsip_get_response_addr then
-      # pjsip_tpmgr_acquire_transport2), so phones got their 401 from 10.10.0.170 and ignored it
+      # with one per address, pjsip answers a request without rport (the 7962g's) from the first udp
+      # transport it finds, and a phone ignores a 401 that comes from the internal address
       # TODO: split per address again if asterisk pins replies to the receiving transport
       networks.voip = {
         inherit (voip) interface;

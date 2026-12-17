@@ -13,7 +13,7 @@ in {
 
   # bound to the device so it reapplies when NM cycles the link
   systemd.services."ethtool-tune@" = {
-    description = "Tune %i (ring buffers, MTU)";
+    description = "tune %i (ring buffers, MTU)";
     after = ["sys-subsystem-net-devices-%i.device"];
     bindsTo = ["sys-subsystem-net-devices-%i.device"];
     wantedBy = ["sys-subsystem-net-devices-%i.device"];
