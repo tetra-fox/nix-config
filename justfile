@@ -19,6 +19,9 @@ lint:
     statix check .
     deadnix --fail .
 
+# the gate for every push; ci.yml runs it through tetra-fox/ci's check.yml
+ci: fmt-check lint fleet-test isolation
+
 # assert the fleet discovery engine stays generic (modules/lib/fleet/_fleet-test.nix)
 fleet-test:
     @out=$(nix eval --impure --raw --expr 'import ./modules/lib/fleet/_fleet-test.nix { lib = (builtins.getFlake (toString ./.)).inputs.nixpkgs.lib; }'); [ "$out" = ok ] || { echo "fleet-test: $out"; exit 1; }; echo "fleet-test: ok"
@@ -40,6 +43,14 @@ isolation:
       exit 1
     fi
     echo "isolation: ok"
+
+# list every host's toplevel as a flake attribute path, in a JSON list. darwin evaluates on linux
+hosts:
+    @nix eval --impure --json --expr 'let f = builtins.getFlake (toString ./.); in map (n: "nixosConfigurations.${n}.config.system.build.toplevel") (builtins.attrNames f.nixosConfigurations) ++ map (n: "darwinConfigurations.${n}.system") (builtins.attrNames f.darwinConfigurations)'
+
+# evaluate one of the paths `just hosts` lists down to its derivation
+eval attr:
+    nix eval --raw '.#{{ attr }}.drvPath'
 
 # run a VM test named in modules/tests/vm/vm.nix; needs kvm
 vm-test name:
