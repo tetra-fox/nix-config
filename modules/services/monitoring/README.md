@@ -18,20 +18,19 @@ a "site" is the hostname prefix: `mesa-svc-01`, `mesa-svc-02`, `mesa-mon-01` all
 site `mesa`. the server derives its scrape list by folding over the flake's
 `nixosConfigurations`, keeping hosts that share its site prefix, and reading each one's
 declared `lab.site` address (the internal-VLAN IP when it has one, else the server-VLAN
-IP). no hand-maintained target list, no DNS dependency. the derivation lives in
-`lib/topology.nix` (shared with logging, postgres, caddy, arr-stack).
+IP). no hand-maintained target list, no DNS dependency. the site's hosts come from `topo`
+(`lib/engine.nix`), the lists themselves are contract options every host has.
 `instance` is labelled with the hostname so grafana legends read names, not ip:port.
 
 ## exporter registry
 
 every exporter a host runs (node, systemd, nvidia, zfs, cadvisor, ...) registers a
-`{name, port}` into `lab.monitoring.exporters` (declared in the options-only
-`registry.nix`). the server folds over each site host's registry to build the scrape
+`{name, port}` into `lab.monitoring.exporters` (declared in the fleet contract, so every
+host has it). the server folds over each site host's registry to build the scrape
 jobs -- agents expose exporters, the server discovers them uniformly. a producer module
-(e.g. `modules.hardware.nvidia.system`, `modules.platform.zfs.system`) imports `registry.nix`,
-registers its exporter, and binds `lab.monitoring.bindAddr` for its listen address -- so it
-works whether the host is a server (loopback) or a remote agent (site IP), without
-depending on the full stack.
+(e.g. `modules.hardware.nvidia.system`, `modules.platform.zfs.system`) registers its
+exporter and binds `lab.monitoring.bindAddr` for its listen address, without importing
+this module. the contract opens a registered port to the site's monitoring server.
 
 ## dashboard + alert registry
 
@@ -67,11 +66,11 @@ they render verbatim.
 
 ## blackbox probes
 
-`blackbox.nix` rides along with the server role and probes what users actually hit,
+`_blackbox.nix` rides along with the server role and probes what users actually hit,
 not per-box health: https through the edge for every vhost in the site's route
 registry (the probe list maintains itself), a dns query against the resolver
-endpoint (`topo.dnsEndpointIp`, the bind VIP), and a tcp connect to the db endpoint
-(`topo.dbEndpointIp`). the exporter binds loopback, only the same-box prometheus
+endpoint (`(topo.provider "dns").endpoint`, the bind VIP), and a tcp connect to the db
+endpoint (the single postgres server, else the patroni VIP). the exporter binds loopback, only the same-box prometheus
 talks to it. comes with `probe failed` and `tls certificate expiring` (<14d) alerts;
 the cert one is the tripwire for a silently broken acme renewal.
 
@@ -85,13 +84,14 @@ moment a site gains a second host** (no flag, derived from the host count):
   - **agent** exporters bind the site IP; `extraInputRules` opens their ports to the
     server only.
   - **server** grafana binds the site IP (so a remote caddy can proxy `stats.<site>`);
-    loki binds `0.0.0.0` (so same-box grafana AND remote alloy reach it), firewall-gated;
-    `extraInputRules` opens `:3000`/`:3100` to the site's agents only.
+    the logging module's loki binds the site IP, and opens `:3100` to the site's agents
+    only. grafana's `:3000` is opened to the edge by its route.
   - all source-scoped via nftables, never the whole VLAN.
 
-vendor-specific integrations live in their own modules -- see `modules/monitoring/unifi.nix`
-(UniFi), which self-registers via `lab.monitoring.extraScrapeConfigs` and asserts
-`server.enable`. external (non-NixOS) targets the derive can't find are added by hand via
+vendor-specific integrations live in their own modules -- see `_unifi.nix`
+(`modules.services.monitoring.unifi`, UniFi), which adds its scrape job
+to the same host's prometheus and its dashboards via `lab.monitoring.dashboards`, and
+asserts a prometheus runs there. external (non-NixOS) targets the derive can't find are added by hand via
 `lab.monitoring.extraScrapeConfigs` (e.g. the HA / proxmox-host node-exporters).
 
 ```nix
@@ -119,7 +119,7 @@ oauth/SSO config, the matching sops secret for the oauth client.
 - `lab.monitoring.local.enable` - loopback-only prometheus + grafana, the desktop
   resource monitor described above. default false (true via the workstation profile).
 - `lab.monitoring.exporters` - registry of `{name, port}` an exporter module registers
-  into so the server discovers it (declared in `registry.nix`). node/systemd/nvidia/
+  into so the server discovers it (declared in the fleet contract). node/systemd/nvidia/
   cadvisor populate it; you rarely set it directly.
 - `lab.monitoring.bindAddr` - read-only, derived: loopback single-host, site IP multi-
   host. exporter modules set their `listenAddress` from this.
@@ -133,9 +133,8 @@ oauth/SSO config, the matching sops secret for the oauth client.
   host only).
 
 dashboard packages come from `pkgs.grafana-dashboards` (grafana.com dashboards pinned in
-`tetra-nurpkgs`). server-local integrations like unpoller still assign
-`services.grafana-dashboards.community` directly -- the registry is for dashboards that
-follow a *remote* producer.
+`tetra-nurpkgs`). features running next to grafana add datasources and dashboard
+directories through `lab.monitoring.grafana.{datasources,dashboardDirs}` (logging's loki).
 
 ## gotchas
 
@@ -144,7 +143,7 @@ follow a *remote* producer.
   `:9100`/`:9558` to the server only. these `extraInputRules` need the nftables backend
   (silently ignored under iptables); the base profile enables nftables fleet-wide.
 - the scrape derivation reads ONLY sibling INPUT attrs (`networking.hostName`,
-  `lab.site.{hostIp,internalIp}`, `lab.monitoring.server.enable`). never read a sibling's
+  `lab.site.{hostIp,internalIp}`, `lab.topology.provides`, the registration lists). never read a sibling's
   monitoring-derived output (scrapeConfigs/firewall) -- that creates an A<->B eval cycle
   once two servers exist.
 - grafana 26.05+ wants an explicit `security.secret_key`; this module declares the sops

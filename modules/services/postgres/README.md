@@ -2,49 +2,48 @@
 
 shared postgres with a `lab.postgres.roles` abstraction for declarative role + password + db-ownership management.
 
-server/client split mirrors the monitoring module. the host running the db sets
-`server.enable`; client hosts set `client.enable`. clients find the server via the
-topology `dbEndpointIp` derive (no hardcoded address); the server admits clients via
-the inverse `dbClientCidrs` derive (no hand-maintained allow-list). this makes an HA
-cluster a drop-in later -- the derives swap to a VIP/leader without touching any client.
+one feature, two modes: `server.enable` runs a single `services.postgresql` here, `ha.enable`
+makes this host a patroni cluster member (see `README-ha.md`). client hosts set
+`lab.postgres.client.enable` (a contract option, no import) and publish the roles they need as
+`lab.topology.publish.db-client.roles`; the db host allow-lists every client's address in pg_hba
+and creates the published roles, so neither side keeps a list of the other.
 
 ```nix
-# the db server (one per site today):
+# the db server:
 { modules, ... }: {
   imports = [modules.services.postgres.system];
   lab.postgres = {
     server.enable = true;
     extraAllowedCidrs = ["192.168.20.0/24"]; # non-fleet sources only (admin VLAN, tools)
-    roles.myapp = {
-      passwordSecret = "postgres/roles/myapp/password";
-      owns = ["myapp_db"];
-    };
   };
 }
 
-# a client host (gets its IP into the server's pg_hba automatically):
-{ modules, ... }: {
-  imports = [modules.services.postgres.system];
+# a client host:
+{
   lab.postgres.client.enable = true;
+  lab.topology.publish.db-client.roles.myapp = {
+    passwordSecret = "postgres/roles/myapp/password";
+    owns = ["myapp_db"];
+  };
 }
 ```
 
 ## options (`lab.postgres.*`)
 
-- `server.enable` - run the postgres server here. the topology `dbEndpointIp` derive
-  points clients at this host's IP. without it the module only provides options (a client)
-- `client.enable` - this host connects to the site's db; the server folds its hostIp into
-  pg_hba via the `dbClientCidrs` derive. assumes the client reaches the db from its hostIp
+- `server.enable` - run a single postgres server here, found by clients through `db-server`
+- `ha.enable`, `ha.vip`, `ha.scope`, `ha.virtualRouterId`, `ha.bootstrapHold` - patroni mode
+- `client.enable` (contract) - this host connects to the site's db; the server folds its
+  address into pg_hba. assumes the client reaches the db from that address
   (true for direct LAN clients and netns clients SNAT'd to their hostIp)
 - `package` (default `pkgs.postgresql_17`)
 - `extraAllowedCidrs` - pg_hba CIDRs beyond the derived fleet clients: non-fleet sources
   like the admin VLAN or external tooling. fleet clients should set `client.enable` instead.
   localhost is added by upstream, don't list it here
-- `openFirewall` - 5432/tcp on the host firewall
+- `openFirewall` (default true) - 5432/tcp on the interfaces clients reach postgres on
 - `passwordUnits` (read-only) - `role -> generated unit name`. use this in `requires`/`after` so consumers don't hardcode unit names
 - `admin.enable` - shorthand for an `admin` superuser role (superuser, createdb, createrole, replication)
 - `admin.passwordSecret` (default `"postgres/admin/password"`)
-- `roles.<name>.passwordSecret` - sops path
+- `roles.<name>.passwordSecret` (contract) - sops path. a role a client publishes is created too, the host's own definition wins
 - `roles.<name>.clauses` - forwarded to `ensureUsers[].ensureClauses`
 - `roles.<name>.owns` - dbs this role owns; auto-added to `ensureDatabases`
 

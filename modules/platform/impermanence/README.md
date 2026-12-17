@@ -2,13 +2,9 @@
 
 [impermanence](https://github.com/nix-community/impermanence) wiring. `/` is a tmpfs, so a reboot drops everything that isn't listed in `environment.persistence.main`. listed paths are bind mounts into the persistent volume at `/persist`.
 
-every nixos host has the module through the base profile, switched off. a site turns it on for all of its hosts:
+every server has it through the server profile, and importing it is what turns it on. there's no per-site or per-host switch. workstations and wsl don't import it, so the contract's `enable = false` leaves them binding nothing.
 
-```nix
-environment.persistence.main.enable = true;
-```
-
-the disk layout follows that flag, see `modules/platform/disko/proxmox-vm.nix`. `/persist` is the same ext4 partition a classic host mounts at `/`, with the same files at the same paths, so `/var/lib/foo` lives at `/persist/var/lib/foo`.
+the disk layout follows `environment.persistence.main.enable`, see `modules/platform/disko/proxmox-vm.nix`. `/persist` is the same ext4 partition a classic host mounts at `/`, with the same files at the same paths, so `/var/lib/foo` lives at `/persist/var/lib/foo`.
 
 ## declaring state
 

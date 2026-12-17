@@ -1,6 +1,6 @@
-# postgres-ha
+# postgres ha mode
 
-The HA data-tier server stack: Patroni + etcd + HAProxy + keepalived. A db node sets
+The postgres feature's HA mode (`modules/services/postgres/postgres.nix`): the server stack: Patroni + etcd + HAProxy + keepalived. A db node sets
 `lab.postgres.ha.enable` (instead of `lab.postgres.server.enable`) and `lab.postgres.ha.vip`;
 everything else is derived from the site topology.
 
@@ -31,18 +31,19 @@ client ---> VIP:5432 (keepalived floats it across the 3 nodes)
 
 ## The roles contract is shared
 
-This module imports `modules.services.postgres.options` and reads the same `lab.postgres.roles` /
-`extraAllowedCidrs` the single-server module uses. Role creation + passwords + db ownership
-are applied by a leader-gated `patroni-role-reconcile` oneshot (the successor to the
-single-server `postgresql-set-<role>-password.service`): it gates on the local Patroni REST
-`/primary` and is a no-op on replicas, so the work happens once per cluster on the primary and
-replicates out.
+Both modes read the same `lab.postgres.roles` (the host's own plus the ones db clients publish
+with `db-client`) and the same `extraAllowedCidrs`. Role creation + passwords + db ownership
+are applied by a leader-gated `patroni-role-reconcile` oneshot (the HA counterpart of the
+single-server `postgresql-set-<role>-password.service`): it runs only where
+`pg_is_in_recovery()` is false and is a no-op on replicas, so the work happens once per cluster
+on the primary and replicates out.
 
-## Endpoint derive
+## Endpoint
 
-Clients never name a node. They read `dbEndpointIp` from the topology layer, which resolves to
-`lab.postgres.ha.vip` when the site is HA, else falls back to the single db server's IP.
-So the single-node -> HA cutover swaps the resolved address without touching any client.
+Clients never name a node. Every member publishes `lab.postgres.ha.vip` as the `vip` fact of
+`db-ha-node`, so `(topo.provider "db-ha-node").endpoint` is the VIP, and a single server is
+found through `db-server`. The single-node -> HA cutover swaps the resolved address without
+touching any client.
 
 ## Watchdog / fencing
 
