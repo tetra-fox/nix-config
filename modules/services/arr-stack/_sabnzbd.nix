@@ -68,7 +68,7 @@ in {
       SystemCallArchitectures = "native";
     };
 
-    # pin the uid: NFS squashes on uid, not name
+    # NFS keeps the numeric owner, so the uid has to match on every box that writes the share
     users.users.sabnzbd.uid = 992;
 
     # the arrs reach sabnzbd from the netns over the veth bridge
@@ -133,7 +133,7 @@ in {
             pp = "";
             script = "Default";
             dir = "";
-            priority = -100; # sabnzbd "force" priority
+            priority = -100; # sabnzbd's DEFAULT_PRIORITY
           };
           sonarr = {
             name = "sonarr";

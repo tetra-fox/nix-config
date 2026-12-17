@@ -10,8 +10,8 @@
   }: let
     siteData = config.lab.site.dataDir;
 
-    # null on a site without authentik (fairlane), which keeps it lan-only
     auth = topo.provider "auth-server";
+    # null on a site without authentik (fairlane), which keeps it lan-only
     authOutpost =
       if auth.hosts == []
       then null
@@ -62,7 +62,7 @@
         # apache-style, for fail2ban's regex filters
         (log) {
         	log {
-        		# caddy's defaults keep ten 100M rolls for 90 days; fail2ban only reads the live file
+        		# caddy's defaults keep ten 100M rolls for 90 days. fail2ban only reads the live file
         		output file /var/log/caddy/access.log {
         			roll_keep 3
         			roll_keep_for 168h
@@ -112,6 +112,7 @@
           	}
           }
         '';
+        description = "the Caddyfile global options block that sets the acme issuer, braces included";
       };
 
       package = lib.mkOption {
@@ -123,13 +124,13 @@
           ];
           hash = "sha256-AsDwO6eIfJNa06rDzS9Q6hN4KXG64alMyXqO+N2bXuw=";
         };
-        description = "the caddy build. the default carries the cloudflare dns plugin (for the default certIssuer) and transform-encoder (fail2ban's log format).";
+        description = "the caddy build. the default carries the cloudflare dns plugin and transform-encoder, fail2ban's log format";
       };
 
       environmentSecrets = lib.mkOption {
         type = lib.types.attrsOf lib.types.str;
         default = {CF_TOKEN = "caddy/cloudflare/token";};
-        description = "env var name -> sops secret name, rendered into caddy's EnvironmentFile. the default carries the cloudflare acme token.";
+        description = "env var name -> sops secret name, rendered into caddy's EnvironmentFile. the default carries the cloudflare acme token";
       };
 
       staticTail = lib.mkOption {
@@ -139,21 +140,23 @@
       };
 
       ha = {
-        enable = lib.mkEnableOption "run keepalived and join the edge VIP on this host";
+        enable = lib.mkEnableOption "keepalived and the edge VIP on this host";
 
         vip = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
           description = ''
-            the floating virtual IP keepalived parks on a live edge host, on the server VLAN
-            (the router forwards 443/80 here). every edge host declares the same value.
+            the floating virtual IP keepalived parks on a live edge host
+
+            it sits on the server VLAN, and the router forwards 443 and 80 to it. every edge
+            host declares the same value.
           '';
         };
 
         virtualRouterId = lib.mkOption {
           type = lib.types.int;
           default = 52;
-          description = "VRRP router id for the edge VIP, unique per L2 segment (see lab.vrrp.virtualRouterId).";
+          description = "VRRP router id for the edge VIP, unique per L2 segment (see lab.vrrp.virtualRouterId)";
         };
       };
     };
@@ -233,11 +236,11 @@
       assertions = [
         {
           assertion = !ha.enable || ha.vip != null;
-          message = "lab.caddy.ha.enable requires lab.caddy.ha.vip (the floating ingress endpoint).";
+          message = "lab.caddy.ha.enable requires lab.caddy.ha.vip (the floating ingress endpoint)";
         }
         {
           assertion = !anyForwardAuth || authOutpost != null;
-          message = "a route requests the forward_auth middleware but this site has no authentik outpost (no host provides 'auth-server'); deploy authentik or drop forward_auth from the route.";
+          message = "a route requests the forward_auth middleware but this site has no authentik outpost (no host provides 'auth-server'). deploy authentik or drop forward_auth from the route";
         }
       ];
 

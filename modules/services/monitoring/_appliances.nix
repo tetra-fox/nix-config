@@ -21,9 +21,8 @@ in {
           })
           proxmoxNodes;
 
-        # the lvm metrics come from a hand-installed prometheus-node-exporter-lvm.timer on each
-        # proxmox node running debian's lvm-prom-collector -t. a full thin pool pauses every vm
-        # on the node
+        # a full thin pool pauses every vm on the node. the metrics come from a hand-installed
+        # prometheus-node-exporter-lvm.timer on each node running debian's lvm-prom-collector -t
         alerts = [
           {
             name = "thin pool filling up";
@@ -51,9 +50,8 @@ in {
             labels.severity = "warning";
           }
           {
-            # a hung node panics or gets reset by the tco watchdog and comes back by itself, so a
-            # reboot nobody ran is the only sign it crashed. uptime, not changes(): the outage gap
-            # can be longer than any window
+            # a hung node resets itself and comes back, so an unplanned reboot is the only sign it
+            # crashed. the outage gap can outlast any changes() window, so this reads uptime
             name = "proxmox node rebooted";
             expr = ''round((time() - node_boot_time_seconds{job=~"${proxmoxJobs}"}) / 60)'';
             condition = {

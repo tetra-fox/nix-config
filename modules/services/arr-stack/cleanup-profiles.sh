@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # recyclarr never deletes quality profiles, so renamed or dropped ones linger. move
 # everything off each unmanaged profile onto a managed one, then delete it. a failed
-# reassignment leaves the profile in place.
+# reassignment leaves the profile in place
 #
 # env: APP (sonarr|radarr), BASE_URL, ARR_KEY_FILE, MANAGED_FILE (json array of names)
 set -euo pipefail
@@ -25,7 +25,7 @@ arr_put() {
 }
 
 arr_curl --retry 30 --retry-delay 2 --retry-connrefused -o /dev/null "${BASE_URL}/system/status" \
-  || { echo "ERROR: arr api at ${BASE_URL} never came up" >&2; exit 1; }
+  || { echo "error: arr api at ${BASE_URL} never came up" >&2; exit 1; }
 
 managed=$(cat "$MANAGED_FILE")
 profiles=$(arr_curl -Sf "${BASE_URL}/qualityprofile")
@@ -53,7 +53,7 @@ while IFS= read -r name; do
 done < <(echo "$managed" | jq -r '.[]')
 
 if [ -z "$default_id" ]; then
-  echo "ERROR: none of the managed profiles exist in ${APP}; refusing to reassign" >&2
+  echo "error: none of the managed profiles exist in ${APP}, refusing to reassign" >&2
   exit 1
 fi
 echo "reassigning onto default profile ${default_name} (id ${default_id})"
@@ -100,12 +100,12 @@ while IFS= read -r profile; do
   echo "processing orphan ${pname} (id ${pid})"
 
   if ! reassign_media "$pid"; then
-    echo "  WARNING: media reassignment failed for ${pname}; leaving profile in place" >&2
+    echo "  warning: media reassignment failed for ${pname}, leaving profile in place" >&2
     continue
   fi
   if [ "$APP" = "radarr" ]; then
     if ! reassign_collections "$pid"; then
-      echo "  WARNING: collection reassignment failed for ${pname}; leaving profile in place" >&2
+      echo "  warning: collection reassignment failed for ${pname}, leaving profile in place" >&2
       continue
     fi
   fi
@@ -113,7 +113,7 @@ while IFS= read -r profile; do
   if arr_curl -X DELETE -Sf "${BASE_URL}/qualityprofile/${pid}" >/dev/null; then
     echo "  deleted ${pname}"
   else
-    echo "  WARNING: delete failed for ${pname} (still in use?); left in place" >&2
+    echo "  warning: delete failed for ${pname} (still in use?), left in place" >&2
   fi
 done < <(echo "$orphans" | jq -c '.[]')
 

@@ -81,24 +81,24 @@
     };
   in {
     options.lab.authentik = {
-      enable = lib.mkEnableOption "run the authentik SSO containers (server/worker/ldap) on this host";
+      enable = lib.mkEnableOption "the authentik SSO containers (server, worker, ldap) on this host";
 
       forwardAuthGroup = lib.mkOption {
         type = lib.types.str;
         default = "arr_users";
-        description = "group bound to every forward_auth route's app; must already exist in authentik";
+        description = "existing authentik group bound to every forward_auth route's app";
       };
 
       ldapBindUser = lib.mkOption {
         type = lib.types.str;
         default = "ldapservice";
-        description = "service account LDAP clients bind and search as; its app password is the bind password";
+        description = "service account LDAP clients bind and search as, with its app password as the bind password";
       };
 
       ldapPort = lib.mkOption {
         type = lib.types.port;
         default = 3389;
-        description = "host port the LDAP outpost is published on (internal VLAN); the container side stays 3389";
+        description = "host port on the internal VLAN that publishes the LDAP outpost, which listens on 3389 in the container";
       };
 
       clients = lib.mkOption {
@@ -137,7 +137,7 @@
         postgres.client.enable = true;
       };
 
-      # the unit names and the trusted bridge below are podman's
+      # the podman-* unit names and the trusted 10.88.0.0/16 bridge are podman's
       virtualisation.oci-containers.backend = "podman";
 
       assertions = [

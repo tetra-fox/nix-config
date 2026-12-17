@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # reconcile an arr provider resource (download clients, notifications) against a
-# declared set: prune undeclared items, then create-or-update the rest from the schema.
+# declared set: prune undeclared items, then create-or-update the rest from the schema
 #
 # env: BASE_URL, RESOURCE (e.g. downloadclient), SCHEMA_KEY (schema field matched by
 # schemaName), LABEL (for logs), ARR_KEY_FILE, ITEMS_FILE
@@ -31,7 +31,7 @@ arr_send() {
 
 # unit ordering only guarantees the process launched
 arr_curl --retry 30 --retry-delay 2 --retry-connrefused -o /dev/null "${BASE_URL}/system/status" \
-  || { echo "ERROR: arr api at ${BASE_URL} never came up" >&2; exit 1; }
+  || { echo "error: arr api at ${BASE_URL} never came up" >&2; exit 1; }
 
 SCHEMAS=$(arr_curl -Sf "${BASE_URL}/${RESOURCE}/schema")
 LIVE=$(arr_curl -Sf "${BASE_URL}/${RESOURCE}")
@@ -91,20 +91,20 @@ while IFS= read -r item; do
     if printf '%s' "$body" | arr_send PUT "${BASE_URL}/${RESOURCE}/${id}" >/dev/null; then
       echo "  updated ${name} (id ${id})"
     else
-      echo "  ERROR: failed to update ${name} (id ${id})" >&2
+      echo "  error: failed to update ${name} (id ${id})" >&2
       exit 1
     fi
   else
     schema=$(echo "$SCHEMAS" | jq -c --arg i "$schema_name" --arg key "$SCHEMA_KEY" '.[] | select(.[$key] == $i)')
     if [ -z "$schema" ]; then
-      echo "  ERROR: no schema for ${schema_name}" >&2
+      echo "  error: no schema for ${schema_name}" >&2
       exit 1
     fi
     body=$(build_body "$item" "$schema")
     if printf '%s' "$body" | arr_send POST "${BASE_URL}/${RESOURCE}" >/dev/null; then
       echo "  created ${name}"
     else
-      echo "  ERROR: failed to create ${name}" >&2
+      echo "  error: failed to create ${name}" >&2
       exit 1
     fi
   fi

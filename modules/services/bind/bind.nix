@@ -131,6 +131,7 @@
       trustedRanges = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = config.lab.net.privateRanges;
+        defaultText = lib.literalExpression "config.lab.net.privateRanges";
         description = "client ranges that get the internal view (recursion + the authoritative zone + RPZ)";
       };
 
@@ -142,7 +143,7 @@
 
       rpzLists = lib.mkOption {
         default = [];
-        description = "RPZ blocklists to fetch + apply (empty = no blocking). _rpz.nix does the fetch.";
+        description = "RPZ blocklists that _rpz.nix fetches and the internal view applies, empty for no blocking";
         type = lib.types.listOf (lib.types.submodule {
           options = {
             name = lib.mkOption {
@@ -155,7 +156,7 @@
             };
             format = lib.mkOption {
               type = lib.types.enum ["rpz" "hosts"];
-              description = "rpz = already an RPZ zone (taken verbatim); hosts = 0.0.0.0 hosts file (converted)";
+              description = "rpz is an RPZ zone taken verbatim, hosts is a 0.0.0.0 hosts file converted to one";
             };
           };
         });
@@ -165,48 +166,51 @@
         type = lib.types.bool;
         default = false;
         description = ''
-          the site has a real dual-stack (v6) WAN. default false = mesa (v4-only WAN): bind runs
-          with -4 so it doesn't stall recursion trying v6 upstreams over a non-routable LAN. set
-          true on a dual-stack site (fairlane) so bind will bind v6 sockets, including a v6 VIP.
+          whether the site's WAN routes IPv6
+
+          false runs bind with -4, since on a v4-only WAN it stalls recursion trying v6 upstreams
+          over a non-routable LAN. true lets bind open v6 sockets, the v6 VIP included.
         '';
       };
 
       ha = {
-        enable = lib.mkEnableOption "run keepalived and float the resolver VIP on this host";
+        enable = lib.mkEnableOption "keepalived floating the resolver VIP on this host";
         vip = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
           description = ''
-            the floating virtual IP keepalived parks on a live resolver, on the server VLAN.
-            the router's upstream DNS points here; both resolver hosts declare the same value.
+            floating IP on the server VLAN that keepalived parks on a live resolver
+
+            the router's upstream DNS points here. both resolver hosts declare the same value.
           '';
         };
         vip6 = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
           description = ''
-            optional floating IPv6 VIP for dual-stack sites (fairlane). use a ULA (fd00:...) not a
-            GUA, a residential ISP prefix rotates, and a GUA VIP would break on every rotation.
-            each resolver host also needs a static ULA on ens18 (lab.bind.ha.hostV6) to source the
-            v6 VRRP heartbeat + hold the VIP. null = v4-only (mesa).
+            floating IPv6 VIP for a dual-stack site, null for a v4-only one
+
+            use a ULA (fd00:...). a residential ISP prefix rotates, and a GUA VIP breaks on every
+            rotation. each resolver host also sets lab.bind.ha.hostV6, a static ULA on the
+            server-VLAN NIC that sources the v6 VRRP heartbeat and holds the VIP.
           '';
         };
         hostV6 = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
-          description = "this resolver's own static ULA on the server-VLAN NIC (the v6 heartbeat source); paired with vip6.";
+          description = "this resolver's static ULA on the server-VLAN NIC, the v6 heartbeat source when vip6 is set";
         };
 
         virtualRouterId = lib.mkOption {
           type = lib.types.int;
           default = 53;
-          description = "VRRP router id for the resolver VIP, unique per L2 segment (see lab.vrrp.virtualRouterId).";
+          description = "VRRP router id for the resolver VIP, unique per L2 segment (see lab.vrrp.virtualRouterId)";
         };
 
         virtualRouterId6 = lib.mkOption {
           type = lib.types.int;
           default = 63;
-          description = "vrid for the v6 VIP instance (only used when vip6 is set); distinct from the v4 one.";
+          description = "VRRP router id for the v6 VIP instance, read only when vip6 is set";
         };
       };
     };
@@ -247,7 +251,7 @@
       assertions = [
         {
           assertion = !cfg.ha.enable || cfg.ha.vip != null;
-          message = "lab.bind.ha.enable requires lab.bind.ha.vip (the floating resolver endpoint).";
+          message = "lab.bind.ha.enable requires lab.bind.ha.vip (the floating resolver endpoint)";
         }
       ];
     };

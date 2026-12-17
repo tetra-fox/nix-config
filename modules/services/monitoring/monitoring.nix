@@ -26,10 +26,10 @@ in {
 
       options.lab.monitoring = {
         server.enable =
-          lib.mkEnableOption "the monitoring server (prometheus + grafana). one per site";
+          lib.mkEnableOption "the site's one monitoring server, prometheus + grafana";
 
         local.enable =
-          lib.mkEnableOption "a loopback-only prometheus + grafana on this host, a resource monitor for interactive machines. scrapes only this host's own registered exporters";
+          lib.mkEnableOption "a loopback-only prometheus + grafana that scrapes this host's own exporters, a resource monitor for interactive machines";
       };
     };
   };

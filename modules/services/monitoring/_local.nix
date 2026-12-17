@@ -11,7 +11,7 @@ in {
     assertions = [
       {
         assertion = !cfg.server.enable;
-        message = "lab.monitoring: local.enable and server.enable both configure this host's prometheus + grafana; pick one";
+        message = "lab.monitoring: local.enable and server.enable both configure this host's prometheus + grafana, keep one";
       }
     ];
 

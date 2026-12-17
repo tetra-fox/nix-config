@@ -1,6 +1,5 @@
-# points jellyfin's LDAP plugin at the site's authentik outpost. the plugin keeps runtime
-# state (LdapUsers, EnabledFolders) in the same file, so only the connection fields are
-# owned here, rewritten before every start
+# points jellyfin's LDAP plugin at the site's authentik outpost. the plugin keeps runtime state
+# in the same file, so only the connection fields are rewritten before every start
 {
   config,
   lib,
@@ -12,9 +11,8 @@
   ldap = outpost.facts;
   configFile = "${config.services.jellyfin.dataDir}/plugins/configurations/LDAP-Auth.xml";
 
-  # group names from modules/services/authentik/blueprints/groups.yaml. ldap memberOf
-  # only carries direct memberships, so every group that inherits jellyfin_users (or
-  # sysadmin, for admins) is listed itself
+  # group names from modules/services/authentik/blueprints/groups.yaml. ldap memberOf carries only
+  # direct memberships, so every group inheriting jellyfin_users or sysadmin is listed itself
   memberOf = group: "(memberOf=cn=${group},ou=groups,${ldap.baseDn})";
   anyOf = groups: "(|${lib.concatMapStrings memberOf groups})";
   settings = pkgs.writeText "ldap-auth-settings.json" (builtins.toJSON {

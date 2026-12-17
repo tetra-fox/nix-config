@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# upsert an ApiKeys row whose AccessToken is our secret. jellyfin compares tokens
+# upsert an ApiKeys row whose AccessToken is the secret in KEY_FILE. jellyfin compares tokens
 # verbatim and re-reads ApiKeys per request, so this works while it runs.
 # env: JELLYFIN_DB, KEY_NAME, KEY_FILE. readfile() keeps the token out of argv
 set -euo pipefail
@@ -12,7 +12,7 @@ for _ in $(seq 1 60); do
   sleep 2
 done
 if ! sqlite3 "$JELLYFIN_DB" "SELECT 1 FROM ApiKeys LIMIT 1;" >/dev/null 2>&1; then
-  echo "ERROR: ${JELLYFIN_DB} ApiKeys table never appeared (jellyfin first-run migration?)" >&2
+  echo "error: ${JELLYFIN_DB} ApiKeys table never appeared (jellyfin first-run migration?)" >&2
   exit 1
 fi
 

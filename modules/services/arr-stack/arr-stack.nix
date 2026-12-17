@@ -93,8 +93,7 @@ in {
       serviceConfig = {UMask = lib.mkForce "0002";} // arrHardening;
     };
 
-    # mkDefault so upstream module settings win. no MemoryDenyWriteExecute: .NET and
-    # python JIT
+    # mkDefault so upstream module settings win. no MemoryDenyWriteExecute: the .NET JIT
     arrHardening = lib.mapAttrs (_: lib.mkDefault) {
       NoNewPrivileges = true;
       PrivateTmp = true;
@@ -143,18 +142,20 @@ in {
       torrentsPath = lib.mkOption {
         type = lib.types.str;
         default = "${config.lab.storage.mounts.media.mountpoint}/torrents";
+        defaultText = lib.literalExpression ''"''${config.lab.storage.mounts.media.mountpoint}/torrents"'';
         description = "qbittorrent's download dir. baked into the arr dbs, so moving it marks every item missing";
       };
       nzbPath = lib.mkOption {
         type = lib.types.str;
         default = "${config.lab.storage.mounts.media.mountpoint}/nzb";
+        defaultText = lib.literalExpression ''"''${config.lab.storage.mounts.media.mountpoint}/nzb"'';
         description = "sabnzbd's download dir. baked into the arr dbs, so moving it marks every item missing";
       };
 
       wgMtu = lib.mkOption {
         type = lib.types.int;
         default = 1320; # AirVPN
-        description = "MTU applied to the wg interface after wg setconf";
+        description = "MTU of the wg interface, written as the MTU line of wg.conf";
       };
 
       lanProxyPorts = lib.mkOption {
@@ -172,8 +173,9 @@ in {
         type = lib.types.nullOr lib.types.port;
         default = null;
         description = ''
-          qbittorrent's listen port, assigned per account by the VPN provider. null leaves
-          qbittorrent its own pick, which nothing forwards, so no peer can connect in
+          qbittorrent's listen port, assigned per account by the VPN provider
+
+          null leaves qbittorrent its own pick, which nothing forwards, so no peer can connect in.
         '';
       };
 
@@ -181,8 +183,10 @@ in {
         type = lib.types.listOf lib.types.str;
         default = [];
         description = ''
-          extra hostnames for sabnzbd's host_whitelist. the hostname caddy proxies it
-          under must be listed or requests fail with "Hostname verification failed".
+          extra hostnames for sabnzbd's host_whitelist
+
+          the hostname caddy proxies it under must be listed or requests fail with
+          "Hostname verification failed".
         '';
       };
     };

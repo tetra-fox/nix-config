@@ -56,10 +56,9 @@
       }
     '';
   in {
-    options.lab.logging.enable = lib.mkEnableOption "loki + alloy. alloy ships the journal to the site's loki, which runs on the monitoring server";
+    options.lab.logging.enable = lib.mkEnableOption "shipping this host's journal to the site's loki with alloy, and loki itself on the monitoring server";
 
     config = lib.mkMerge [
-      # agent
       (lib.mkIf cfg.enable {
         assertions = [
           {
@@ -88,7 +87,6 @@
         };
       })
 
-      # server
       (lib.mkIf (cfg.enable && isServer) {
         services.loki = {
           enable = true;

@@ -93,9 +93,8 @@ in {
       users.users.${config.lab.user}.openssh.authorizedKeys.keys =
         common.keyringKeys lib;
 
-      # keep Remote Login on. launchctl instead of systemsetup so activation
-      # doesn't need Full Disk Access. bootstrap fails on an already loaded daemon, the usual
-      # case after the first activation, so its error is dropped
+      # keeps Remote Login on through launchctl, systemsetup needs Full Disk Access. bootstrap fails
+      # on an already loaded daemon, so its error is dropped
       system.activationScripts.postActivation.text = ''
         launchctl enable system/com.openssh.sshd
         launchctl bootstrap system /System/Library/LaunchDaemons/ssh.plist 2>/dev/null || true

@@ -16,13 +16,18 @@
     appGroup = mkOption {
       type = types.nullOr types.str;
       default = null;
-      description = "dashboard section; null = ungrouped";
+      description = "dashboard section, null for ungrouped";
       example = "Media";
     };
     launchUrl = mkOption {
       type = types.nullOr types.str;
       default = null;
-      description = "where the dashboard sends a user; null = the provider's guess. an oauth provider guesses its first redirect uri, an ldap provider has none, and the dashboard hides an app without one";
+      description = ''
+        where the dashboard sends a user, null for the provider's guess
+
+        an oauth provider guesses its first redirect uri. an ldap provider has none, and the
+        dashboard hides an app without one.
+      '';
     };
     openInNewTab = mkOption {
       type = types.bool;
@@ -61,7 +66,7 @@
               method = mkOption {type = types.enum ["frontchannel" "backchannel"];};
             };
           });
-          description = "where authentik ends the client's session when its own ends; null = it doesn't";
+          description = "where authentik ends the client's session when its own ends, null for nowhere";
         };
         scopes = mkOption {
           type = types.listOf (types.enum ["email" "entitlements"]);

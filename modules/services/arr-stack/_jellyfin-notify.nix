@@ -73,7 +73,7 @@ in {
   systemd.services = lib.mkIf local (units
     // {
       jellyfin-apikey = {
-        description = "Set *arr API key in Jellyfin";
+        description = "set the arrs' api key in jellyfin";
         after = ["jellyfin.service"];
         wants = ["jellyfin.service"];
         wantedBy = ["multi-user.target"];

@@ -27,7 +27,7 @@ in {
     assertions = [
       {
         assertion = selfInternalIp != null;
-        message = "lab.bind.ha.enable requires lab.site.internalIp (the v4 VRRP heartbeat rides the internal VLAN).";
+        message = "lab.bind.ha.enable requires lab.site.internalIp (the v4 VRRP heartbeat rides the internal VLAN)";
       }
     ];
 
@@ -50,7 +50,7 @@ in {
       unicastPeers = otherDnsInternalIps;
       instanceName = "bindvip";
 
-      # v6 can't share the v4 instance, so it gets its own vrid
+      # keepalived can't mix families in one instance, so v6 runs as a second one
       inherit (ha) vip6;
       virtualRouterId6 =
         if ha.vip6 != null

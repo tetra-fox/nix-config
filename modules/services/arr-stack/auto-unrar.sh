@@ -1,4 +1,4 @@
-# qbittorrent AutoRun hook: auto-unrar "%R"
+# qbittorrent AutoRun hook, run with "%R", the torrent's root path
 # output lands in qbittorrent's journal, <N> prefixes are journald priorities
 log()     { printf '<6>[auto-unrar] %s\n' "$*" >&2; }
 log_err() { printf '<3>[auto-unrar] %s\n' "$*" >&2; }

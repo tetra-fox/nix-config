@@ -20,7 +20,7 @@ in {
       "d ${siteData}/qbittorrent 0750 qbittorrent ${mediaGroup} -"
     ];
 
-    # pin the uid: NFS squashes on uid, not name
+    # NFS keeps the numeric owner, so the uid has to match on every box that writes the share
     users.users.qbittorrent.uid = 993;
 
     services.qbittorrent = {

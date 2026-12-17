@@ -24,7 +24,11 @@
         word = i: toString (lib.fromHexString (builtins.substring (i * 8) 8 hash));
       in "S-1-5-21-${word 0}-${word 1}-${word 2}";
       defaultText = lib.literalMD "three 32-bit words of the sha256 of `networking.hostName`";
-      description = "the server's machine sid, which prefixes every account's sid. a host whose clients already know one (`net getlocalsid` prints it) keeps it here";
+      description = ''
+        the server's machine sid, which prefixes every account's sid
+
+        a host whose clients already know one (`net getlocalsid` prints it) keeps it here.
+      '';
       example = "S-1-5-21-3417838047-1076818958-320801294";
     };
 

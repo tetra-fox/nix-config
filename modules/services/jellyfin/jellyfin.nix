@@ -30,7 +30,7 @@ _: {
         routes = [{inherit host port;}];
       };
 
-      # pin the uid: NFS squashes on uid, not name
+      # NFS keeps the numeric owner, so the uid has to match on every box that writes the share
       users.users.jellyfin.uid = 991;
 
       # the gid every box sharing media files agrees on

@@ -9,7 +9,7 @@
     cfg = config.lab.backup.restic;
     hn = config.networking.hostName;
 
-    # one name across every dataset, so a run is a single point in time
+    # fixed, so restic reads the same paths every run and the prepare step finds a snapshot a crashed run left
     snapName = "restic-backup";
 
     snapshotPath = ds: "${ds.mountpoint}/.zfs/snapshot/${snapName}";
@@ -24,8 +24,10 @@
       bucket = lib.mkOption {
         type = lib.types.str;
         description = ''
-          backblaze b2 bucket name. the restic repository is b2:<bucket>:<hostname>,
-          so one bucket can hold multiple hosts, each under its own path.
+          backblaze b2 bucket name
+
+          the restic repository is b2:<bucket>:<hostname>, so one bucket can hold multiple
+          hosts, each under its own path.
         '';
       };
 
@@ -44,9 +46,10 @@
         });
         default = [];
         description = ''
-          zfs datasets to back up. each is snapshotted atomically, then restic reads
-          the frozen tree from <mountpoint>/.zfs/snapshot. use for zfs hosts; a host
-          with no zfs uses paths instead.
+          zfs datasets to back up
+
+          each is snapshotted atomically, then restic reads the frozen tree from
+          <mountpoint>/.zfs/snapshot/restic-backup. a host with no zfs uses paths instead.
         '';
       };
 
@@ -54,8 +57,10 @@
         type = lib.types.listOf lib.types.str;
         default = [];
         description = ''
-          plain directories to back up live (no snapshot). for hosts without zfs.
-          a file changing mid-run is captured torn. combine with datasets or use alone.
+          plain directories to back up live, with no snapshot
+
+          a host without zfs uses these. a file changing mid-run is captured torn. works alone
+          or next to datasets.
         '';
       };
 
@@ -66,7 +71,7 @@
           OnCalendar = "14:30";
           Persistent = true;
         };
-        description = "systemd timer for the backup run. Persistent catches up a missed run after downtime.";
+        description = "systemd timer for the backup run, where Persistent catches up a run missed during downtime";
       };
 
       pruneOpts = lib.mkOption {
@@ -76,7 +81,7 @@
           "--keep-weekly 4"
           "--keep-monthly 6"
         ];
-        description = "restic forget retention policy applied after each backup.";
+        description = "restic forget retention policy applied after each backup";
       };
     };
 

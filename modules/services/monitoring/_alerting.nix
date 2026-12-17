@@ -84,12 +84,17 @@
 in {
   options.lab.monitoring = {
     telegram.enable =
-      lib.mkEnableOption "declaratively provisioned telegram contact point + notification policy (needs the telegram/bot_token and telegram/chat_id sops secrets)";
+      lib.mkEnableOption "a telegram contact point and notification policy, using the telegram/bot_token and telegram/chat_id sops secrets";
 
     retiredAlerts = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [];
-      description = "names of alert rules to delete from grafana. provisioned rules that simply vanish from the config are kept by grafana, so removing a rule means moving its name here (set on the server host)";
+      description = ''
+        names of alert rules for grafana to delete, set on the server host
+
+        grafana keeps a provisioned rule that vanishes from the config, so a removed or
+        renamed rule's old name goes here.
+      '';
     };
   };
 

@@ -14,8 +14,9 @@ _: {
         enable = lib.mkEnableOption "cadvisor container metrics";
         port = lib.mkOption {
           type = lib.types.port;
-          # off upstream's 8080, the port web apps on the same host default to
+          # off upstream's 8080, which sabnzbd takes
           default = 8081;
+          description = "cadvisor's listen port";
         };
       };
     };

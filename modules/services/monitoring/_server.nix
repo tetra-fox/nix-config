@@ -80,7 +80,7 @@ in {
     in {
       "grafana/secret_key" = ownedByGrafana // {restartUnits = ["grafana.service"];};
 
-      # nixpkgs defaults this to "admin", and fairlane keeps the login form (no oauth).
+      # nixpkgs defaults this to "admin", and a server without oauth keeps the login form.
       # grafana only reads it when creating the admin user, grafana-admin-password applies it after
       "grafana/admin/password" = ownedByGrafana // {restartUnits = ["grafana-admin-password.service"];};
     };

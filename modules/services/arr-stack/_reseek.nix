@@ -29,8 +29,9 @@ in {
     soulseekPort = lib.mkOption {
       type = lib.types.port;
       description = ''
-        reseek's soulseek listen port, a second port forwarded by the VPN provider. without
-        it peers that are also firewalled can't reach this client at all
+        reseek's soulseek listen port, a second port forwarded by the VPN provider
+
+        without it peers that are also firewalled can't reach this client at all.
       '';
     };
   };
@@ -39,7 +40,7 @@ in {
     assertions = [
       {
         assertion = authUrl != null;
-        message = "arr-stack: reseek signs in through authentik's oidc, and this site has no auth server.";
+        message = "arr-stack: reseek signs in through authentik's oidc, and this site has no auth server";
       }
     ];
 
@@ -85,7 +86,7 @@ in {
       };
     };
 
-    # pin the uid: NFS squashes on uid, not name
+    # NFS keeps the numeric owner, so the uid has to match on every box that writes the share
     users.users.${config.services.reseek.user}.uid = 968;
 
     environment.persistence.main.directories = [config.services.reseek.dataDir];

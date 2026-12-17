@@ -1,6 +1,5 @@
-# library is NFS from megamax/immich, postgres is local (PGDATA on nfs corrupts).
-# immich's own db dump lands in <mediaLocation>/backups, so one restic snapshot of
-# megamax/immich holds a consistent library and db
+# library is NFS from the site's store host, postgres is local (PGDATA on nfs corrupts). immich
+# dumps its db into <mediaLocation>/backups, so one restic snapshot holds library and db
 _: {
   fleet.caps.immich.description = "the site's immich";
 
@@ -13,7 +12,7 @@ _: {
     cfg = config.lab.immich;
     fqdn = "immich.${config.lab.site.domain}";
     oauth = cfg.oauth.clientId != null;
-    # pinned, the store box owns immich's dataset dirs with it and NFS squashes on uid
+    # pinned, NFS carries the numeric uid and the export doesn't squash it
     uid = 990;
     # the authentik app slug, which also names the issuer path
     oidcSlug = "immich";
@@ -25,17 +24,13 @@ _: {
       mediaLocation = lib.mkOption {
         type = lib.types.path;
         default = "/mnt/immich";
-        description = ''
-          library and db-dump location, an NFS mount of megamax/immich
-        '';
+        description = "where immich keeps its library and db dumps, an NFS mount from the site's store host";
       };
 
       oauth.clientId = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
         default = null;
-        description = ''
-          authentik's client id for immich. null disables oauth, password login stays on
-        '';
+        description = "authentik's client id for immich, null to turn oauth off and leave password login only";
       };
     };
 
@@ -43,18 +38,18 @@ _: {
       assertions = [
         {
           assertion = topo.myIp != null;
-          message = "immich listens on this host's east-west address (lab.site.internalIp, falling back to hostIp); neither is set.";
+          message = "immich listens on this host's east-west address (lab.site.internalIp, falling back to hostIp) and neither is set";
         }
         {
           assertion = !oauth || (topo.provider "auth-server").url != null;
-          message = "lab.immich.oauth.clientId is set but immich's oauth issuerUrl derives from the same-site auth-server route and no host in this site provides 'auth-server'; deploy authentik there or unset the clientId.";
+          message = "lab.immich.oauth.clientId is set, but immich's oauth issuerUrl derives from the same-site auth-server route and no host in this site provides 'auth-server'. deploy authentik there or unset the clientId";
         }
       ];
 
       lab.topology = lib.mkMerge [
         {
           provides = ["immich"];
-          # the store box owns immich's dataset dirs with this uid, the export doesn't squash
+          # the store box owns immich's dataset dirs with this uid
           publish.immich = {inherit uid;};
           # uploads are one request per asset, this is the only body cap in the path
           routes = [

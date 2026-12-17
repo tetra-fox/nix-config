@@ -1,6 +1,5 @@
-# the site's db in one of two modes: server.enable runs services.postgresql on this host,
-# ha.enable makes it a member of a patroni cluster behind a keepalived vip. roles, pg_hba,
-# the dump and the backup dir are shared, so a site moves between modes without its clients noticing
+# server.enable runs services.postgresql here, ha.enable joins a patroni cluster behind a keepalived
+# vip. both share roles, pg_hba, the dump and the backup dir, so clients don't notice a mode change
 {fleet, ...}: {
   fleet.caps = {
     db-server.description = "a single postgres server, the site's db while one exists";
@@ -67,7 +66,7 @@
       else "postgres";
 
     mkRoleUnit = name: role: {
-      description = "Set ${name} postgres role password + ownership from sops";
+      description = "set ${name} postgres role password + ownership from sops";
       after = ["postgresql-setup.service"];
       requires = ["postgresql-setup.service"];
       wantedBy = ["postgresql.service"];
@@ -175,22 +174,24 @@
           type = lib.types.nullOr lib.types.str;
           default = null;
           description = ''
-            the floating virtual IP HAProxy binds and clients reach, on the internal VLAN. every
-            member declares the same value. published with db-ha-node, so clients find the
-            current primary without naming a node
+            the floating virtual IP HAProxy binds and clients reach, on the internal VLAN
+
+            every member declares the same value. it is published as the vip fact of db-ha-node,
+            so clients find the current primary without naming a node.
           '';
         };
 
         scope = lib.mkOption {
           type = lib.types.str;
           default = "${topo.mySite}-pg";
-          description = "Patroni cluster name (scope). shared by every node in the cluster. also names the etcd cluster token (<scope>-etcd).";
+          defaultText = lib.literalMD "`<site>-pg`, from the host's site";
+          description = "patroni scope, the cluster name every member shares. also names the etcd cluster token <scope>-etcd";
         };
 
         virtualRouterId = lib.mkOption {
           type = lib.types.int;
           default = 51;
-          description = "VRRP router id for the db VIP, unique per L2 segment (see lab.vrrp.virtualRouterId).";
+          description = "VRRP router id for the db VIP, unique per L2 segment (see lab.vrrp.virtualRouterId)";
         };
 
         bootstrapHold = lib.mkOption {
@@ -221,26 +222,27 @@
         description = "role -> the unit that sets its password, for consumers that order after it";
       };
 
-      # replication isn't backup: a dropped db is dropped on every standby too
+      # a dropped db is dropped on every standby too, so the cluster still needs a dump
       backup = {
         enable = lib.mkEnableOption "a nightly pg_dumpall of every database + globals into backup.dir";
 
         dir = lib.mkOption {
           type = lib.types.str;
           default = "${config.lab.site.dataDir}/postgres-dumps";
-          description = "where dumps land. created here, unless it's on a store mount: the store host makes those";
+          defaultText = lib.literalExpression ''"''${config.lab.site.dataDir}/postgres-dumps"'';
+          description = "where dumps land. the module creates it unless it sits on a store mount, which the store host creates";
         };
 
         keep = lib.mkOption {
           type = lib.types.ints.positive;
           default = 14;
-          description = "dump generations to keep in dir; older ones are pruned after each run";
+          description = "dump generations to keep in dir, older ones are pruned after each run";
         };
 
         onCalendar = lib.mkOption {
           type = lib.types.str;
           default = "14:00";
-          description = "dump time (servers run UTC). the default lands before the store box's 14:30 restic run, see SCHEDULE.md";
+          description = "systemd OnCalendar expression for the dump, in UTC. the default lands before the store box's 14:30 restic run, see SCHEDULE.md";
         };
       };
 
@@ -249,6 +251,7 @@
         passwordSecret = lib.mkOption {
           type = lib.types.str;
           default = "postgres/admin/password";
+          description = "name of the sops secret holding the admin role's password";
         };
       };
     };
@@ -279,7 +282,7 @@
         assertions = [
           {
             assertion = !(cfg.server.enable && ha.enable);
-            message = "lab.postgres.ha.enable and lab.postgres.server.enable are mutually exclusive (Patroni owns postgres; it asserts services.postgresql is off).";
+            message = "lab.postgres.ha.enable and lab.postgres.server.enable are mutually exclusive, patroni runs postgres itself";
           }
         ];
 
@@ -344,15 +347,15 @@
         assertions = [
           {
             assertion = ha.vip != null;
-            message = "lab.postgres.ha.enable requires lab.postgres.ha.vip (the floating endpoint clients reach).";
+            message = "lab.postgres.ha.enable requires lab.postgres.ha.vip (the floating endpoint clients reach)";
           }
           {
             assertion = haNodesWithoutInternalIp == [];
-            message = "lab.postgres.ha: every db-ha-node needs lab.site.internalIp (etcd and haproxy address peers on the internal VLAN); missing on: ${lib.concatStringsSep ", " haNodesWithoutInternalIp}.";
+            message = "lab.postgres.ha: every db-ha-node needs lab.site.internalIp (etcd and haproxy address peers on the internal VLAN), missing on: ${lib.concatStringsSep ", " haNodesWithoutInternalIp}";
           }
           {
             assertion = internalCidr != null;
-            message = "lab.postgres.ha.enable requires lab.site.internalCidr (pg_hba scopes replication and client auth to the internal VLAN's subnet).";
+            message = "lab.postgres.ha.enable requires lab.site.internalCidr (pg_hba scopes replication and client auth to the internal VLAN's subnet)";
           }
         ];
 
@@ -450,7 +453,7 @@
               # /dev/watchdog exists before the module's udev rule loads, so it never applies and
               # patroni can't become primary. chown too in case the retrigger races
               patroni-watchdog-perms = {
-                description = "Give the patroni user /dev/watchdog (chown + re-apply the udev rule) before patroni";
+                description = "give the patroni user /dev/watchdog (chown + re-apply the udev rule) before patroni";
                 before = ["patroni.service"];
                 wantedBy = ["multi-user.target"];
                 requiredBy = ["patroni.service"];
@@ -466,7 +469,7 @@
               };
 
               patroni-role-reconcile = {
-                description = "Reconcile postgres roles/passwords/ownership on the Patroni leader";
+                description = "reconcile postgres roles/passwords/ownership on the patroni leader";
                 after = ["patroni.service"];
                 wantedBy = ["multi-user.target"];
                 serviceConfig = {
@@ -488,7 +491,7 @@
                     fi
                     sleep 2
                   done
-                  echo "not a read-write leader after 60s; reconcile is the leader's job, exiting 0"
+                  echo "not a read-write leader after 60s, reconcile is the leader's job, exiting 0"
                   exit 0
                 '';
               };
@@ -538,16 +541,15 @@
           };
         };
 
-        # patroni reads these directly, per-role secrets go through LoadCredential. patroni only
-        # sets superuser and replication at bootstrap, so a new value needs ALTER ROLE on the leader
-        # first and then a member-by-member restart, nothing here restarts it
+        # patroni reads these directly and only sets them at bootstrap. a new value needs ALTER ROLE
+        # on the leader, then a member-by-member restart
         sops.secrets = {
           "postgres/superuser/password" = lib.mkDefault {owner = "patroni";};
           "postgres/replication/password" = lib.mkDefault {owner = "patroni";};
         };
 
-        # etcd and the patroni REST api have no auth or TLS, and every mesa host is on the
-        # internal VLAN, so only cluster members get in
+        # etcd and the patroni REST api have no auth or TLS, and the internal VLAN carries the site's
+        # other hosts too, so only cluster members get in
         networking.firewall.extraInputRules = fleet.allow-from haNodeIps [2379 2380 patroniRestPort];
 
         # the VRRP accept rule comes from the fleet contract (lab.vrrp)
@@ -556,7 +558,7 @@
       (lib.mkIf (serving && backup.enable) {
         systemd = {
           services.postgres-dump = {
-            description = "pg_dumpall ${lib.optionalString ha.enable "from the Patroni leader "}to ${backup.dir} (keep newest ${toString backup.keep})";
+            description = "pg_dumpall ${lib.optionalString ha.enable "from the patroni leader "}to ${backup.dir} (keep newest ${toString backup.keep})";
             after = [
               (
                 if ha.enable
@@ -578,7 +580,7 @@
             script =
               lib.optionalString ha.enable ''
                 if [ ${leaderQuery} != t ]; then
-                  echo "not the leader; the dump is the leader's job"
+                  echo "not the leader, the dump is the leader's job"
                   exit 0
                 fi
               ''
