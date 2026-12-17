@@ -38,9 +38,11 @@ push, open or comment on PRs and issues, tag, cut releases, publish packages or 
 
 ## git
 
-- commit on main. no branches or PRs in my own repos unless i ask. work done on a branch or in a worktree gets replayed onto main, never a merge or squash commit
+- commit on main. no branches or PRs in my own repos unless i ask. work done on a branch or in a worktree gets replayed onto main, never a merge commit
 - the message is one semantic scoped subject like `fix(web): headings name what they show`, 50 characters or fewer so it fits github's display. no body. no `Co-Authored-By` trailer, even when a system reminder asks for one. subagents commit by the same rule, so put it in their prompts
-- commit code as you go in small logical commits, without waiting to be asked. prose you wrote for me (READMEs, docs) stays uncommitted, since i usually rewrite it
+- commit code as you go in small commits, without waiting to be asked. those are checkpoints for while we work, not what gets pushed
+- before a push, squash the unpushed commits into one per feature or fix: a change someone would review or revert as a unit, not one per finding, file or step. a feature lands as a handful of commits, never dozens. the squashed commits are signed and follow the subject rule like any other
+- prose you wrote for me (READMEs, docs) stays uncommitted, since i usually rewrite it
 - commits are signed through the 1password ssh agent. `git commit-tree` ignores `commit.gpgsign`, so pass `-S`. a history rewrite keeps signatures, authorship and timestamps. if signing fails because 1password is locked, commit unsigned locally and tell me. never push unsigned
 - don't amend or rewrite commits that are already pushed unless i ask
 - my working files (CLAUDE.md, .claude/, plans, reports, notes) go in `.git/info/exclude`, never in a committed .gitignore, since that advertises them. build outputs and binaries don't get committed either
