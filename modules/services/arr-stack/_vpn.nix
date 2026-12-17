@@ -3,18 +3,19 @@
 {netns}: {
   config,
   lib,
-  pkgs,
   topo,
   ...
 }: let
   cfg = config.lab.arrStack;
   vpn = config.vpnNamespaces.${netns};
 
+  # without the MTU line VPN-Confinement derives one from the host route, minus 80
   wgConfTemplate = ''
     [Interface]
     PrivateKey = ${config.sops.placeholder."vpn/wireguard/private_key"}
     Address = ${config.sops.placeholder."vpn/wireguard/address"}
     DNS = 1.1.1.1
+    MTU = ${toString cfg.wgMtu}
 
     [Peer]
     PublicKey = ${config.sops.placeholder."vpn/wireguard/peer_public_key"}
@@ -39,11 +40,6 @@ in {
       })
       cfg.lanProxyPorts;
   };
-
-  # VPN-Confinement drops MTU during wg-quick parsing, set it on the iface ourselves
-  systemd.services.${netns}.serviceConfig.ExecStartPost = [
-    "${pkgs.iproute2}/bin/ip -n ${netns} link set ${netns}0 mtu ${toString cfg.wgMtu}"
-  ];
 
   sops.secrets = lib.genAttrs [
     "vpn/wireguard/private_key"
