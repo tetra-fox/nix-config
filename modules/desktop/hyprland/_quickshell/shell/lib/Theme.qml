@@ -5,7 +5,7 @@ import QtQuick
 QtObject {
     readonly property string fontFamily: "monospace"
     readonly property string fontIconFamily: "Material Symbols Rounded Filled"
-    // FILL=1 is baked into the font (quickshell/default.nix)
+    // FILL=1 is baked into the font (_quickshell/material-symbols-filled.nix)
     readonly property var fontIconAxes: ({
             "wght": 600,
             "GRAD": 0,

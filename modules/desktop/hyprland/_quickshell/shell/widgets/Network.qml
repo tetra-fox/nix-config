@@ -12,7 +12,6 @@ BarPopupButton {
     readonly property string activeIfname: vpn.anyActive ? vpn.activeTunnel.device : wired.connected ? wired.ifname : (wifi.activeNetwork ? wifi.ifname : "")
     readonly property bool anyConnected: activeIfname !== ""
 
-    // vpn wins when up
     icon: vpn.anyActive ? Icons.vpnKey : wired.connected ? Icons.settingsEthernet : wifi.activeNetwork ? Icons.wifi : Icons.wifiOff
     iconColor: vpn.anyActive ? Theme.colorGreen : (wired.connected || wifi.activeNetwork) ? Theme.textPrimary : Theme.textInactive
 

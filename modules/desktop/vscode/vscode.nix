@@ -5,9 +5,8 @@
     lib,
     ...
   }: let
-    # vscode's default font list starts with "Droid Sans Mono", which fontconfig
-    # substitutes with noto sans mono, losing nerd font glyphs. darwin has no stylix,
-    # so the fontconfig list is empty there
+    # vscode's default font list starts with "Droid Sans Mono", which fontconfig swaps for noto sans
+    # mono, losing nerd font glyphs. the fontconfig list is empty on darwin, which has no stylix
     monospace =
       if config.fonts.fontconfig.defaultFonts.monospace != []
       then lib.head config.fonts.fontconfig.defaultFonts.monospace
@@ -89,8 +88,9 @@
           "git.inputValidationSubjectLength" = 50;
           "git.inputValidationLength" = 72;
 
-          # nix manages the editor and extensions; don't let the GUI fight it
           "telemetry.telemetryLevel" = "off";
+
+          # nix manages the editor and extensions, so the editor's own updaters stay off
           "update.mode" = "none";
           "extensions.autoCheckUpdates" = false;
           "extensions.autoUpdate" = "off";

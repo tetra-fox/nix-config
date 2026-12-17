@@ -4,7 +4,7 @@ hl.config({
     numlock_by_default = true,
 
     follow_mouse = 2,                -- scroll in unfocused windows
-    float_switch_override_focus = 0, -- dont steal my shit
+    float_switch_override_focus = 0, -- the cursor crossing between tiled and floating keeps focus
     accel_profile = "flat",
   },
 

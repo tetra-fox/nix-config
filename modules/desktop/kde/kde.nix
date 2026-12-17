@@ -5,10 +5,8 @@
     ...
   }: {
     services = {
-      # machine-wide effects that reach hyprland too: drkonqi's coredump hook,
-      # XDG_CONFIG_DIRS gains ~/.config/kdedefaults for every login, kde-gtk-config
-      # writes the shared dconf db (a plasma session can leak fonts/theme into hyprland,
-      # fix is `dconf reset`), and geoclue2 is enabled globally
+      # reaches every session: drkonqi's coredump hook, ~/.config/kdedefaults on XDG_CONFIG_DIRS,
+      # geoclue2, and kde-gtk-config writing the shared dconf db (`dconf reset` undoes a leak)
       desktopManager.plasma6.enable = true;
 
       orca.enable = false;
@@ -19,14 +17,14 @@
 
     programs.kde-pim.enable = false;
 
-    # meta+middle maximize toggle and meta+right raise, kwin finds it through QT_PLUGIN_PATH
-    # plasma6.nix doesn't ship the oxygen style or decoration, only its icons
     environment.systemPackages = [
+      # meta+middle maximize toggle and meta+right raise, kwin finds it through QT_PLUGIN_PATH
       (pkgs.callPackage ./_meta-click {})
+      # plasma6.nix ships nothing from oxygen, and the home face picks its style and decoration
       pkgs.kdePackages.oxygen
     ];
 
-    # union can't be excluded. plasma-workspace still puts its style plugin on
+    # union stays. plasma-workspace still puts its style plugin on
     # QT_PLUGIN_PATH, and without share/union in the profile it segfaults kcm_style
     environment.plasma6.excludePackages = with pkgs.kdePackages; [
       elisa
@@ -38,9 +36,8 @@
       qrca
     ];
 
-    # kwallet is unused (kwalletrc in the home face). plasma6 puts pam_kwallet on login,
-    # which other sessions log in through too, and only plasma's logout reaps the kwalletd
-    # it starts, so those sessions stay "closing" in logind
+    # plasma6 puts pam_kwallet on login, which every session uses. only plasma's logout reaps
+    # the kwalletd it starts, so other sessions stay "closing" in logind. kwallet is unused
     security.pam.services.login.kwallet.enable = lib.mkForce false;
     security.pam.services.kde.kwallet.enable = lib.mkForce false;
   };
@@ -65,7 +62,7 @@
 
     my.autostart.targets = ["plasma-workspace.target"];
 
-    # plasma-manager writes only the keys set here, each activation, through kwriteconfig.
+    # plasma-manager writes only the keys set here, each activation.
     # everything else stays editable from systemsettings
     programs.plasma = {
       enable = true;
@@ -215,11 +212,11 @@
             XftAntialias = true;
             XftHintStyle = "hintmedium";
             XftSubPixel = "none";
-            # oxygen dark has a TintFactor, so this tints the whole palette, not just highlights
+            # oxygen dark has a TintFactor, so this tints the whole palette
             AccentColor = "184,117,220";
           };
           KDE.AnimationDurationFactor = 0.75;
-          # downloaded through get new sounds into ~/.local/share/sounds, not declared
+          # installed by hand through get new sounds into ~/.local/share/sounds
           Sounds.Theme = "Windows7";
         };
 
@@ -229,9 +226,8 @@
           Windeco.ButtonSize = "ButtonSmall";
         };
 
-        # any kde app (dolphin under hyprland too) dbus-activates kded6, whose gtkconfig
-        # module overwrites stylix's gtk files and dconf keys with breeze light colors.
-        # gtkconfig can't be excluded, it's not an optional plasma6 package
+        # any kde app dbus-activates kded6, whose gtkconfig module overwrites stylix's gtk files and
+        # dconf keys with breeze light. kde-gtk-config is a required plasma6 package, so it can't be excluded
         kded6rc.Module-gtkconfig.autoload = false;
 
         baloofilerc."Basic Settings"."Indexing-Enabled" = false;

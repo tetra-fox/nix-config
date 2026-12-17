@@ -1,4 +1,4 @@
-# bake FILL=1 into the icon font; Qt's variable-font renderer has artifacts on the FILL axis
+# bakes FILL=1 into the icon font. qt's variable-font renderer has artifacts on the FILL axis
 {pkgs}:
 pkgs.runCommand "material-symbols-filled"
 {

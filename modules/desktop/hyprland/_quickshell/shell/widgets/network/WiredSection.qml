@@ -10,7 +10,7 @@ import QtQuick.Layouts
 Item {
     id: root
 
-    // multiple wired NICs enumerate in PCI order, not link order; prefer the one with carrier
+    // multiple wired NICs enumerate in PCI order, not link order. prefer the one with carrier
     readonly property var _wiredDevices: Networking.devices.values.filter(d => d && d.type === DeviceType.Wired)
     readonly property WiredDevice wiredDevice: _wiredDevices.find(d => d.connected) ?? _wiredDevices.find(d => d.hasLink) ?? _wiredDevices[0] ?? null
     readonly property bool available: wiredDevice !== null
@@ -23,7 +23,7 @@ Item {
     readonly property string mac: (wiredDevice?.address ?? "").toLowerCase() // qmllint disable missing-property
     readonly property Network network: wiredDevice?.network ?? null // qmllint disable unresolved-type
 
-    // mtu and duplex aren't exposed by quickshell; fetch from sysfs on link change
+    // quickshell doesn't expose mtu and duplex, so they come from sysfs on link change
     property int mtu: 0
     property string duplex: ""
 

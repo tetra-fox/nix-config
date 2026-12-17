@@ -9,9 +9,8 @@
 
 #include <utility>
 
-// meta+click extras that kwin's modifier+click commands can't express: middle toggles
-// maximize, right raises and focuses before kwin's own resize starts. runs just ahead
-// of kwin's window action filter
+// meta+click extras kwin's modifier+click commands can't express: middle toggles maximize, right
+// raises and focuses before kwin's resize. installs just ahead of kwin's window action filter
 class MetaClick : public KWin::Plugin, public KWin::InputEventFilter
 {
 public:

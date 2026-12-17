@@ -63,7 +63,6 @@ RowLayout {
         if (!root.player)
             return;
         const s = root.player.loopState;
-        // None -> Playlist -> Track -> None
         if (s === MprisLoopState.None)
             root.player.loopState = MprisLoopState.Playlist;
         else if (s === MprisLoopState.Playlist)

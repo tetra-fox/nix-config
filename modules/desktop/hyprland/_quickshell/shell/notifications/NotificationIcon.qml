@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Services.Notifications
 import QtQuick
 
-// notif.image, else notif.appIcon, else a material icon
 Item {
     id: root
 

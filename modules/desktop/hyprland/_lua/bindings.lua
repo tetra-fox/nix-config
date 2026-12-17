@@ -5,8 +5,7 @@ hl.bind(mod .. " + E", hl.dsp.exec_cmd("@app2unit@ -- @file_manager@"))
 hl.bind(mod .. " + SPACE", hl.dsp.exec_cmd("@launcher@"))
 hl.bind(mod .. " + C", hl.dsp.exec_cmd("@hyprpicker@ -a"))
 
--- floats the window under the cursor, not the focused one. the lua api has no
--- window-at-cursor query, so hit-test: floating is above tiled, and a lower
+-- the lua api has no window-at-cursor query, so hit-test: floating is above tiled, and a lower
 -- focus_history_id is more recently focused, which tracks raise order
 -- TODO: replace the hit-test if hyprland grows a window-at-cursor query
 local function window_under_cursor()

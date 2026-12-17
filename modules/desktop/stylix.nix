@@ -2,7 +2,7 @@
   flake.modules.nixos.stylix = {pkgs, ...}: {
     imports = [inputs.stylix.nixosModules.stylix];
 
-    # without plasma enabled, nixos skips these and dolphin can't find CatppuccinMocha.colors
+    # without plasma enabled, nixos skips these and dolphin can't find its color scheme
     environment.pathsToLink = [
       "/share/color-schemes"
       "/share/plasma"
@@ -57,7 +57,7 @@
   };
 
   flake.modules.homeManager.stylix = {lib, ...}: {
-    # no browser target: stylix has no zen-browser module, zen themes itself
+    # no zen-browser target, zen themes itself
     stylix.targets = {
       # vscode reads fonts.fontconfig.defaultFonts
       fontconfig.enable = true;

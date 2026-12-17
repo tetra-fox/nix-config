@@ -66,7 +66,7 @@ Item {
             id: fnLabel
             text: Icons.musicNote
             font.family: Theme.fontIconFamily
-            // size and color are seeds; every launch() rerolls both
+            // size and color are seeds. every launch() rerolls both
             font.pixelSize: 10
             font.variableAxes: Theme.fontIconAxes
             color: Theme.colorPink

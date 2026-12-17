@@ -5,7 +5,7 @@ DIR="$(dirname "$0")/shell"
 FILES=$(find "$DIR" -name "*.qml" | sort)
 COUNT=$(echo "$FILES" | wc -l)
 
-echo "formatting $COUNT QML files..."
+echo "formatting $COUNT QML files"
 echo "$FILES" | while read -r f; do
     echo "  $(realpath --relative-to="$DIR" "$f")"
     "$QMLFORMAT" -i "$f"

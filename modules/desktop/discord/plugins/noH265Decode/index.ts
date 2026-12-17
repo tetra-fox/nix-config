@@ -1,11 +1,9 @@
 import { IS_LINUX } from "@utils/constants";
 import definePlugin from "@utils/types";
 
-// the native engine reports h265 decode on linux, but the client hardcodes
-// software-h265=0 and the linux receive path has no hardware h265 decoder.
-// the stream lands on NullVideoDecoder, which never errors, so decoder
-// fallback never fires and the viewer gets a black stream.
-// see https://github.com/flathub/com.discordapp.Discord/issues/565
+// the client advertises h265 decode on linux with no decoder behind it (software-h265=0, no hardware path).
+// the stream lands on NullVideoDecoder, which never errors, so nothing falls back and the viewer gets black
+// https://github.com/flathub/com.discordapp.Discord/issues/565
 // TODO: remove once discord stops advertising h265 decode it can't do
 function dropH265Decode(capabilities: string) {
     if (!IS_LINUX) return capabilities;

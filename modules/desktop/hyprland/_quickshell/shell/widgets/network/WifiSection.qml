@@ -24,7 +24,6 @@ Item {
             root.showAllNetworks = false;
     }
 
-    // hw scans only while browsing networks or disconnected
     Binding {
         when: root.wifiDevice !== null
         target: root.wifiDevice
@@ -291,7 +290,7 @@ Item {
             }
         }
 
-        // flat list when disconnected, accordion when connected. Loaders keep one delegate per network
+        // Loaders so only one of the two lists is live, keeping one delegate per network
         Loader {
             Layout.fillWidth: true
             active: !root.activeNetwork

@@ -9,7 +9,6 @@ Item {
 
     required property bool active
 
-    // fetched once per activation
     property string hostname: ""
     property string kernel: ""
     property string os: ""
@@ -18,7 +17,6 @@ Item {
     property string gpuModel: ""
     property int uid: 0
 
-    // polled while active
     property real uptime: 0
     property string procs: ""
     property real memUsed: 0

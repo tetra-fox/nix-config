@@ -12,7 +12,7 @@
     };
 
     systemd.user.services.surge-dm = {
-      Unit.Description = "Surge download manager daemon";
+      Unit.Description = "surge download manager daemon";
       Service = {
         ExecStart = "${lib.getExe pkgs.surge-dm} server start";
         Restart = "on-failure";

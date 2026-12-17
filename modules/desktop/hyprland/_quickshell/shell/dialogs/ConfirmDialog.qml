@@ -54,7 +54,6 @@ DialogSurface {
         interval: 1000
         repeat: true
         running: root.visible
-        // auto-confirms at 0
         onTriggered: {
             root.remaining -= 1;
             if (root.remaining <= 0) {

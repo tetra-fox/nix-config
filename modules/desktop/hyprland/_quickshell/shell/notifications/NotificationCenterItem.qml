@@ -83,7 +83,6 @@ Item {
         return true;
     }
 
-    // default action, else raise the app window by class
     function activate(): void {
         if (NotifState.activate(root.notif) || root.focusWindow())
             root.dismiss();

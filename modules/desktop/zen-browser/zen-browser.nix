@@ -12,11 +12,11 @@
     options.my.zen-browser.bookmarks = lib.mkOption {
       type = with lib.types; listOf anything;
       default = [];
-      description = "bookmarks in home-manager bookmarks.settings format; personal data is injected by the profile, this module stores none";
+      description = "bookmarks in home-manager's bookmarks.settings format, set by the profile from private data";
     };
 
     config = {
-      # finalPackage, not the flake package: it carries the policies configured below
+      # finalPackage carries the policies configured below
       my.autostart.apps.zen.exec = lib.getExe config.programs.zen-browser.finalPackage;
 
       programs.zen-browser = {
@@ -69,9 +69,8 @@
     };
   };
 
-  # zen comes from the homebrew cask here, the zen flake has no x86_64-darwin build.
-  # policies go through user defaults because a policies.json inside the bundle breaks
-  # its codesign seal and spctl rejects the app
+  # zen comes from the homebrew cask here, the zen flake has no x86_64-darwin build. a policies.json
+  # in the bundle breaks its codesign seal and spctl rejects the app, so policies go through defaults
   flake.modules.darwin.zen-browser = {
     config,
     lib,
@@ -92,9 +91,8 @@
         };
       };
 
-      # the dmg isn't stapled, so gatekeeper fetches the notarization ticket on first
-      # launch and a failed lookup reads as a malware warning. brew upgrades replace
-      # the bundle, so check every activation. stapling needs network, warn on failure
+      # the dmg isn't stapled, so gatekeeper fetches the notarization ticket on first launch and a failed
+      # lookup reads as a malware warning. brew upgrades replace the bundle, so check every activation
       # TODO: drop once upstream staples its release builds
       activationScripts.postActivation.text = ''
         if [ -d /Applications/Zen.app ] && ! sudo -u ${config.lab.user} xcrun stapler validate -q /Applications/Zen.app; then

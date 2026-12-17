@@ -5,8 +5,8 @@
         rust-lang.rust-analyzer
       ])
       ++ [
-        # nix-vscode-extensions pins vscode-lldb to an unbuildable version;
-        # use nixpkgs' own properly-wrapped build instead
+        # nix-vscode-extensions pins vscode-lldb to an unbuildable version.
+        # nixpkgs' build is wrapped properly
         pkgs.vscode-extensions.vadimcn.vscode-lldb
       ];
     userSettings = {

@@ -13,10 +13,8 @@
       openFirewall = true;
     };
 
-    # its unit hangs off graphical-session.target, which plasma's logout leaves running, so a
-    # relogin never starts it again. the home side starts it per session through my.autostart instead.
-    # disabling masks /etc/systemd/user/sunshine.service, and the home unit of the same name in
-    # ~/.config/systemd/user comes first in the user search path
+    # the unit hangs off graphical-session.target, which plasma's logout leaves up, so a relogin
+    # never restarts it. the home face's unit of the same name wins the user search path
     systemd.user.services.sunshine.enable = lib.mkForce false;
   };
 
@@ -41,10 +39,8 @@
       [ "$SUNSHINE_CLIENT_WIDTH" -ge 3840 ] && scale=2
     '';
 
-    # each session makes a virtual output at the mode moonlight asked for and turns the
-    # physical monitors off, so big picture and new windows land on the stream.
-    # sunshine's capture method has to be the one that can see that compositor's virtual outputs.
-    # only the compositors this host has get a config
+    # each session makes a virtual output at moonlight's mode and turns the physical monitors off, so
+    # new windows land on the stream. capture is the method that sees that compositor's virtual outputs
     sessions = lib.filterAttrs (_: session: session.enable) {
       # wlr screencopy sees hyprland's headless outputs
       Hyprland = rec {

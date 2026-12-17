@@ -8,15 +8,18 @@
     options.lab.steam.lighthouses = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [];
-      description = "steamvr basestation ids (LHB-...) to power on with monado and stand by after; device facts, set per host. empty = no power-management unit";
+      description = ''
+        steamvr basestation ids (LHB-...) to power on when monado starts and put in standby when it stops
+
+        the ids are device facts, set per host. an empty list leaves the power-management unit out.
+      '';
     };
 
     config = {
-      # the overlay alone. the input's module also adds nix-community's cache, and which caches
-      # a host trusts isn't steam's call
+      # the overlay alone. the input's module also adds nix-community's cache, and each host
+      # picks the caches it trusts
       nixpkgs.overlays = [inputs.nixpkgs-xr.overlays.default];
 
-      # sudo setcap CAP_SYS_NICE+ep ~/.local/share/Steam/steamapps/common/SteamVR/bin/linux64/vrcompositor-launcher
       programs.steam = {
         enable = true;
         package = pkgs.steam.override {
@@ -79,7 +82,7 @@
         basestations = lib.concatMapStrings (b: " -b ${b}") config.lab.steam.lighthouses;
       in
         lib.mkIf (config.lab.steam.lighthouses != []) {
-          description = "Lighthouse Power Management";
+          description = "lighthouse power management";
 
           bindsTo = ["monado.service"];
           before = ["monado.service"];
@@ -103,15 +106,14 @@
     pkgs,
     ...
   }: {
-    # not pkgs.steam: only the system module's package carries the compat tools wrapping
+    # only the system module's package carries the compat tools wrapping
     my.autostart.apps.steam = {
       exec = "${osConfig.programs.steam.package}/bin/steam -silent";
       tray = true;
     };
 
-    # xrizer reads $XRIZER_CUSTOM_BINDINGS_DIR/<controller_type>.json. set it per game
-    # in Steam -> game -> Properties -> Launch Options, e.g.
-    #   XRIZER_CUSTOM_BINDINGS_DIR=$HOME/.local/share/xrizer-bindings/vrchat %command%
+    # xrizer reads $XRIZER_CUSTOM_BINDINGS_DIR/<controller_type>.json, set per game in steam's launch
+    # options: XRIZER_CUSTOM_BINDINGS_DIR=$HOME/.local/share/xrizer-bindings/vrchat %command%
     home.file.".local/share/xrizer-bindings".source = ./_xrizer-bindings;
 
     # vrchat dumps screenshots inside the wine prefix, so link them out to ~/Pictures/VRChat

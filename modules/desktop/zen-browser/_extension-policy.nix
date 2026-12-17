@@ -23,9 +23,8 @@
   # addon packages install under firefox's app id
   firefoxAppId = "{ec8030f7-c20a-464f-9b0e-13a3a9e97384}";
 in
-  # installed by url instead of symlinked into the profile: XPIProvider detects
-  # sideloaded changes by mtime and path, store files are all mtime 1, so version
-  # bumps go unseen. updates_disabled stops the browser fetching its own xpi
+  # XPIProvider detects sideloaded changes by mtime and path, and store files are all mtime 1, so a
+  # symlinked xpi never updates. updates_disabled stops the browser fetching its own copy
   lib.listToAttrs (map (pkg:
     lib.nameValuePair pkg.addonId {
       installation_mode = "normal_installed";

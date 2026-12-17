@@ -7,7 +7,7 @@ import QtQuick
 import QtQuick.Layouts
 
 // wireguard tunnels via nmcli, quickshell's Networking has no wireguard device type.
-// one tunnel up at a time, NM won't down tunnel A when B comes up so we down the others
+// one tunnel up at a time. NM leaves tunnel A up when B comes up, so connect() downs the others
 Item {
     id: root
 
