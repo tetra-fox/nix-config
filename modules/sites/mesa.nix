@@ -15,12 +15,9 @@ in {
       config.lab = {
         net = {
           siteId = 1;
-          # mesa still has the layout from before 10.<site>.<vlan>.<host>
-          # TODO: drop these four when mesa renumbers
-          vlans.internal = 1010;
-          serverPrefix = "192.168.10";
-          internalPrefix = "10.10.0";
-          trustedCidr = "192.168.20.0/24";
+          # the home vlan still has the layout from before 10.<site>.<vlan>.<host>
+          # TODO: drop when mesa's home and management vlans renumber
+          trustedPrefix = "192.168.20";
         };
 
         site = {

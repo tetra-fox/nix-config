@@ -10,8 +10,7 @@
 
   mkNode = name: c: {
     deployment = {
-      # by name, never hostIp: mesa keeps its layout from before 10.<site>.<vlan>.<host> until it
-      # renumbers, so an IP target reaches whatever holds that address on the LAN the deploy runs from
+      # by name, so ssh checks the host key known_hosts holds for that name
       targetHost = "${name}.${c.config.lab.site.domain}";
       targetUser = c.config.lab.user;
       tags = [(fleet.site-prefix name)];

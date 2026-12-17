@@ -289,10 +289,18 @@ in {
         description = "the site router's server-VLAN address, the VMs' default gateway and resolver";
       };
 
+      trustedPrefix = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = prefixOf net.vlans.trusted;
+        defaultText = lib.literalExpression ''"10.''${toString siteId}.''${toString vlans.trusted}"'';
+        description = "first three octets of the trusted VLAN's /24";
+        example = "10.1.20";
+      };
+
       trustedCidr = lib.mkOption {
         type = lib.types.str;
-        default = "${prefixOf net.vlans.trusted}.0/24";
-        defaultText = lib.literalExpression ''"10.''${toString siteId}.''${toString vlans.trusted}.0/24"'';
+        default = "${net.trustedPrefix}.0/24";
+        defaultText = lib.literalExpression ''"''${trustedPrefix}.0/24"'';
         description = "the trusted/admin VLAN's subnet, allowed by services that admit humans directly (psql, web UIs)";
       };
 

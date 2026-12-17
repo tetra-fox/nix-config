@@ -31,7 +31,7 @@ in {
               redirectUris = [
                 "https://home.${domain}/auth/openid/callback"
                 # hass-openid sends the browser's origin, so HA opened by its LAN address needs its own entry
-                "http://192.168.10.5:8123/auth/openid/callback"
+                "http://${config.lab.net.serverPrefix}.5:8123/auth/openid/callback"
               ];
               scopes = ["email" "entitlements"];
               openInNewTab = true;

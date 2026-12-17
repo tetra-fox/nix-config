@@ -145,7 +145,7 @@ in {
                 };
                 ipv4 = {
                   method = "manual";
-                  address1 = "192.168.20.86/24,192.168.20.1";
+                  address1 = "${mesa.net.trustedPrefix}.86/24,${mesa.net.trustedPrefix}.1";
                   # server-VLAN gateway, hara is on the trusted VLAN
                   dns = "${mesa.net.gateway};";
                   dns-search = "mesa.tetra.cool;";

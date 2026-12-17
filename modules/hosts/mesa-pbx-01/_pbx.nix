@@ -11,10 +11,12 @@
   extensionSecret = number: kind: "extensions/${number}/${kind}";
 
   # vlan 100, the phones' own, so calls don't depend on the router's inter-vlan routing
-  voip = {
+  voip = let
+    prefix = "10.${toString config.lab.net.siteId}.100";
+  in {
     interface = "ens20";
-    address = "192.168.100.170";
-    cidr = "192.168.100.0/24";
+    address = "${prefix}.${toString site.hostOctet}";
+    cidr = "${prefix}.0/24";
   };
 
   extensions = {
