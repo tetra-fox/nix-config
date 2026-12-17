@@ -8,6 +8,7 @@
   # proxmox's cert is self-signed
   pveVhost = name: ip: ''
     ${name}.${lab.site.domain} {
+    	import log
     	route {
     		import lan_only
     		reverse_proxy https://${ip}:8006 {
