@@ -264,8 +264,12 @@ in {
 
           onlyoffice-desktopeditors
           obsidian-with-sops
+          anki
 
           parsec-bin
+
+          # the installer is behind a netacad login, so it has to be in the store before this builds
+          cisco-packet-tracer_9
 
           qbittorrent
 
