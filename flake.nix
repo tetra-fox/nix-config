@@ -136,6 +136,11 @@
       url = "github:tetra-fox/nowplaying";
       inputs.ci.inputs.nixpkgs.follows = "nixpkgs";
     };
+    yip = {
+      url = "github:tetra-fox/yip";
+      # no ci.inputs.nixpkgs.follows: tetra-fox.cachix.org is built against yip's own pinned
+      # nixpkgs, following ours changes the derivation hash and rebuilds its static ffmpeg
+    };
     reseek = {
       url = "github:reseek-rs/reseek";
       # no nixpkgs.follows: reseek.cachix.org is built against reseek's own pinned nixpkgs,

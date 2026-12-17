@@ -301,6 +301,25 @@
         "type": "github"
       }
     },
+    "ci_5": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_6",
+        "rust-overlay": "rust-overlay_6"
+      },
+      "locked": {
+        "lastModified": 1796867128,
+        "narHash": "sha256-/M3iRxl6PQFer9Tp7V8RX16ORbc7jFbG0zLPBAmvpBE=",
+        "owner": "tetra-fox",
+        "repo": "ci",
+        "rev": "2b6bad460a30c9ef9f5b5b8d5b69625d0e5a3667",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tetra-fox",
+        "repo": "ci",
+        "type": "github"
+      }
+    },
     "cloudflare-security-audit": {
       "flake": false,
       "locked": {
@@ -1190,6 +1209,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_6": {
+      "locked": {
+        "lastModified": 1795911899,
+        "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nowplaying": {
       "inputs": {
         "ci": "ci_3"
@@ -1443,6 +1478,7 @@
         "unslop-skill": "unslop-skill",
         "vpn-confinement": "vpn-confinement",
         "yazi": "yazi",
+        "yip": "yip",
         "zen-browser": "zen-browser",
         "zsh-patina": "zsh-patina"
       }
@@ -1547,6 +1583,28 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "rev": "d1fd66043cfadc7c1ab50a42772ca4db7a4aa2c0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_6": {
+      "inputs": {
+        "nixpkgs": [
+          "yip",
+          "ci",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796151532,
+        "narHash": "sha256-63hPYv/hYH04y0RhFwlmJSgnT9QKLQ26Uza3GWH0x5U=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "5543c39be2dcdd4e126736a764789e7ed7af4f74",
         "type": "github"
       },
       "original": {
@@ -1974,6 +2032,24 @@
       "original": {
         "owner": "sxyazi",
         "repo": "yazi",
+        "type": "github"
+      }
+    },
+    "yip": {
+      "inputs": {
+        "ci": "ci_5"
+      },
+      "locked": {
+        "lastModified": 1797475260,
+        "narHash": "sha256-mcsMoO8I9N4ZH4Ff0QeIzWP7/syx1xSuMvtQ2g8tFh4=",
+        "owner": "tetra-fox",
+        "repo": "yip",
+        "rev": "2da1d9fe38a5715cc0f89a6e66a3a71f7f8a8b63",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tetra-fox",
+        "repo": "yip",
         "type": "github"
       }
     },

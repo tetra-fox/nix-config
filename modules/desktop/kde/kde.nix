@@ -182,6 +182,14 @@
           key = "Ctrl+Shift+Space";
           command = "${lib.getExe' osConfig.programs._1password-gui.package "1password"} --quick-access";
         };
+        capture-region = {
+          key = "Ctrl+Shift+4";
+          command = config.my.defaultApps.captureRegion;
+        };
+        record-region = {
+          key = "Ctrl+Shift+5";
+          command = config.my.defaultApps.recordRegion;
+        };
       };
 
       powerdevil.AC.autoSuspend.action = "nothing";

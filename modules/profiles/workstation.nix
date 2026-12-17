@@ -235,6 +235,7 @@ in {
           homeManager.telegram
           homeManager.signal
           homeManager.vicinae
+          homeManager.yip
           homeManager.artcraft
         ];
 

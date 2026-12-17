@@ -71,6 +71,18 @@ in {
       description = "command that toggles the app launcher";
       example = "vicinae toggle";
     };
+
+    captureRegion = lib.mkOption {
+      type = lib.types.str;
+      description = "command that picks a screen region and copies a screenshot of it to the clipboard";
+      example = "yip -i -c";
+    };
+
+    recordRegion = lib.mkOption {
+      type = lib.types.str;
+      description = "command that picks a screen region and records it to a file";
+      example = "yip rec -o clip.mp4";
+    };
   };
 
   options.my.autostart = {
