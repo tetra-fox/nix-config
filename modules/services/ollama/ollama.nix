@@ -16,7 +16,6 @@ _: {
 
     services.open-webui = {
       enable = true;
-      # the ollama endpoint open-webui talks to
       environment = {
         OLLAMA_API_BASE_URL = "http://127.0.0.1:${toString config.services.ollama.port}";
         # single-user desktop stack, skip the login wall
@@ -28,29 +27,12 @@ _: {
       };
     };
 
-    # TODO: remove when nixpkgs#578265 lands. my fucking god please merge this shit
-    nixpkgs.overlays = [
-      (_: prev: {
-        pythonPackagesExtensions =
-          prev.pythonPackagesExtensions
-          ++ [
-            (_: pyPrev: {
-              # TODO: remove when nixpkgs unbreaks posthog. its test suite pins mcp<2, runtime doesn't need mcp
-              posthog = pyPrev.posthog.overridePythonAttrs (old: {
-                doCheck = false;
-                meta = old.meta // {broken = false;};
-              });
-            })
-          ];
-      })
-    ];
-
     # open-webui defaults to 8080 and ollama listens on 11434. both bind 127.0.0.1, so
     # nothing leaves the box and no firewall port is opened
     assertions = [
       {
         assertion = config.services.open-webui.host == "127.0.0.1" && config.services.ollama.host == "127.0.0.1";
-        message = "ollama: the stack assumes it is localhost-only; if you bind either service to a routable address, add auth (WEBUI_AUTH) and firewall handling before removing this assertion";
+        message = "ollama: the stack assumes ollama and open-webui bind 127.0.0.1. a routable address needs auth (WEBUI_AUTH) and firewall handling before this assertion goes";
       }
     ];
   };
