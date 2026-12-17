@@ -21,14 +21,14 @@ if [ "$(id -u)" -eq 0 ]; then
   sudo=()
 fi
 
-# nix's eval and tarball cache, which lives outside the store where no gc
-# reaches it. cleared before the collection below so the flake registry it roots
-# goes with it. under sudo the cache worth clearing is the invoking user's
+# nix's eval and tarball cache, which lives outside the store where no gc reaches it.
+# under sudo, clear the invoking user's cache
 if [ -n "${SUDO_USER:-}" ]; then
   cache=$(sudo -Hu "$SUDO_USER" sh -c 'echo "${XDG_CACHE_HOME:-$HOME/.cache}"')
 else
   cache=${XDG_CACHE_HOME:-$HOME/.cache}
 fi
+# before the collection below, so the flake registry it roots goes with it
 rm -rf "$cache/nix"
 
 # root accumulates its own copy of the same cache from sudo rebuilds. ~root

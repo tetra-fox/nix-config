@@ -10,8 +10,8 @@
 
   mkNode = name: c: {
     deployment = {
-      # by name, never hostIp: mesa and fairlane still overlap until mesa renumbers, so an IP
-      # target reaches the other site's box whenever the deploy runs from the wrong LAN
+      # by name, never hostIp: mesa keeps its layout from before 10.<site>.<vlan>.<host> until it
+      # renumbers, so an IP target reaches whatever holds that address on the LAN the deploy runs from
       targetHost = "${name}.${c.config.lab.site.domain}";
       targetUser = c.config.lab.user;
       tags = [(fleet.site-prefix name)];
@@ -26,9 +26,8 @@
   colmena =
     {
       meta = {
-        # colmena evaluates every node with this set's lib and mkBefore's its overlays and config
-        # into each node. no overlays or config, since the hosts set their own. the flake's lib,
-        # not the one `import` gives, carries the version label nixosSystem stamps on the system
+        # colmena evaluates every node with this set's lib and mkBefore's its overlays and config into each
+        # node. the hosts set their own, so it has none. the flake's lib carries nixosSystem's version label
         nixpkgs = import inputs.nixpkgs {system = "x86_64-linux";} // {inherit (inputs.nixpkgs) lib;};
         nodeSpecialArgs = lib.mapAttrs (_: c: c._module.specialArgs) deployable;
       };

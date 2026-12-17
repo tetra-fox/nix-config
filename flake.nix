@@ -1,6 +1,5 @@
 {
   inputs = {
-    # package sets
     nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
     # x86_64-darwin pin: unstable dropped the platform, 26.05 keeps it until end of 2026
     nixpkgs-darwin.url = "github:nixos/nixpkgs?ref=nixpkgs-26.05-darwin";
@@ -27,7 +26,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # flake tools
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
@@ -35,7 +33,6 @@
     easy-hosts.url = "github:tgirlcloud/easy-hosts";
     import-tree.url = "github:denful/import-tree";
 
-    # infra
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -46,7 +43,7 @@
       inputs.home-manager.follows = "home-manager";
     };
     nix-darwin = {
-      # release branch matching the nixpkgs-darwin pin; nix-darwin asserts they agree
+      # release branch matching the nixpkgs-darwin pin. nix-darwin asserts they agree
       url = "github:nix-darwin/nix-darwin?ref=nix-darwin-26.05";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
@@ -89,14 +86,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # theming
     stylix = {
       url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     apple-fonts.url = "github:Lyndeno/apple-fonts.nix";
 
-    # programs
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -154,7 +149,6 @@
     # TODO: revert to shibco/ableton-linux once #342 merges
     ableton-linux.url = "github:tetra-fox/ableton-linux/fix/fractional-config-rounding";
 
-    # agent skills
     agent-skills = {
       url = "github:Kyure-A/agent-skills-nix";
       inputs.nixpkgs.follows = "nixpkgs";

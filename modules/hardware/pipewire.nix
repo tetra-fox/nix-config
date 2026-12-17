@@ -13,11 +13,8 @@
 
     security.rtkit.enable = true;
 
-    # apps that set SCHED_FIFO themselves (jack clients, the ableton launcher's
-    # `chrt -r 10` probe) need RLIMIT_RTPRIO, rtkit alone doesn't grant it.
-    # pipewire's module-rt only takes the rlimit path if it can also set its
-    # nice level, otherwise it asks rtkit, which refuses while the graphical
-    # session is inactive and is never retried
+    # apps that set SCHED_FIFO themselves (jack clients, the ableton launcher's `chrt -r 10` probe)
+    # need RLIMIT_RTPRIO, rtkit alone doesn't grant it
     security.pam.loginLimits = [
       {
         domain = "@realtime";
@@ -25,6 +22,8 @@
         type = "-";
         value = "99";
       }
+      # pipewire's module-rt only takes the rlimit path if it can also set its nice level. otherwise it
+      # asks rtkit, which refuses while the graphical session is inactive and is never retried
       {
         domain = "@realtime";
         item = "nice";

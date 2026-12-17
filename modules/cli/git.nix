@@ -21,7 +21,7 @@
 
       sshSignProgram = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
-        # darwin runs the brew-cask 1password; the nixpkgs gui package is linux-only
+        # darwin runs the brew-cask 1password. the nixpkgs gui package is linux-only
         default =
           if pkgs.stdenv.hostPlatform.isDarwin
           then "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"

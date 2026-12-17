@@ -39,8 +39,8 @@
           fleetBlocks
           // {
             "*" = {
-              # one key opens every fleet host and every host has passwordless sudo, so a
-              # forwarded agent would let root anywhere act as you everywhere. nothing needs it
+              # one key opens every fleet host and every host has passwordless sudo, so a forwarded agent
+              # would let root on any host act as the user on every other. nothing needs it
               forwardAgent = false;
               addKeysToAgent = "no";
               compression = false;

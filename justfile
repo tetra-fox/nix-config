@@ -19,7 +19,7 @@ lint:
     statix check .
     deadnix --fail .
 
-# the gate for every push; ci.yml runs it through tetra-fox/ci's check.yml
+# run the gate for every push. ci.yml runs it through tetra-fox/ci's check.yml
 ci: fmt-check lint fleet-test isolation
 
 # assert the fleet discovery engine stays generic (modules/lib/fleet/_fleet-test.nix)
@@ -52,7 +52,7 @@ hosts:
 eval attr:
     nix eval --raw '.#{{ attr }}.drvPath'
 
-# run a VM test named in modules/tests/vm/vm.nix; needs kvm
+# run a VM test named in modules/tests/vm/vm.nix. needs kvm
 vm-test name:
     nix build .#checks.x86_64-linux.{{name}} -L --no-link
 

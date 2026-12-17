@@ -20,10 +20,7 @@
       text = builtins.readFile ./ddcci-attach.sh;
     };
   in {
-    options.lab.ddcci.forceProbe = lib.mkEnableOption ''
-      forcing the ddcci attach on nvidia, which won't auto-bind. leave off on
-      intel/amd
-    '';
+    options.lab.ddcci.forceProbe = lib.mkEnableOption "the ddcci-attach unit, which binds ddcci to each nvidia i2c bus that carries a monitor";
 
     config = {
       hardware.i2c.enable = true;
@@ -39,14 +36,14 @@
       environment.systemPackages = [pkgs.brightnessctl];
       services.udev.packages = [pkgs.brightnessctl];
 
-      # nvidia doesn't auto-attach ddcci_backlight, so bind on drm hotplug (fires
+      # the driver doesn't auto-probe on kernel 6.8 and later, so bind on drm hotplug (fires
       # on boot mode-set, plug/unplug, and resume) once the monitor is awake
       services.udev.extraRules = lib.mkIf cfg.forceProbe ''
         SUBSYSTEM=="drm", ACTION=="change", ENV{HOTPLUG}=="1", TAG+="systemd", ENV{SYSTEMD_WANTS}+="ddcci-attach.service"
       '';
 
       systemd.services.ddcci-attach = lib.mkIf cfg.forceProbe {
-        description = "bind ddcci to each nvidia i2c bus that answers DDC/CI";
+        description = "bind ddcci to each nvidia i2c bus that carries a monitor";
         # after multi-user with the implicit Before cleared, so it never holds up login
         wantedBy = ["multi-user.target"];
         after = ["multi-user.target"];

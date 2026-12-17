@@ -1,6 +1,5 @@
-# serves the windows 1password ssh agent on 1password's linux socket path, where ssh looks. socat
-# listens on it and hands each connection to npiperelay.exe, which speaks to the agent's
-# named pipe
+# serves the windows 1password ssh agent on 1password's linux socket path, where ssh looks.
+# npiperelay.exe speaks to the agent's named pipe
 {
   flake.modules.homeManager.op-wsl-bridge = {
     config,
@@ -21,7 +20,12 @@
     options.my.opWslBridge.npiperelay = lib.mkOption {
       type = lib.types.str;
       # where it lands depends on the windows installer (winget, chocolatey), so the host says
-      description = "full path of npiperelay.exe as wsl sees it, the windows PATH isn't appended. socat splits the command on spaces, so the path can't hold one";
+      description = ''
+        full path of npiperelay.exe as wsl sees it
+
+        the windows PATH isn't appended, so a bare name does not resolve. socat splits the
+        command on spaces, so the path can't hold one.
+      '';
       example = "/mnt/c/ProgramData/chocolatey/lib/npiperelay/tools/npiperelay.exe";
     };
 

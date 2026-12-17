@@ -16,8 +16,6 @@ esac
 
 sudo -v
 
-# sleep runs as a waited-on child so a signal interrupts the wait at once, and
-# the exit trap reaps it. a plain foreground sleep would outlive a `kill <pid>`.
 # the sleeper may already be gone when a signal lands right after it finishes, so
 # kill's no-such-process error is silenced
 sleeper=
@@ -31,6 +29,8 @@ echo "sudo-keepalive: holding sudo, ctrl+c to stop" >&2
 # a shell killed with SIGKILL sends no hangup to its background jobs, so the
 # loop also ends once the shell that started it is gone
 while kill -0 "$PPID" 2>/dev/null; do
+  # a waited-on child, so a signal interrupts the wait at once and the exit trap reaps it.
+  # a plain foreground sleep would outlive a `kill <pid>`
   sleep 60 &
   sleeper=$!
   wait "$sleeper"

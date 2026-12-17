@@ -7,8 +7,6 @@
   fairlaneServerBridge = "vmbr0.${toString fairlane.net.vlans.server}";
   fairlaneInternalBridge = "vmbr0.${toString fairlane.net.vlans.internal}";
 in {
-  # mesa and fairlane reuse the same cidrs (192.168.10/20/30), so networks are
-  # namespaced per-site or the two sites render as one L2 segment
   networks = {
     mesa-server-vlan = {
       name = "mesa Server VLAN";
