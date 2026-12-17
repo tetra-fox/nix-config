@@ -9,10 +9,10 @@
 }: let
   site = fleet.site-prefix config.networking.hostName;
 in {
-  imports = [
-    nixos.server
+  imports = with nixos; [
+    server
 
-    nixos.caddy
+    caddy
   ];
 
   lab.caddy.staticTail =

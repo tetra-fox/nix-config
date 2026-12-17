@@ -17,10 +17,10 @@ in {
       baseModel = "lukey03/qwen3.5-9b-abliterated";
       textModel = "qwen3.5-abliterated-9b-text";
     in {
-      imports = [
-        nixos.server
+      imports = with nixos; [
+        server
 
-        nixos.nvidia
+        nvidia
       ];
 
       services.ollama = {

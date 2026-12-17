@@ -10,10 +10,10 @@
 
   nodes.machine = {lib, ...}: {
     # the base carries the contract, which holds the persistence volume's location
-    imports = [
+    imports = with nixos; [
       nodeBase
-      nixos.impermanence
-      nixos.sshd
+      impermanence
+      sshd
     ];
 
     environment.persistence.main.directories = ["/var/lib/kept" "/var/lib/recreated"];

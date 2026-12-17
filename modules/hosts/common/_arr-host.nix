@@ -1,11 +1,11 @@
 {nixos}: {config, ...}: {
-  imports = [
-    nixos.server
+  imports = with nixos; [
+    server
 
-    nixos.jellyfin
-    nixos.store-mount
-    nixos.podman
-    nixos.arr-stack
+    jellyfin
+    store-mount
+    podman
+    arr-stack
   ];
 
   lab = {

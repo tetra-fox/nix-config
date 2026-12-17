@@ -3,12 +3,12 @@
   pkgs,
   ...
 }: {
-  imports = [
-    homeManager.workstation-common
+  imports = with homeManager; [
+    workstation-common
 
-    homeManager.ghostty
-    homeManager.fonts
-    homeManager.vscode
+    ghostty
+    fonts
+    vscode
   ];
 
   my.ssh.opVaults = ["Private" "mesa" "fairlane"];

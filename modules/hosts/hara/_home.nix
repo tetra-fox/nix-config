@@ -16,20 +16,20 @@
       '';
   });
 in {
-  imports = [
-    homeManager.workstation
+  imports = with homeManager; [
+    workstation
 
-    homeManager.opencode
-    homeManager.activated
-    homeManager.dolphin
-    homeManager.hyprland
-    homeManager.kde
-    homeManager.onepassword
-    homeManager.nvidia
-    homeManager.steam
-    homeManager.sunshine
-    homeManager.stylix
-    homeManager.surge-dm
+    opencode
+    activated
+    dolphin
+    hyprland
+    kde
+    onepassword
+    nvidia
+    steam
+    sunshine
+    stylix
+    surge-dm
   ];
 
   my.autostart.apps.vrcx = {

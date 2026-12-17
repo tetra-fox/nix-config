@@ -15,22 +15,22 @@ in {
       mesa = nixosConfigurations.mesa-dns-01.config.lab;
       fairlane = nixosConfigurations.fairlane-dns-01.config.lab;
     in {
-      imports = [
-        nixos.workstation
+      imports = with nixos; [
+        workstation
         # defaults to secrets/hara.yaml
-        nixos.sops
+        sops
 
-        nixos.drkonqi
-        nixos.greetd
-        nixos.hyprland
-        nixos.kde
-        nixos.nvidia
-        nixos.ddcci
-        nixos.piper
-        nixos.steam
-        nixos.sunshine
-        nixos.stylix
-        nixos.ollama
+        drkonqi
+        greetd
+        hyprland
+        kde
+        nvidia
+        ddcci
+        piper
+        steam
+        sunshine
+        stylix
+        ollama
       ];
 
       home-manager.users.${config.lab.user}.imports = [(import ./_home.nix {inherit homeManager;})];

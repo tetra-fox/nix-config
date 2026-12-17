@@ -1,11 +1,11 @@
 # a mesa patroni member. identical on all three nodes, any one can be leader and must be able
 # to bootstrap
 {nixos}: {config, ...}: {
-  imports = [
-    nixos.server
+  imports = with nixos; [
+    server
 
-    nixos.store-mount
-    nixos.postgres
+    store-mount
+    postgres
   ];
 
   # the dump unit orders on the mount itself

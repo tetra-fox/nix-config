@@ -9,11 +9,11 @@ in {
     }: let
       inherit (config.lab.site) domain;
     in {
-      imports = [
-        nixos.server
+      imports = with nixos; [
+        server
 
-        nixos.podman
-        nixos.authentik
+        podman
+        authentik
       ];
 
       lab = {

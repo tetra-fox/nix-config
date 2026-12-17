@@ -1,8 +1,8 @@
 {homeManager}: {
-  imports = [
-    homeManager.workstation-wsl
+  imports = with homeManager; [
+    workstation-wsl
 
-    homeManager.op-wsl-bridge
+    op-wsl-bridge
   ];
 
   my = {

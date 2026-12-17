@@ -8,15 +8,15 @@
 in {
   easy-hosts.hosts.mesa-store-01.modules = [
     {
-      imports = [
+      imports = with nixos; [
         (import ./_storage.nix {inherit fleet;})
 
         hostBases.store-host
-        nixos.zfs
+        zfs
 
-        nixos.samba
-        nixos.avahi
-        nixos.smartctl
+        samba
+        avahi
+        smartctl
       ];
 
       lab = {

@@ -1,12 +1,12 @@
 # a site's nfs store. what it exports, and so who the firewall admits, follows its own layout
 {nixos}: {config, ...}: {
-  imports = [
-    nixos.server
+  imports = with nixos; [
+    server
 
-    nixos.restic
-    nixos.tools-disk
-    nixos.tools-hardware
-    nixos.tools-observe
+    restic
+    tools-disk
+    tools-hardware
+    tools-observe
   ];
 
   users.groups.${config.lab.media.group}.gid = config.lab.media.gid;

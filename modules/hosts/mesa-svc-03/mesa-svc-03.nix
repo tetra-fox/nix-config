@@ -9,11 +9,11 @@ in {
 
   easy-hosts.hosts.mesa-svc-03.modules = [
     {
-      imports = [
-        nixos.server
+      imports = with nixos; [
+        server
 
-        nixos.store-mount
-        nixos.podman
+        store-mount
+        podman
 
         (import ./_asf.nix {inherit fleet;})
         ./_bambuddy.nix

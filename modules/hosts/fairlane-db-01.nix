@@ -4,10 +4,10 @@ in {
   # single postgres node on purpose, 2 proxmox nodes can't quorum a db
   easy-hosts.hosts.fairlane-db-01.modules = [
     ({config, ...}: {
-      imports = [
-        nixos.server
+      imports = with nixos; [
+        server
 
-        nixos.postgres
+        postgres
       ];
 
       lab = {

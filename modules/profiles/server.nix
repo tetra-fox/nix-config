@@ -10,21 +10,21 @@ in {
       lib,
       ...
     }: {
-      imports = [
-        nixos.base
-        nixos.boot
+      imports = with nixos; [
+        base
+        boot
 
-        nixos.proxmox-vm
-        nixos.disko-proxmox-vm
-        nixos.impermanence
+        proxmox-vm
+        disko-proxmox-vm
+        impermanence
 
         # exporters on every server. lab.monitoring.server.enable makes the site's mon box the one
         # that scrapes them
-        nixos.monitoring
-        nixos.logging
+        monitoring
+        logging
 
         # defaults to secrets/<hostname>.yaml, null on hosts without one
-        nixos.sops
+        sops
       ];
 
       lab.logging.enable = true;

@@ -51,12 +51,12 @@
     pkgs,
     ...
   }: {
-    imports = [
+    imports = with nixos; [
       common
-      nixos.fstrim
-      nixos.nix
-      nixos.sshd
-      nixos.nh
+      fstrim
+      nix
+      sshd
+      nh
     ];
 
     users.users.${config.lab.user} = {
@@ -158,10 +158,10 @@ in {
       lib,
       ...
     }: {
-      imports = [
+      imports = with darwin; [
         common
-        darwin.nix
-        darwin.sshd
+        nix
+        sshd
       ];
 
       # nix-darwin ignores `shell` for users not in knownUsers. 501 is the first macos user
@@ -195,9 +195,9 @@ in {
       options,
       ...
     }: {
-      imports = [
-        homeManager.zsh
-        homeManager.starship
+      imports = with homeManager; [
+        zsh
+        starship
       ];
 
       config = lib.mkMerge [

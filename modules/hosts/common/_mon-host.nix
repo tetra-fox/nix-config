@@ -1,7 +1,7 @@
 {nixos}: {
-  imports = [
-    nixos.server
-    nixos.monitoring-unifi
+  imports = with nixos; [
+    server
+    monitoring-unifi
   ];
 
   lab.monitoring = {

@@ -3,11 +3,11 @@
 in {
   easy-hosts.hosts.mesa-svc-02.modules = [
     {
-      imports = [
-        nixos.server
+      imports = with nixos; [
+        server
 
-        nixos.store-mount
-        nixos.immich
+        store-mount
+        immich
       ];
 
       lab = {

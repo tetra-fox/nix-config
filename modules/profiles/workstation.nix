@@ -11,18 +11,18 @@
     pkgs,
     ...
   }: {
-    imports = [
-      homeManager.base
+    imports = with homeManager; [
+      base
 
-      homeManager.claude-code
-      homeManager.direnv
-      homeManager.fastfetch
-      homeManager.git
-      homeManager.helix
-      homeManager.nh
-      homeManager.sops
-      homeManager.ssh
-      homeManager.yazi
+      claude-code
+      direnv
+      fastfetch
+      git
+      helix
+      nh
+      sops
+      ssh
+      yazi
     ];
 
     my.git.identity = {
@@ -52,28 +52,28 @@ in {
       pkgs,
       ...
     }: {
-      imports = [
-        nixos.base
-        nixos.boot
+      imports = with nixos; [
+        base
+        boot
 
-        nixos.monitoring
+        monitoring
 
-        nixos.tools-disk
-        nixos.tools-hardware
+        tools-disk
+        tools-hardware
         generic.tools-net
-        nixos.tools-observe
+        tools-observe
 
-        nixos.ableton-live
-        nixos.avahi
-        nixos.bluetooth
-        nixos.smartctl
-        nixos.podman
-        nixos.obs-studio
-        nixos.onepassword
-        nixos.pipewire
-        nixos.pipewire-rnnoise
-        nixos.udiskie
-        nixos.nix-index
+        ableton-live
+        avahi
+        bluetooth
+        smartctl
+        podman
+        obs-studio
+        onepassword
+        pipewire
+        pipewire-rnnoise
+        udiskie
+        nix-index
         generic.yazi
       ];
 
@@ -145,15 +145,15 @@ in {
       pkgs,
       ...
     }: {
-      imports = [
-        nixos.base-wsl
+      imports = with nixos; [
+        base-wsl
 
         generic.tools-net
-        nixos.tools-observe
+        tools-observe
 
-        nixos.ollama
-        nixos.podman
-        nixos.nix-index
+        ollama
+        podman
+        nix-index
         generic.yazi
       ];
 
@@ -185,12 +185,12 @@ in {
     };
 
     darwin.workstation = {
-      imports = [
-        darwin.base
+      imports = with darwin; [
+        base
 
         generic.tools-net
 
-        darwin.nh
+        nh
         generic.yazi
       ];
     };
@@ -221,22 +221,22 @@ in {
           '';
         };
       in {
-        imports = [
+        imports = with homeManager; [
           common
 
-          homeManager.fonts
-          homeManager.vscode
+          fonts
+          vscode
 
-          homeManager.zen-browser
-          homeManager.kitty
-          homeManager.obs-studio
-          homeManager.udiskie
-          homeManager.discord
-          homeManager.telegram
-          homeManager.signal
-          homeManager.vicinae
-          homeManager.yip
-          homeManager.artcraft
+          zen-browser
+          kitty
+          obs-studio
+          udiskie
+          discord
+          telegram
+          signal
+          vicinae
+          yip
+          artcraft
         ];
 
         my = {

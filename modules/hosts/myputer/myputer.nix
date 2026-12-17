@@ -11,9 +11,9 @@ in {
     nixpkgs = inputs.nixpkgs-darwin;
     modules = [
       ({config, ...}: {
-        imports = [
-          darwin.workstation
-          darwin.zen-browser
+        imports = with darwin; [
+          workstation
+          zen-browser
         ];
 
         home-manager.users.${config.lab.user}.imports = [(import ./_home.nix {inherit homeManager;})];

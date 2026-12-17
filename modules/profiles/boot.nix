@@ -3,9 +3,9 @@
 in {
   # hosts that bring their own bootloader, which wsl doesn't
   flake.modules.nixos.boot = {
-    imports = [
-      nixos.systemd-boot
-      nixos.lanzaboote
+    imports = with nixos; [
+      systemd-boot
+      lanzaboote
     ];
   };
 }
