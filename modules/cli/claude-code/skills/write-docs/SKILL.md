@@ -38,9 +38,9 @@ write theirs. Memory of "how READMEs usually look" is a poor guide.
    capitalized and ending in a period, which `#` sections appear, how often examples appear,
    first and second person per 1000 lines) and read for what they cannot (README section
    order, how a handle or option or error is worded, how examples are written).
-4. Write the derived rules into the project's `CLAUDE.md` under "Documentation voice", naming
-   the projects and the measured targets, so the next session follows them without measuring
-   again. If the project already has that section, follow it.
+4. Write the derived rules to `.claude/docs-voice.md` in the project, naming the projects and
+   the measured targets, so the next session follows them without measuring again. Never write
+   them into `CLAUDE.md`. If `.claude/docs-voice.md` already exists, follow it.
 
 The owner's rules win where the field disagrees with them (no "you", see below).
 

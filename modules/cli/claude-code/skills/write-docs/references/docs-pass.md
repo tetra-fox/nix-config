@@ -42,9 +42,9 @@ examples are written, how the README is organized.
 
 ## Step 3: rules, then one exemplar
 
-Write the derived conventions into the project's `CLAUDE.md` under "Documentation voice",
-naming the reference projects and the measured targets. Rewrite one representative module to
-them, measure it, and name it in `CLAUDE.md` as the exemplar for the rest of the pass.
+Write the derived conventions to `.claude/docs-voice.md`, naming the reference projects and
+the measured targets, never into `CLAUDE.md`. Rewrite one representative module to them,
+measure it, and name it in `.claude/docs-voice.md` as the exemplar for the rest of the pass.
 
 ## Step 4: apply
 
@@ -71,7 +71,7 @@ the same commit, keep this in its own commit, and list every changed string, old
 ## Report
 
 The reference projects and versions and why; measured before and after next to the reference
-ranges; the rules added to `CLAUDE.md`; the exemplar; counts of comments removed or changed and
+ranges; the rules written to `.claude/docs-voice.md`; the exemplar; counts of comments removed or changed and
 docs rewritten; every example added; every wrong claim fixed (file:line); every claim kept but
 unverified; every ambiguous spot; what was not done. Note that published docs keep the old text
 until the next release, and propose the repository description and topics for the owner.
