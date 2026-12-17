@@ -4,9 +4,9 @@
 
 every server has it through the server profile, and importing it is what turns it on. there's no per-site or per-host switch. workstations and wsl don't import it, so the contract's `enable = false` leaves them binding nothing.
 
-the disk layout follows `environment.persistence.main.enable`, see `modules/platform/disko/proxmox-vm.nix`. `/persist` is the same ext4 partition a classic host mounts at `/`, with the same files at the same paths, so `/var/lib/foo` lives at `/persist/var/lib/foo`.
+the disk layout follows `environment.persistence.main.enable`, see `modules/platform/disko.nix`. `/persist` is the same ext4 partition a classic host mounts at `/`, with the same files at the same paths, so `/var/lib/foo` lives at `/persist/var/lib/foo`.
 
-## declaring state
+## usage
 
 a module lists what it writes next to the service, whether or not the host it lands on has persistence on:
 
@@ -14,11 +14,11 @@ a module lists what it writes next to the service, whether or not the host it la
 environment.persistence.main.directories = ["/var/lib/myapp"];
 ```
 
-already covered for every host: `/var/log`, `/var/lib/systemd`, `/var/lib/private` (all `DynamicUser` state), `/var/tmp`, the site's `lab.site.dataDir`, `/etc/machine-id`. ssh host keys and userborn's passwd files are read straight from `/persist/etc`, not bound.
+already covered for every host: `/var/log`, `/var/lib/systemd`, `/var/lib/userborn`, `/var/lib/private` (all `DynamicUser` state), `/var/tmp`, the site's `lab.site.dataDir`, `/etc/machine-id`. ssh host keys and userborn's passwd files are read in place from `/persist/etc`.
 
 home directories and `/root` are not kept.
 
-## moving an existing host onto it
+## migration
 
 nothing is copied, the old root becomes `/persist` as it is.
 
@@ -29,7 +29,7 @@ ssh <host> sudo reboot
 
 `switch` and `test` refuse to run until the host has booted with `/persist` mounted. to go back, boot the previous generation from the systemd-boot menu.
 
-a path that was missed is not lost, it is still on the volume under `/persist`. add it to the module and deploy.
+a path that was missed is still on the volume under `/persist`. add it to the module and deploy.
 
 ## gotchas
 

@@ -1,39 +1,35 @@
 # opencode
 
-agentic coding tui, wired to the local ollama stack (`modules.services.ollama.system`).
+agentic coding tui, wired to the local ollama stack (`nixos.ollama`).
 
 ```nix
-{ modules, ... }: {
-  imports = [modules.cli.opencode.home];
-}
+# homeManager = config.flake.modules.homeManager
+imports = [homeManager.opencode];
 ```
 
 ollama isn't a built-in opencode provider, so this defines one pointing at the
-local server's openai-compatible endpoint (`http://127.0.0.1:11434/v1`). default
-model is `ollama/qwen3.6:27b`; title generation uses `gemma4:26b`.
+local server's openai-compatible endpoint (`http://127.0.0.1:11434/v1`). the
+default model is `ollama/qwen3.6:27b`. title generation uses `ollama/gemma4:26b`.
 
 ## models
 
-opencode only offers models listed in the `provider.ollama.models` map, and the
-names must match what you `ollama pull`ed. to add a model: pull it on the host,
-then add an entry to the map in `home.nix`.
+opencode only offers models listed in the `provider.ollama.models` map, and each
+name must match a model pulled on the host. to add a model, pull it, then add an
+entry to the map in `opencode.nix`.
 
 ```sh
-ollama pull qwen3.6:27b   # 17GB, 27B dense, best dense open coder + multimodal
-ollama pull gemma4:26b    # 18GB, 26B MoE / 4B active, multimodal, kept for vision
+ollama pull qwen3.6:27b   # 17GB, 27B dense, multimodal
+ollama pull gemma4:26b    # 18GB, 26B MoE / 4B active, multimodal
 ```
 
-## using a hosted provider too
+## hosted providers
 
-opencode knows anthropic/openai/etc. natively; no config needed. run
-`opencode auth login`, pick the provider, paste a key, then `/models` in the tui
-to switch. handy for offloading the hard steps to a stronger model while cheap
-edits stay local. the ollama default here is what you get with no login.
+opencode knows anthropic, openai and the other hosted providers natively and
+needs no config for them. `opencode auth login` stores a key, and `/models` in
+the tui switches model. with no login, the ollama default above applies.
 
 ## gotchas
 
-- qwen3.6:27b is dense, so every token activates all 27B params. it's slower to
-  generate than an MoE of similar size, but it's the best dense open coder and the
-  quality is worth the slower stream for agentic work
-- the provider `baseURL` must include `/v1` (openai-compatible path), not the bare
-  ollama root
+- qwen3.6:27b is dense, so every token runs all 27B parameters and it streams
+  slower than an MoE of similar size
+- the provider `baseURL` ends in `/v1`, the openai-compatible path

@@ -1,58 +1,45 @@
-# fleet: capability-based cross-host discovery
+# fleet
 
-`engine.nix` is a stack-agnostic engine for "which host in my site provides service X, and at
-what address" -- without any host naming another by name. `topology.nix` is the mesa
-*policy* layer on top of it (the named derives mesa modules consume). The split is the point:
-the engine names no services and no sites, so it's the reusable part; the mesa vocabulary is a
-thin consumer.
+the cross-host lookup: which host in a site provides a capability, and at what address. no host names another. `_engine.nix` holds it and names no service and no site. `modules/platform/fleet/_topo.nix` gives it to every nixos host as the `topo` module argument.
 
-## The model
-
-A host advertises capability strings:
+## usage
 
 ```nix
-# in a service module, gated on its own enable flag (a plain input):
-config.lab.topology.provides = ["db-server"];
+# flake-parts level, once per capability
+fleet.caps.auth-server.description = "the site's authentik server";
+
+# on the host that runs it, gated on a plain input
+lab.topology.provides = ["auth-server"];
+lab.topology.publish.auth-server.port = 9000;
+
+# on any host of the same site
+auth = topo.provider "auth-server";
+auth.hosts      # provider host names
+auth.ip         # the one provider's address. null with none, throws with two
+auth.ips        # every provider's address
+auth.facts.port # a published fact every provider agrees on
+auth.endpoint   # the published vip fact, else the lone provider's address
+auth.url        # https://<host> of the provider's one route
+topo.endpointOf ["db-server" "db-ha-node"]       # endpoint of the first capability that has a provider
+topo.siteValues ["lab" "monitoring" "exporters"] # one option off every site host, as {host, ip, value}
 ```
 
-Anything resolves providers by capability, scoped to the same site (a site is the hostname
-prefix -- `mesa-db-01` and `mesa-svc-01` share site `mesa`):
+a site is the hostname prefix: `mesa-db-01` and `mesa-svc-01` share site `mesa`. an address is `lab.site.internalIp` when set, else `lab.site.hostIp`.
 
-```nix
-engine = import ./engine.nix { inherit lib; } { inherit nixosConfigurations; hostName; };
-engine.ipProviding "db-server"      # the single provider's IP (null if none, throws if two)
-engine.ipsProviding "db-client"     # every provider's IP
-engine.hostsProviding "db-ha-node"  # the provider host names
-engine.optionalHaEndpointFor {      # the address for an optionally-HA service:
-  singleCap = "db-server";          #   the single provider while one exists,
-  haCap = "db-ha-node";             #   else the floating VIP the HA nodes advertise
-  vipPath = ["lab" "postgres" "ha" "vip"];
-}
-```
+a new capability is one `fleet.caps` declaration and one `provides` line in the module that serves it. a name missing from `fleet.caps` fails eval where it is provided or looked up. a new host joins its site by its hostname.
 
-Adding a service = one `provides` line in its module (+ a derive in the policy layer if
-consumers need its address). Adding a *host* needs nothing. Adding a new *capability type* needs
-no engine edit -- that's the test that this is a library, enforced by `fleet-test.nix`.
+## invariant
 
-## THE INVARIANT (why this is a library, not a fold)
+everything read across hosts is a plain input: `lab.topology.{provides,publish,routes}` and `lab.site.{hostIp,internalIp}`. a value derived from a peer cycles at eval as soon as two hosts in a site read each other's. the engine cannot check a published fact or a `siteValues` path, so the module that sets one keeps the rule.
 
-A cross-host derive that reads a sibling's **module-derived output** eval-cycles the moment two
-hosts in a site each derive from the other (A resolves B's endpoint, B resolves A's -> deadlock).
-So everything the engine reads across hosts is a plain **input**: `lab.topology.provides` and
-`lab.site.{hostIp,internalIp}` -- values a host sets directly, never computed from a peer.
+## files
 
-Consumers must keep the rule: any further cross-host value you resolve (a `haEndpointFor` vipPath,
-or reading a published list) must point at an input or a static default, never a peer-derived
-value. The engine can't check a caller's `vipPath`, so that half stays a contract -- but the
-engine itself only ever touches inputs, so a fleet built on these primitives can't cycle.
+| File | Description |
+|---|---|
+| `_engine.nix` | the lookup. depends on `lib` and `_site-prefix.nix` |
+| `_site-prefix.nix` | the site of a hostname |
+| `_fleet-test.nix` | a fictional fleet with capabilities the engine does not know, run by `just fleet-test` |
+| `_allow-from.nix`, `_nfs-exports.nix`, `_nixd-settings.nix` | helpers exported through the `fleet` argument |
+| `fleet.nix` | the flake-parts `fleet` module argument |
 
-## Reusing it elsewhere
-
-`engine.nix` depends only on `lib` + `site-prefix.nix` (both mesa-free). To use it in another
-repo: copy those two files, have hosts set `lab.topology.provides` + `lab.site.{hostIp,
-internalIp}` (or adapt `ipOf`/`provides` to your option names), and write your own policy layer
-of named derives. No internal VLAN? Leave `internalIp` null and `ipOf` returns `hostIp`.
-
-`fleet-test.nix` is the generalization guarantee: a fictional non-mesa fleet with a capability
-the engine never heard of. If it ever needs an engine change to pass, the engine stopped being
-generic.
+- when `_fleet-test.nix` needs an `_engine.nix` change to pass, the engine has stopped being generic

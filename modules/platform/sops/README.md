@@ -1,15 +1,14 @@
 # sops
 
-sops-nix wiring. each host imports this and points it at its encrypted yaml. decryption uses the host's existing `ssh_host_ed25519_key` (no separate age key to manage).
+sops-nix wiring. every server has it through the server profile, and hara imports it by name. a host decrypts with its own hybrid ML-KEM-768 + X25519 age key, which the `sops-pq-key` unit generates on first boot at `/var/lib/sops-nix/key.txt`, under `/persist` on a host with impermanence.
+
+## usage
 
 ```nix
-{ modules, ... }: {
-  imports = [modules.platform.sops.system];
-  lab.sops.secretsFile = ../../secrets/myhost.yaml;
-}
+imports = [config.flake.modules.nixos.sops];
 ```
 
-other modules declare secrets near their consumer:
+a module declares its secrets next to their consumer:
 
 ```nix
 sops.secrets."myapp/api_key" = {};
@@ -18,14 +17,14 @@ sops.templates."myapp.env".content = ''
 '';
 ```
 
+a secret is read from `secrets/shared/<site>/<name>.yaml` or `secrets/shared/<name>.yaml` when that file exists, on every host that declares it. `<name>` is the secret's name with `/` replaced by `-`.
+
 ## options
 
-- `lab.sops.secretsFile` (nullable path) - the encrypted yaml for this host
-
-## exported via `_module.args`
-
-- `siteEnvFile :: str -> [path]` - helper for systemd `EnvironmentFile` / oci-containers `environmentFiles`. returns `[ config.sops.templates.<name>.path ]`
+| Option | Default | Description |
+|---|---|---|
+| `lab.sops.secretsFile` | `secrets/<hostname>.yaml` when it exists, else null | the encrypted yaml this host's secrets are read from by default |
 
 ## gotchas
 
-- first deploy on a fresh host fails to decrypt until the host's age key is added to `.sops.yaml`. services that need secrets fail to start with sops-nix activation errors
+- the first deploy on a fresh host fails to decrypt until the recipient in `recipient.txt`, next to the key, is added to `.sops.yaml` and the files are re-encrypted. services that need secrets fail to start with sops-nix activation errors

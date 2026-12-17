@@ -1,162 +1,129 @@
 # monitoring
 
-three roles:
-
-- **agent** (always on, every host that imports this module): node-exporter +
-  systemd-exporter. produces metrics about the host. unconditional -- self-observability
-  is an invariant, not a toggle.
-- **server** (`lab.monitoring.server.enable = true`): prometheus + grafana on top. one
-  per site (the `<site>-mon-01` box). auto-discovers and scrapes every agent in its site.
-- **local** (`lab.monitoring.local.enable = true`, the workstation profile's default):
-  prometheus + grafana on loopback only, scraping just this host's own registered
-  exporters. a resource monitor for interactive machines: anonymous admin, no login
-  form, opens on the node-exporter-full dashboard at `http://localhost:3000`. no route,
-  no firewall holes, no sops secret, no alerting. mutually exclusive with `server.enable`.
-  scrapes every 5s (not the fleet's 15s) so it behaves like a task manager.
-
-a "site" is the hostname prefix: `mesa-svc-01`, `mesa-svc-02`, `mesa-mon-01` all share
-site `mesa`. the server derives its scrape list by folding over the flake's
-`nixosConfigurations`, keeping hosts that share its site prefix, and reading each one's
-declared `lab.site` address (the internal-VLAN IP when it has one, else the server-VLAN
-IP). no hand-maintained target list, no DNS dependency. the site's hosts come from `topo`
-(`lib/engine.nix`), the lists themselves are contract options every host has.
-`instance` is labelled with the hostname so grafana legends read names, not ip:port.
-
-## exporter registry
-
-every exporter a host runs (node, systemd, nvidia, zfs, cadvisor, ...) registers a
-`{name, port}` into `lab.monitoring.exporters` (declared in the fleet contract, so every
-host has it). the server folds over each site host's registry to build the scrape
-jobs -- agents expose exporters, the server discovers them uniformly. a producer module
-(e.g. `modules.hardware.nvidia.system`, `modules.platform.zfs.system`) registers its
-exporter and binds `lab.monitoring.bindAddr` for its listen address, without importing
-this module. the contract opens a registered port to the site's monitoring server.
-
-## dashboard + alert registry
-
-the same discovery works for what the server should *show* and *watch*. a producer
-registers alongside its exporter:
-
-- `lab.monitoring.dashboards` -- `pkgs.grafana-dashboards.*` packages. the server folds
-  every site host's list (deduped by store path) into its grafana community provider, so
-  the zfs dashboard lands on `stats.mesa` because `mesa-store-01` runs zfs, not because
-  the mon host lists it.
-- `lab.monitoring.alerts` -- compact rule specs the server renders into one
-  file-provisioned grafana rule group (folder `fleet`, evaluated every 60s). a rule is
-  `{name, expr, condition?, for?, summary, labels?, noDataState?}`: `expr` is an instant
-  promql query, `condition` a threshold on its value (default `gt 0`), and one alert
-  instance fires per breaching series. use `== bool` comparisons to turn a state into
-  0/1 (see `up == bool 0` in the agent block). summaries are go-templated;
-  `{{ $values.B }}` is the measured value, `{{ $labels.* }}` come from the series.
-
-identical registrations from many hosts collapse to one rule (the node/systemd baseline
-alerts are registered by every agent); the same name with a *different* body is an eval
-error. rule uids are hashed from the name, so a rename is a new rule -- and grafana never
-deletes provisioned rules on its own, so retiring or renaming one means putting the old
-name in `lab.monitoring.retiredAlerts` on the server host until every grafana has dropped it.
-
-notifications are declarative too (`lab.monitoring.telegram.enable`, per mon host): a
-provisioned telegram contact point + a policy routing everything to it, grouped per
-rule, plus a message template (one bold header per notification, one summary bullet
-per alert instance, inline view/silence links). the bot token and chat id come from
-the `telegram/bot_token` and `telegram/chat_id` sops secrets, rendered into an env file grafana's unit loads;
-provisioning interpolates `$TELEGRAM_BOT_TOKEN` / `$TELEGRAM_CHAT_ID` so the values
-never land in the store. rule summaries should round() any float they template,
-they render verbatim.
-
-## blackbox probes
-
-`_blackbox.nix` rides along with the server role and probes what users actually hit,
-not per-box health: https through the edge for every vhost in the site's route
-registry (the probe list maintains itself), a dns query against the resolver
-endpoint (`(topo.provider "dns").endpoint`, the bind VIP), and a tcp connect to the db
-endpoint (the single postgres server, else the patroni VIP). the exporter binds loopback, only the same-box prometheus
-talks to it. comes with `probe failed` and `tls certificate expiring` (<14d) alerts;
-the cert one is the tripwire for a silently broken acme renewal.
-
-## single-host vs multi-host
-
-the bind/firewall machinery is **dormant on a single-host site** and **activates the
-moment a site gains a second host** (no flag, derived from the host count):
-
-- single-host (e.g. `fairlane`): everything binds loopback, no firewall holes.
-- multi-host (e.g. `mesa` = `mesa-mon-01` server + `mesa-svc-NN` agents):
-  - **agent** exporters bind the site IP; `extraInputRules` opens their ports to the
-    server only.
-  - **server** grafana binds the site IP (so a remote caddy can proxy `stats.<site>`);
-    the logging module's loki binds the site IP, and opens `:3100` to the site's agents
-    only. grafana's `:3000` is opened to the edge by its route.
-  - all source-scoped via nftables, never the whole VLAN.
-
-vendor-specific integrations live in their own modules -- see `_unifi.nix`
-(`modules.services.monitoring.unifi`, UniFi), which adds its scrape job
-to the same host's prometheus and its dashboards via `lab.monitoring.dashboards`, and
-asserts a prometheus runs there. external (non-NixOS) targets the derive can't find are added by hand via
-`lab.monitoring.extraScrapeConfigs` (e.g. the HA / proxmox-host node-exporters).
+prometheus + grafana. every importing host runs node-exporter and systemd-exporter, and one
+host per site scrapes the site and serves grafana at `stats.<lab.site.domain>`.
 
 ```nix
-{ modules, ... }: {
-  imports = [modules.services.monitoring.system];
+# nixos = config.flake.modules.nixos. the server profile already imports nixos.monitoring
+{
+  imports = [nixos.monitoring nixos.monitoring-unifi];
 
-  # the site's monitoring server (one per site). omit on agent-only hosts.
-  lab.monitoring.server.enable = true;
-
-  # extra non-NixOS / external targets the auto-derive can't find (HA, proxmox host, ...)
-  lab.monitoring.extraScrapeConfigs = [
-    { job_name = "node-otherbox"; static_configs = [{targets = ["10.0.0.5:9100"];}]; }
-  ];
+  lab.monitoring = {
+    # one host per site. every other host only runs the exporters
+    server.enable = true;
+    telegram.enable = true;
+    unifi.enable = true;
+  };
 }
 ```
 
-per-host bits the module deliberately doesn't touch: grafana's `server.root_url`,
-oauth/SSO config, the matching sops secret for the oauth client.
+## roles
+
+| Role | Option | Description |
+|---|---|---|
+| agent | none, the import | node-exporter, systemd-exporter, their dashboards and baseline alerts |
+| server | `lab.monitoring.server.enable` | prometheus, grafana, blackbox probes and appliance scrapes |
+| local | `lab.monitoring.local.enable` | prometheus + grafana on loopback, this host's exporters only |
+
+- a site is the hostname prefix: `mesa-svc-01` and `mesa-mon-01` share site `mesa`
+- the server scrapes every 15 seconds and caps the tsdb at 8GB. a second server in a site
+  fails eval
+- local scrapes every 5 seconds, gives anonymous visitors admin, and opens on
+  node-exporter-full at `http://localhost:3000`. it fails eval next to `server.enable`
+
+## registries
+
+a feature registers what it exposes without importing this module (`nixos.zfs`,
+`nixos.nvidia`). the server reads every site host's lists through `topo.siteValues`.
+
+- `lab.monitoring.exporters`: `{name, port}`. one scrape job per name, `instance` is the
+  hostname
+- `lab.monitoring.dashboards`: `pkgs.grafana-dashboards.*` packages (grafana.com dashboards
+  pinned in `tetra-nurpkgs`), deduplicated by store path
+- `lab.monitoring.alerts`: rules rendered into one provisioned grafana group, folder `fleet`,
+  evaluated every 60 seconds
+
+```nix
+lab.monitoring.alerts = [
+  {
+    name = "filesystem filling up";
+    expr = "round(100 * (1 - node_filesystem_avail_bytes / node_filesystem_size_bytes), 0.1)";
+    condition.value = 85; # op defaults to "gt", value to 0
+    for = "30m"; # default "5m"
+    summary = "{{ $labels.mountpoint }} on {{ $labels.instance }} is {{ $values.B }}% full";
+    labels.severity = "warning";
+  }
+];
+```
+
+- one alert instance fires per series breaching the condition. `== bool` turns a state into
+  0/1 (`up == bool 0`)
+- identical registrations from several hosts collapse to one rule. the same name with a
+  different body fails eval
+
+## server
+
+- `_blackbox.nix` probes the paths users hit: https for every route in the site's registry, a
+  dns query at the resolver endpoint, a tcp connect to the db endpoint on 5432. alerts:
+  `probe failed`, `tls certificate expiring` under 14 days
+- `_appliances.nix` scrapes from site facts: one `node-<name>` job per
+  `lab.appliances.proxmoxNodes` entry with thin-pool, stale-lvm-metrics and unexpected-reboot
+  alerts, and `node-haos` when `lab.appliances.haosIp` and `haosNodeExporterPort` are set
+- any other target goes in `lab.monitoring.extraScrapeConfigs` on the server host
+- `_alerting.nix` provisions the rules, and with `telegram.enable` a telegram contact point,
+  a policy routing every alert to it and the message template
+- `_unifi.nix` (`nixos.monitoring-unifi`) runs unpoller with its scrape job and dashboards,
+  and asserts a prometheus on the same host
+- the host adds oauth: `services.grafana.settings."auth.generic_oauth"` and its client-secret
+  sops secret (see `modules/hosts/mesa-mon-01/_monitoring.nix`). the module sets `root_url`
+
+| Secret | Option |
+|---|---|
+| `grafana/secret_key`, `grafana/admin/password` | `server.enable` |
+| `telegram/bot_token`, `telegram/chat_id` | `telegram.enable` |
+| `unpoller/password` | `unifi.enable` |
 
 ## options
 
-- `lab.monitoring.server.enable` - make this host the site's monitoring server
-  (prometheus + grafana + loki via the logging module). default false. the agent
-  exporters run regardless.
-- `lab.monitoring.local.enable` - loopback-only prometheus + grafana, the desktop
-  resource monitor described above. default false (true via the workstation profile).
-- `lab.monitoring.exporters` - registry of `{name, port}` an exporter module registers
-  into so the server discovers it (declared in the fleet contract). node/systemd/nvidia/
-  cadvisor populate it; you rarely set it directly.
-- `lab.monitoring.bindAddr` - read-only, derived: loopback single-host, site IP multi-
-  host. exporter modules set their `listenAddress` from this.
-- `lab.monitoring.extraScrapeConfigs` - extra prometheus scrape jobs for targets the
-  auto-derive can't discover (non-NixOS hosts, external exporters). same-site NixOS hosts
-  are scraped automatically.
-- `lab.monitoring.dashboards` - grafana dashboard packages this host wants on its site's
-  grafana (see the registry section above).
-- `lab.monitoring.alerts` - alert rules this host wants its site's grafana to evaluate.
-- `lab.monitoring.retiredAlerts` - names of removed rules grafana should delete (server
-  host only).
+| Option | Default | Description |
+|---|---|---|
+| `lab.monitoring.server.enable` | `false` | the site's monitoring server, prometheus + grafana. one per site |
+| `lab.monitoring.local.enable` | `false`, `true` in the workstation profile | loopback prometheus + grafana scraping this host only |
+| `lab.monitoring.telegram.enable` | `false` | telegram contact point and the policy routing every alert to it |
+| `lab.monitoring.retiredAlerts` | `[]` | names of removed rules for grafana to delete, set on the server host |
+| `lab.monitoring.unifi.enable` | `false` | unpoller metrics and dashboards (`nixos.monitoring-unifi`) |
+| `lab.monitoring.unifi.controllerUrl` | `https://<lab.net.gateway>` | UniFi controller URL to poll |
+| `lab.monitoring.exporters` | `[]` | `{name, port}` of each exporter this host runs |
+| `lab.monitoring.bindAddr` | read-only | address exporters listen on: the fleet address on a multi-host site, loopback otherwise |
+| `lab.monitoring.dashboards` | `[]` | `pkgs.grafana-dashboards.*` packages for the site's grafana |
+| `lab.monitoring.alerts` | `[]` | alert rules for the site's grafana to evaluate |
+| `lab.monitoring.extraScrapeConfigs` | `[]` | extra prometheus scrape jobs, read where prometheus runs |
+| `lab.monitoring.grafana.datasources` | `[]` | datasources for the grafana on this host |
+| `lab.monitoring.grafana.dashboardDirs` | `[]` | directories of dashboard JSON for the grafana on this host |
 
-dashboard packages come from `pkgs.grafana-dashboards` (grafana.com dashboards pinned in
-`tetra-nurpkgs`). features running next to grafana add datasources and dashboard
-directories through `lab.monitoring.grafana.{datasources,dashboardDirs}` (logging's loki).
+- the last seven are fleet contract options (`modules/platform/fleet/_contract.nix`), which
+  every host has
+- logging adds loki and its dashboards through `lab.monitoring.grafana.*`
 
 ## gotchas
 
-- agent exporters bind loopback while a site has one host; they bind the site IP (ens18)
-  once there's a remote peer to serve, with source-scoped nftables rules opening
-  `:9100`/`:9558` to the server only. these `extraInputRules` need the nftables backend
-  (silently ignored under iptables); the base profile enables nftables fleet-wide.
-- the scrape derivation reads ONLY sibling INPUT attrs (`networking.hostName`,
-  `lab.site.{hostIp,internalIp}`, `lab.topology.provides`, the registration lists). never read a sibling's
-  monitoring-derived output (scrapeConfigs/firewall) -- that creates an A<->B eval cycle
-  once two servers exist.
-- grafana 26.05+ wants an explicit `security.secret_key`; this module declares the sops
-  secret and wires it via `$__file{...}` so the value doesn't land in the nix store
-- grafana is always reached via caddy (`stats.<site>.tetra.cool`), never directly. the
-  module declares the stats vhost via `lab.topology.routes`, so the edge renders the
-  upstream from the route registry and the Caddyfile never hardcodes which box runs grafana.
-- per-unit ingress/egress byte metrics need `DefaultIPAccounting = true`, set here.
-  otherwise the `systemd_unit_ip_*_bytes` series are all zero
-- file-provisioned alert rules are read-only in the grafana UI, and grafana keeps rules
-  that vanish from the provisioning file -- removal goes through `retiredAlerts`
-- alert rules default `noDataState = "OK"`: a vanished series usually means the exporter
-  died, which the target-down alert already reports; `NoData` would fire both
-- a proxmox VM that's a monitoring server (`<site>-mon-01`) needs `modules.platform.proxmox-vm.system`
-  to boot (qemu-guest + virtio initrd) -- not specific to monitoring, but easy to forget
-  when scaffolding a fresh mon box
+- exporters bind `lab.monitoring.bindAddr`: loopback on a single-host site (`hara`), the
+  host's fleet address otherwise (`mesa`, `fairlane`). the fleet module opens each registered
+  port to the site's server only. the rules are `extraInputRules`, which the iptables backend
+  ignores, and the base profile enables nftables
+- the server's grafana binds the same address. its `lab.topology.routes` entry gives the
+  edge the upstream and opens the port to the edge
+- everything read across hosts is a plain input option (`lab.site.*`,
+  `lab.topology.provides`, the registration lists). reading a peer's scrape configs or
+  another derived value is an eval cycle
+- provisioned rules are read-only in the grafana UI. grafana keeps one that vanishes from the
+  file, and the uid is hashed from the name, so a removed or renamed rule's old name goes in
+  `lab.monitoring.retiredAlerts`
+- telegram messages use html parse mode. summaries keep `<`, `>` and `&` out and `round()`
+  any float they template
+- rules default to `noDataState = "OK"`: a vanished series usually means a dead exporter,
+  which `scrape target down` reports
+- `DefaultIPAccounting` is set on every host. without it the `systemd_unit_ip_*_bytes` series
+  are all zero
+- NixOS 26.05 dropped the default for `security.secret_key`. the server reads it from the
+  `grafana/secret_key` sops secret through `$__file{...}`

@@ -1,88 +1,74 @@
 # logging
 
-follows the monitoring module's server/agent split:
-
-- **agent** (`lab.logging.enable = true`, any host): grafana-alloy reads the systemd
-  journal (+ optional file sources) and ships logs to its site's loki.
-- **server** (the host providing the site's `monitoring` capability): runs loki, adds it
-  as a grafana datasource, and ships the log dashboards, both through
-  `lab.monitoring.grafana.*`.
-
-an agent finds its site's loki through `topo.provider "monitoring"`: alloy's `loki.write` endpoint (`LOKI_HOST`) is the server's own bind address on the server
-(`127.0.0.1` on a single-host site) and the site server's IP on a remote agent. two servers
-in a site fail eval on the agents.
-
-one journal source catches everything. native services log to the journal by
-definition, and oci-containers run as `podman-<name>.service` whose conmon output
-also lands in the journal. so there is no per-service or per-container config: turn it
-on and queries like `{unit="caddy.service"}` or `{unit=~"podman-.*"}` (all containers)
-just work in grafana's explore tab.
+alloy ships each host's journal to the site's loki, which runs next to grafana on the site's
+monitoring server.
 
 ```nix
-{ modules, ... }: {
-  imports = [
-    modules.services.monitoring.system
-    modules.services.logging.system
-  ];
+# nixos = config.flake.modules.nixos. the server profile does both lines already
+{
+  imports = [nixos.monitoring nixos.logging];
 
-  lab.logging.enable = true;            # this host ships its logs
-  # loki itself only comes up on the site's monitoring server.
+  lab.logging.enable = true;
 }
 ```
 
-a single-host site (e.g. `fairlane`) ships to its own loopback loki. a multi-host site
-(e.g. `mesa`: `mesa-svc-NN` agents + `mesa-mon-01` server) has the agents ship to the
-server's loki over the network -- the agent's `LOKI_HOST` derives the server's IP, the
-server's loki binds the site IP (firewall-gated to the site's agents), and same-box
-grafana reaches it there too. loki state goes under `lab.site.dataDir`.
+- **agent** (`lab.logging.enable`, any host): grafana-alloy reads the systemd journal and
+  any `lab.logging.fileSources`, and ships to the site's loki
+- **server** (the host providing the site's `monitoring` capability): also runs loki on port
+  3100 and adds its datasource and dashboards through `lab.monitoring.grafana.*`
+
+alloy ships to `LOKI_HOST`: the host's own `lab.monitoring.bindAddr` on the server,
+`(topo.provider "monitoring").endpoint` on any other host. two servers in a site fail eval.
+
+the journal covers native units and oci-containers (`podman-<name>.service`), so
+`{unit="caddy.service"}` and `{unit=~"podman-.*"}` need no per-service config.
+
+on a single-host site alloy ships to loki on loopback. on a multi-host site (`mesa`,
+`fairlane`) loki binds the server's fleet address, and a source-scoped nftables rule opens
+its port to the site's other hosts only. grafana on the same host queries it at that address.
+loki state goes under `lab.site.dataDir`.
 
 ## dashboards
 
-two provisioned dashboards land in grafana under the `extra-0` provider:
+| Dashboard | uid | Scope |
+|---|---|---|
+| Logs | `logs-journal` | every journal unit, by host and unit |
+| Container Logs | `logs-containers` | `unit=~"podman-.*"` |
+| App Logs | `logs-apps` | the files from `lab.logging.fileSources`, by app and level |
 
-- **Logs** (`logs-journal`) - every journal unit. host + unit dropdowns and a free-text
-  search box; pick a unit from the dropdown instead of typing a query. a "log volume by
-  level" bar panel up top so errors stand out at a glance
-- **Container Logs** (`logs-containers`) - same idea, pre-scoped to `unit=~"podman-.*"` so
-  the dropdown only lists containers (the *arr stack, jellyfin, etc.)
+- each picks loki through a `datasource` template variable, since the provisioned datasource
+  has no fixed uid
+- the JSON lives in `dashboards/` and reaches grafana on deploy, under the `extra-0` provider
 
-both select the loki datasource via a `datasource` template variable rather than a
-hardcoded uid, since the provisioned datasource gets an auto-assigned uid. edit the JSON
-in `dashboards/`; grafana reloads provisioned dashboards every 60s. for one-off poking,
-Explore is still faster than touching these.
+## alloy config
 
-## the alloy config is a real file
+`config.alloy` is plain alloy with no nix interpolation, so `alloy fmt` and the editor
+extension lint what alloy parses. `logging.nix` sets `HOSTNAME`, `LOKI_HOST` and `LOKI_PORT`
+on the alloy unit, and the file reads them through `sys.env`.
 
-`config.alloy` is plain alloy, no nix interpolation. hostname and the loki endpoint come
-from the environment via `sys.env("HOSTNAME")` / `sys.env("LOKI_HOST")` /
-`sys.env("LOKI_PORT")`, set on the alloy unit by `logging.nix` (`LOKI_HOST` is the server's
-bind address, the derived server IP on an agent). keeping it nix-free means `alloy fmt` and
-the editor extension lint exactly what alloy parses. validate locally with:
+file sources render to `/etc/alloy/file-sources.alloy`, which alloy merges with
+`config.alloy`. a `level` label is parsed from `date|Level|component|message` lines.
 
 ```sh
-alloy fmt modules/services/logging/config.alloy        # formatting
-alloy validate modules/services/logging/config.alloy   # needs HOSTNAME, LOKI_HOST, LOKI_PORT in env
+alloy fmt modules/services/logging/config.alloy
+# needs HOSTNAME, LOKI_HOST and LOKI_PORT in the environment
+alloy validate modules/services/logging/config.alloy
 ```
 
 ## options
 
-- `lab.logging.enable` - this host ships its logs (alloy). loki itself only comes up on
-  the site's monitoring server. loki listens on 3100.
-- `lab.logging.{fileSources,extraGroups}` - contract options any feature sets: extra
-  logfiles to tail and the groups alloy needs to read them
+| Option | Default | Description |
+|---|---|---|
+| `lab.logging.enable` | `false` | ship this host's journal to the site's loki with alloy, and run loki on the monitoring server |
+| `lab.logging.fileSources` | `[]` | `{job, path}` logfiles to tail in addition to the journal |
+| `lab.logging.extraGroups` | `[]` | supplementary groups alloy needs to read `fileSources` |
+
+- the last two are fleet contract options (`modules/platform/fleet/_contract.nix`), so any
+  feature sets them
 
 ## gotchas
 
-- promtail reached EOL and was removed from nixpkgs; alloy is the vendor-pointed
-  successor. the journald-to-loki pipeline is the same shape, written in alloy's config
-  language instead of promtail yaml
-- loki binds loopback single-host, the site IP multi-host (gated to the site's agents by
-  a source-scoped nftables rule; the base profile enables the nftables backend
-  fleet-wide). same-box grafana queries it on the same address
-- `services.loki.dataDir` wants an absolute path (unlike `prometheus.stateDir` which is
-  relative to /var/lib), so it takes `siteData` directly, not the stripped prefix
-- retention is 31 days (`limits_config.retention_period = "744h"`) with the compactor
-  doing the deletes; finite disk on the mon box
-- apps that log to a file inside their container instead of stdout (some *arr apps) won't
-  be in the journal; their container stdout still is. add a file-based alloy source if you
-  need those specific logs
+- retention is 31 days (`limits_config.retention_period = "744h"`), deleted by the compactor
+- an app that logs to a file is outside the journal.
+  `lab.logging.fileSources = [{job = "sonarr"; path = "/path/to/sonarr.txt";}]` tails it,
+  and `lab.logging.extraGroups` gives alloy a group that can read it. the arr stack sets both

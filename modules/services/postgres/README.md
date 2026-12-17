@@ -1,24 +1,25 @@
 # postgres
 
-shared postgres with a `lab.postgres.roles` abstraction for declarative role + password + db-ownership management.
+the site's postgres, as one server or a patroni cluster. `lab.postgres.roles` declares each role, the sops secret holding its password and the databases it owns.
 
-one feature, two modes: `server.enable` runs a single `services.postgresql` here, `ha.enable`
-makes this host a patroni cluster member (see `README-ha.md`). client hosts set
-`lab.postgres.client.enable` (a contract option, no import) and publish the roles they need as
-`lab.topology.publish.db-client.roles`; the db host allow-lists every client's address in pg_hba
-and creates the published roles, so neither side keeps a list of the other.
+`server.enable` runs a single `services.postgresql` on this host. `ha.enable` makes it a member of
+a patroni cluster (see `README-ha.md`).
+
+a client host sets `lab.postgres.client.enable` (a contract option, no import) and publishes its
+roles as `lab.topology.publish.db-client.roles`. the db host allows every client's address in
+pg_hba and creates the published roles, so neither side keeps a list of the other.
 
 ```nix
-# the db server:
-{ modules, ... }: {
-  imports = [modules.services.postgres.system];
+# the db host
+{
+  imports = [nixos.postgres]; # config.flake.modules.nixos
   lab.postgres = {
     server.enable = true;
-    extraAllowedCidrs = ["192.168.20.0/24"]; # non-fleet sources only (admin VLAN, tools)
+    extraAllowedCidrs = [config.lab.net.trustedCidr]; # non-fleet sources only
   };
 }
 
-# a client host:
+# a client host
 {
   lab.postgres.client.enable = true;
   lab.topology.publish.db-client.roles.myapp = {
@@ -30,25 +31,36 @@ and creates the published roles, so neither side keeps a list of the other.
 
 ## options (`lab.postgres.*`)
 
-- `server.enable` - run a single postgres server here, found by clients through `db-server`
-- `ha.enable`, `ha.vip`, `ha.scope`, `ha.virtualRouterId`, `ha.bootstrapHold` - patroni mode
-- `client.enable` (contract) - this host connects to the site's db; the server folds its
-  address into pg_hba. assumes the client reaches the db from that address
-  (true for direct LAN clients and netns clients SNAT'd to their hostIp)
-- `package` (default `pkgs.postgresql_17`)
-- `extraAllowedCidrs` - pg_hba CIDRs beyond the derived fleet clients: non-fleet sources
-  like the admin VLAN or external tooling. fleet clients should set `client.enable` instead.
-  localhost is added by upstream, don't list it here
-- `openFirewall` (default true) - 5432/tcp on the interfaces clients reach postgres on
-- `passwordUnits` (read-only) - `role -> generated unit name`. use this in `requires`/`after` so consumers don't hardcode unit names
-- `admin.enable` - shorthand for an `admin` superuser role (superuser, createdb, createrole, replication)
-- `admin.passwordSecret` (default `"postgres/admin/password"`)
-- `roles.<name>.passwordSecret` (contract) - sops path. a role a client publishes is created too, the host's own definition wins
-- `roles.<name>.clauses` - forwarded to `ensureUsers[].ensureClauses`
-- `roles.<name>.owns` - dbs this role owns; auto-added to `ensureDatabases`
+| Option | Default | Description |
+|---|---|---|
+| `server.enable` | `false` | a single postgres server on this host, found by clients through `db-server` |
+| `ha.enable` | `false` | this host as one member of the site's patroni cluster, see `README-ha.md` |
+| `ha.vip` | `null` | the floating IP HAProxy binds and clients reach, on the internal VLAN |
+| `ha.scope` | `"<site>-pg"` | patroni cluster name, also names the etcd cluster token `<scope>-etcd` |
+| `ha.virtualRouterId` | `51` | VRRP router id for the db VIP, unique per L2 segment |
+| `ha.bootstrapHold` | `false` | install the HA stack but leave etcd, patroni, haproxy and keepalived stopped |
+| `client.enable` (contract) | `false` | this host connects to the site's db, so the db allows its address in pg_hba |
+| `package` | `pkgs.postgresql_17` | the postgres package both modes run |
+| `extraAllowedCidrs` | `[]` | pg_hba CIDRs beyond the site's db clients (admin VLAN, external tools) |
+| `openFirewall` | `true` | 5432/tcp on the interfaces clients reach postgres on |
+| `passwordUnits` | read-only | role -> the unit that sets its password, for a consumer's `requires`/`after` |
+| `backup.enable` | `false` | a nightly pg_dumpall of every database + globals into `backup.dir` |
+| `backup.dir` | `<lab.site.dataDir>/postgres-dumps` | where dumps land |
+| `backup.keep` | `14` | dump generations to keep |
+| `backup.onCalendar` | `"14:00"` | systemd `OnCalendar` expression for the dump, in UTC |
+| `admin.enable` | `false` | an `admin` superuser role (superuser, createdb, createrole, replication) |
+| `admin.passwordSecret` | `"postgres/admin/password"` | sops path of the admin password |
+| `roles.<name>.passwordSecret` (contract) | none | sops path of the role's password |
+| `roles.<name>.clauses` | `{}` | role attributes, forwarded to `ensureUsers[].ensureClauses` |
+| `roles.<name>.owns` | `[]` | databases the role owns, created if missing |
+
+- the db allows the address the topology resolves for a client: its `internalIp`, else its `hostIp`. a netns client has to be SNAT'd to that address
+- a role a client publishes is created too. a host that defines the same role with a different `passwordSecret` fails the eval
+- `extraAllowedCidrs` is for non-fleet sources. a fleet client sets `client.enable`, and nixpkgs already puts localhost in a single server's pg_hba
+- `backup.dir` is created by the module unless it sits on a store mount, which the store host creates
+- in ha mode every member runs the dump timer and only the leader dumps
 
 ## gotchas
 
-- pg 15+ tightened the public schema. `GRANT ALL ON DATABASE` is no longer enough to `CREATE TABLE` in `public`; the schema's owner has to be the role that wants to create. the per-role oneshot also runs `ALTER SCHEMA public OWNER TO <role>` for every db in `owns`
-- password-set oneshots depend on `postgresql-setup.service` (the unit that runs `ensureUsers`), not `postgresql.service` itself. otherwise the `ALTER USER` races against the `CREATE ROLE`
-- `passwordUnits` exists so consumers reference `config.lab.postgres.passwordUnits.<role>` instead of typing `"postgresql-set-foo-password.service"` literally
+- on pg 15+ a role can `CREATE TABLE` in `public` only when it owns the schema, `GRANT ALL ON DATABASE` does not cover it. the role sql runs `ALTER SCHEMA public OWNER TO <role>` for every db in `owns`
+- password-set oneshots require and order after `postgresql-setup.service`, the unit that runs `ensureUsers`. ordered after `postgresql.service` alone, the `ALTER ROLE` races the `CREATE ROLE`
