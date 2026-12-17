@@ -13,12 +13,7 @@ in {
       imports = [./_common.nix];
 
       config.lab = {
-        net = {
-          siteId = 1;
-          # the home vlan still has the layout from before 10.<site>.<vlan>.<host>
-          # TODO: drop when mesa's home and management vlans renumber
-          trustedPrefix = "192.168.20";
-        };
+        net.siteId = 1;
 
         site = {
           inherit domain;
