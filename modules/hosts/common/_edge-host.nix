@@ -25,7 +25,7 @@ in {
 
   lab.caddy.ha = {
     enable = true;
-    vip = "192.168.10.155";
+    vip = "${config.lab.net.serverPrefix}.155";
   };
 
   system.stateVersion = "26.11";

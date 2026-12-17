@@ -26,7 +26,7 @@ in {
       ];
     };
 
-    # VLAN 1010, east-west only: no gateway or DNS, no route off itself by design
+    # the internal VLAN, east-west only: no gateway or DNS, no route off itself by design
     interfaces.${config.lab.site.internalInterface} = lib.mkIf (config.lab.site.internalIp != null) {
       mtu = 9000;
       ipv4.addresses = [
@@ -49,11 +49,11 @@ in {
     guestType = "vm";
     interfaces.${config.lab.site.serverInterface} = {
       virtual = true;
-      physicalConnections = [(config.lib.topology.mkConnection config.lab.site.proxmoxParent "vmbr0.10")];
+      physicalConnections = [(config.lib.topology.mkConnection config.lab.site.proxmoxParent "vmbr0.${toString config.lab.net.vlans.server}")];
     };
     interfaces.${config.lab.site.internalInterface} = lib.mkIf (config.lab.site.internalIp != null) {
       virtual = true;
-      physicalConnections = [(config.lib.topology.mkConnection config.lab.site.proxmoxParent "vmbr0.1010")];
+      physicalConnections = [(config.lib.topology.mkConnection config.lab.site.proxmoxParent "vmbr0.${toString config.lab.net.vlans.internal}")];
     };
   };
 }

@@ -4,8 +4,7 @@
       imports = [hostBases.edge-host];
 
       lab = {
-        site.hostIp = "192.168.10.150";
-        site.internalIp = "10.10.0.150";
+        site.hostOctet = 150;
       };
     }
   ];

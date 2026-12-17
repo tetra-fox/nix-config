@@ -17,8 +17,7 @@ in {
       ];
 
       lab = {
-        site.hostIp = "192.168.10.120";
-        site.internalIp = "10.10.0.120";
+        site.hostOctet = 120;
 
         authentik = {
           enable = true;

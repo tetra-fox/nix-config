@@ -11,8 +11,7 @@ in {
       ];
 
       lab = {
-        site.hostIp = "192.168.10.131";
-        site.internalIp = "10.10.0.131";
+        site.hostOctet = 131;
 
         storage.mounts.immich = {
           mountpoint = "/mnt/immich";

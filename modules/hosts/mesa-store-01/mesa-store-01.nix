@@ -22,8 +22,7 @@ in {
       lab = {
         avahi.publish = true;
 
-        site.hostIp = "192.168.10.100";
-        site.internalIp = "10.10.0.100";
+        site.hostOctet = 100;
 
         backup.restic = {
           bucket = "mesa-512e3904";

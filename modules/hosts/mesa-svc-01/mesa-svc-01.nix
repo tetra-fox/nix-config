@@ -28,8 +28,7 @@
           };
         };
 
-        site.hostIp = "192.168.10.130";
-        site.internalIp = "10.10.0.130";
+        site.hostOctet = 130;
 
         podman.cadvisor.enable = true;
       };

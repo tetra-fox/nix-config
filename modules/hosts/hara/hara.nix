@@ -6,9 +6,14 @@ in {
       config,
       lib,
       pkgs,
+      nixosConfigurations,
       ...
     }: let
       secret = name: config.sops.placeholder.${name};
+      # hara belongs to no site. it sits on mesa's trusted VLAN and tunnels into fairlane, so it
+      # reads each site's network facts off one of that site's resolvers
+      mesa = nixosConfigurations.mesa-dns-01.config.lab;
+      fairlane = nixosConfigurations.fairlane-dns-01.config.lab;
     in {
       imports = [
         nixos.workstation
@@ -146,7 +151,7 @@ in {
                   method = "manual";
                   address1 = "192.168.20.86/24,192.168.20.1";
                   # server-VLAN gateway, hara is on the trusted VLAN
-                  dns = "${config.lab.net.gateway};";
+                  dns = "${mesa.net.gateway};";
                   dns-search = "mesa.tetra.cool;";
                 };
                 ipv6.method = "auto";
@@ -180,7 +185,8 @@ in {
                 wireguard.private-key = "$FAIRLANE_WG_PRIVATE_KEY";
                 "wireguard-peer.ftaCyjMGvM5td69yufR94zSL92ZxUiRrRRtJkfmC7wc=" = {
                   endpoint = "fairlane.tetra.cool:51820";
-                  allowed-ips = "0.0.0.0/0;";
+                  # split tunnel, so mesa stays reachable while it's up
+                  allowed-ips = "${fairlane.net.siteCidr};";
                   # a symmetric key mixed into the handshake, so a recorded session stays sealed
                   # even once the curve25519 exchange can be broken
                   preshared-key = "$FAIRLANE_WG_PSK";
@@ -189,8 +195,12 @@ in {
                 };
                 ipv4 = {
                   method = "manual";
-                  address1 = "192.168.100.5/32";
-                  dns = "192.168.100.1;";
+                  # hara's address in the gateway's wireguard client subnet
+                  address1 = "10.2.250.5/32";
+                  dns = "${fairlane.bind.ha.vip};";
+                  # a routing domain: only fairlane names go to its resolver, which answers with
+                  # internal addresses
+                  dns-search = "~${fairlane.site.domain};";
                 };
                 ipv6.method = "disabled";
               };

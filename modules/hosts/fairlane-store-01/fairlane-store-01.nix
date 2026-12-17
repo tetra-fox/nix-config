@@ -13,8 +13,7 @@
 
       lab = {
         site = {
-          hostIp = "192.168.10.100";
-          internalIp = "10.10.0.100";
+          hostOctet = 100;
           proxmoxParent = "pooltoy";
         };
 

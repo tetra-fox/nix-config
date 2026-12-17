@@ -5,24 +5,24 @@ in {
   fleet.siteDomains.fairlane = domain;
 
   flake.modules.nixos = {
-    # same address layout as mesa, see site-mesa. two proxmox nodes, so each host sets
-    # lab.site.proxmoxParent
-    site-fairlane = {
+    # two proxmox nodes, so each host sets lab.site.proxmoxParent
+    site-fairlane = {config, ...}: {
       imports = [./_common.nix];
 
       config.lab = {
+        net.siteId = 2;
+
         site = {
           inherit domain;
-          internalCidr = "10.10.0.0/24";
           dataDir = "/var/lib/fairlane";
         };
 
         appliances = {
           # inter-VM traffic (nfs backups, the home. vhost) uses HAOS's internal-VLAN leg
-          haosIp = "10.10.0.20";
+          haosIp = "${config.lab.net.internalPrefix}.20";
           proxmoxNodes = {
-            plush = "192.168.10.212";
-            pooltoy = "192.168.10.7";
+            plush = "${config.lab.net.serverPrefix}.8";
+            pooltoy = "${config.lab.net.serverPrefix}.7";
           };
         };
       };

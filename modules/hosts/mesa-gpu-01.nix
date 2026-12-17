@@ -123,8 +123,7 @@ in {
 
       lab = {
         site = {
-          hostIp = "192.168.10.180";
-          internalIp = "10.10.0.180";
+          hostOctet = 180;
         };
 
         nvidia.exporter.enable = true;

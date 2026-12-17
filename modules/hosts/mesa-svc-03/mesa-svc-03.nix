@@ -22,8 +22,7 @@ in {
       ];
 
       lab.site = {
-        hostIp = "192.168.10.132";
-        internalIp = "10.10.0.132";
+        hostOctet = 132;
         proxmoxParent = "bickle";
       };
 

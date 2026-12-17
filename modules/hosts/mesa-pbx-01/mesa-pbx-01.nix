@@ -11,8 +11,7 @@ in {
       ];
 
       lab.site = {
-        hostIp = "192.168.10.170";
-        internalIp = "10.10.0.170";
+        hostOctet = 170;
         proxmoxParent = "bickle";
       };
 

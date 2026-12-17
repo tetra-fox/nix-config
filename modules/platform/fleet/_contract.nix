@@ -12,6 +12,18 @@
   ...
 }: let
   inherit (config.lab) topology;
+  inherit (config.lab) net;
+
+  # 10.<site>.<vlan>, the first three octets of a vlan's /24. null on a host that belongs to no site
+  prefixOf = vlan:
+    if net.siteId == null
+    then null
+    else "10.${toString net.siteId}.${toString vlan}";
+
+  inPrefix = prefix: octet:
+    if prefix == null || octet == null
+    then null
+    else "${prefix}.${toString octet}";
 in {
   config = {
     lab.topology.provides = lib.optional config.lab.postgres.client.enable "db-client";
@@ -129,18 +141,27 @@ in {
     };
 
     site = {
+      hostOctet = lib.mkOption {
+        type = lib.types.nullOr (lib.types.ints.between 1 254);
+        default = null;
+        description = "this host's last octet on every site VLAN it sits on, also its proxmox VMID";
+        example = 130;
+      };
+
       hostIp = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
-        default = null;
-        description = "this host's IPv4 on its site's server VLAN (the rest of the layout is fixed per-site)";
-        example = "192.168.10.130";
+        default = inPrefix net.serverPrefix config.lab.site.hostOctet;
+        defaultText = lib.literalExpression ''"''${config.lab.net.serverPrefix}.''${toString hostOctet}"'';
+        description = "this host's IPv4 on its site's server VLAN";
+        example = "10.1.10.130";
       };
 
       internalIp = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
-        default = null;
+        default = inPrefix net.internalPrefix config.lab.site.hostOctet;
+        defaultText = lib.literalExpression ''"''${config.lab.net.internalPrefix}.''${toString hostOctet}"'';
         description = "this host's IPv4 on the isolated internal VLAN; null = not on it";
-        example = "10.10.0.130";
+        example = "10.1.11.130";
       };
 
       serverInterface = lib.mkOption {
@@ -157,9 +178,10 @@ in {
 
       internalCidr = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
-        default = null;
-        description = "the internal VLAN's subnet, set in the site facts file; null = site has no internal VLAN";
-        example = "10.10.0.0/24";
+        default = inPrefix net.internalPrefix "0/24";
+        defaultText = lib.literalExpression ''"''${config.lab.net.internalPrefix}.0/24"'';
+        description = "the internal VLAN's subnet; null = host belongs to no site";
+        example = "10.1.11.0/24";
       };
 
       dataDir = lib.mkOption {
@@ -194,17 +216,69 @@ in {
       };
     };
 
-    # both sites use this plan on purpose; a site with a different one overrides in its facts file
+    # every site numbers itself 10.<site>.<vlan>.<host>, so no two sites overlap and a site is one
+    # /16 to route or firewall. a site sets siteId in its facts file and the rest derives
     net = {
+      siteId = lib.mkOption {
+        type = lib.types.nullOr (lib.types.ints.between 1 254);
+        default = null;
+        description = "the second octet of every subnet at this host's site; null = host belongs to no site";
+        example = 1;
+      };
+
+      siteCidr = lib.mkOption {
+        type = lib.types.str;
+        readOnly = true;
+        default = "10.${toString net.siteId}.0.0/16";
+        description = "every subnet at this host's site";
+      };
+
+      # the third octet is the vlan id, so an id has to stay under 256
+      vlans = {
+        server = lib.mkOption {
+          type = lib.types.ints.between 1 4094;
+          default = 10;
+          description = "id of the server VLAN, routed, where the VMs' first NIC sits";
+        };
+        internal = lib.mkOption {
+          type = lib.types.ints.between 1 4094;
+          default = 11;
+          description = "id of the internal VLAN, east-west only with no gateway";
+        };
+        trusted = lib.mkOption {
+          type = lib.types.ints.between 1 4094;
+          default = 20;
+          description = "id of the trusted/admin VLAN";
+        };
+      };
+
+      serverPrefix = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = prefixOf net.vlans.server;
+        defaultText = lib.literalExpression ''"10.''${toString siteId}.''${toString vlans.server}"'';
+        description = "first three octets of the server VLAN's /24";
+        example = "10.1.10";
+      };
+
+      internalPrefix = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = prefixOf net.vlans.internal;
+        defaultText = lib.literalExpression ''"10.''${toString siteId}.''${toString vlans.internal}"'';
+        description = "first three octets of the internal VLAN's /24";
+        example = "10.1.11";
+      };
+
       gateway = lib.mkOption {
         type = lib.types.str;
-        default = "192.168.10.1";
+        default = "${net.serverPrefix}.1";
+        defaultText = lib.literalExpression ''"''${serverPrefix}.1"'';
         description = "the site router's server-VLAN address; VMs use it as default gateway and resolver";
       };
 
       trustedCidr = lib.mkOption {
         type = lib.types.str;
-        default = "192.168.20.0/24";
+        default = "${prefixOf net.vlans.trusted}.0/24";
+        defaultText = lib.literalExpression ''"10.''${toString siteId}.''${toString vlans.trusted}.0/24"'';
         description = "the trusted/admin VLAN; services that admit humans directly (psql, web UIs) allow it";
       };
 
@@ -235,7 +309,7 @@ in {
       proxmoxNodes = lib.mkOption {
         type = lib.types.attrsOf lib.types.str;
         default = {};
-        example = {milkfish = "192.168.10.2";};
+        example = {milkfish = "10.1.10.2";};
         description = "the site's proxmox nodes as name -> server-VLAN address; the site's mon host scrapes each one's node exporter, and mesa's edge gives each a <name>.<domain> vhost";
       };
     };

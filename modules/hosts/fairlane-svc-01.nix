@@ -59,8 +59,7 @@
         storage.mounts.media.mountpoint = "/mnt/media";
 
         site = {
-          hostIp = "192.168.10.130";
-          internalIp = "10.10.0.130";
+          hostOctet = 130;
           proxmoxParent = "pooltoy";
         };
 

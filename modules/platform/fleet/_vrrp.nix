@@ -40,7 +40,7 @@ in {
 
     vip = lib.mkOption {
       type = lib.types.str;
-      description = "the floating virtual IP this node may hold (e.g. 192.168.10.53).";
+      description = "the floating virtual IP this node may hold (e.g. 10.1.10.53).";
     };
 
     vipPrefixLength = lib.mkOption {

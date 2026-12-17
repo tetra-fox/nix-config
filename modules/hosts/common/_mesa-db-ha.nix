@@ -14,7 +14,7 @@
   lab.postgres = {
     ha = {
       enable = true;
-      vip = "10.10.0.115";
+      vip = "${config.lab.net.internalPrefix}.115";
     };
 
     admin.enable = true;

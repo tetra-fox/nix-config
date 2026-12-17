@@ -17,7 +17,7 @@ in {
       default = "https://${config.lab.net.gateway}";
       defaultText = lib.literalExpression ''"https://''${config.lab.net.gateway}"'';
       description = "UniFi controller URL to poll. the site's router runs the controller by default";
-      example = "https://192.168.10.1";
+      example = "https://10.1.10.1";
     };
   };
 

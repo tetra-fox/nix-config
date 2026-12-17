@@ -10,8 +10,8 @@
 
   mkNode = name: c: {
     deployment = {
-      # by name, never hostIp: the sites share one address layout, so an IP target reaches the
-      # other site's box with the same address whenever the deploy runs from the wrong LAN
+      # by name, never hostIp: mesa and fairlane still overlap until mesa renumbers, so an IP
+      # target reaches the other site's box whenever the deploy runs from the wrong LAN
       targetHost = "${name}.${c.config.lab.site.domain}";
       targetUser = c.config.lab.user;
       tags = [(fleet.site-prefix name)];

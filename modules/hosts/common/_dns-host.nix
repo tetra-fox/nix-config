@@ -1,5 +1,9 @@
 # zone data lives in the site's site-<site>-dns module
-{nixos}: {lib, ...}: {
+{nixos}: {
+  config,
+  lib,
+  ...
+}: {
   imports = [nixos.server];
 
   # the router forwards to us, resolving through it would loop
@@ -9,7 +13,7 @@
     enable = true;
     ha = {
       enable = true;
-      vip = "192.168.10.53";
+      vip = "${config.lab.net.serverPrefix}.53";
     };
   };
 
