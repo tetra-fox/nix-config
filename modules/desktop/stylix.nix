@@ -57,9 +57,6 @@
   };
 
   flake.modules.homeManager.stylix = {lib, ...}: {
-    # stylix's cursor module sets home.pointerCursor's fields but not enable
-    home.pointerCursor.enable = true;
-
     # no browser target: stylix has no zen-browser module, zen themes itself
     stylix.targets = {
       # vscode reads fonts.fontconfig.defaultFonts
