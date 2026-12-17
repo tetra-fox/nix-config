@@ -2,45 +2,52 @@
 
 my needlessly complex nix(os) configuration
 
+this flake follows the [dendritic pattern](https://github.com/mightyiam/dendritic)
+
 ## 🧩 modules
 
-programs and/or their `home-manager` configuration, auto-discovered from `modules/` by haumea and exposed as `modules.<name>.<file>`
+every `.nix` file under `modules/` is a flake-parts module, auto-imported by [import-tree](https://github.com/denful/import-tree). a file defines one feature as `flake.modules.<class>.<name>`. the classes are `nixos`, `darwin` and `homeManager`, plus `generic` for modules any class imports
 
-each module contains `system.nix`, `home.nix`, or both; modules that behave differently on nix-darwin add a `darwin.nix` face (e.g. `modules.platform.nix.darwin`) sharing the platform-agnostic parts via a `common.nix`
+one file names a feature across every class it applies to. `modules/platform/nix/nix.nix` defines `nixos.nix` and `darwin.nix`, and both import the shared half from `_common.nix`
 
-files and directories prefixed with `_` are treated as internal (haumea convention)
+import-tree skips files and directories prefixed with `_`. the feature beside them imports those by path
 
-a module that needs a flake input's module imports it itself through the `inputs` module arg. only input modules that modules across the fleet write to (home-manager, sops-nix, nix-topology) are wired per class in `flake/hosts.nix`
+a feature that needs a flake input's module imports it itself through the file's `inputs` argument. input modules that features across the fleet write to are wired per class in `modules/hosts/common/common.nix`: home-manager for nixos and darwin, plus sops-nix, nix-topology and impermanence for nixos
 
 ### 🗂️ profiles
 
-`modules/profiles/` holds opinionated bundles that compose individual modules into ready-to-use roles:
+`modules/profiles/` holds the bundles hosts start from:
 
-- `base` — universal baseline imported by every host (nix, sshd, zsh, systemd-boot, etc.); its `darwin.nix` face is the same baseline for macs (myputer), minus what macos owns itself (boot, trim) — sshd is macos' own, hardened to fleet policy via an `sshd_config.d` drop-in
-- `workstation` — extends `base` with desktop / interactive-use modules (hyprland, fonts, dev tools, ...)
-- `server` — extends `base` with headless / unattended-host modules
+- `base`: the baseline under every host (nix, sshd, zsh, ...). `darwin.base` is the same baseline for macs (myputer), minus trim, which macos owns itself. sshd there is macos' own, hardened to fleet policy via an `sshd_config.d` drop-in
+- `boot`: systemd-boot and lanzaboote, for hosts that bring their own bootloader
+- `workstation`: `base` and `boot` plus interactive-use features (audio, fonts, dev tools, ...)
+- `server`: `base` and `boot` plus what a headless proxmox vm needs (disko, impermanence, monitoring, ...)
 
-`base` and `workstation` each have a `wsl` face for a nixos-wsl guest (hara-wsl): the same baseline and terminal tooling, minus what windows owns (boot, dns, the desktop). `workstation.home-wsl` is the matching home face
+`nixos.base-wsl` and `nixos.workstation-wsl` are the same baseline and terminal tooling for a nixos-wsl guest (hara-wsl), minus what windows owns (boot, dns, the desktop). `homeManager.workstation-wsl` is the matching home
 
-hosts import a profile rather than wiring up modules individually:
+a host declares itself in `modules/hosts/` and imports a profile:
 
 ```nix
-# hosts/<host>/default.nix
-imports = [modules.profiles.workstation.system];
-# hosts/<host>/home/default.nix
-imports = [modules.profiles.workstation.home];
+# modules/hosts/<host>/<host>.nix
+{config, ...}: let
+  inherit (config.flake.modules) nixos homeManager;
+in {
+  easy-hosts.hosts.<host>.modules = [
+    ({config, ...}: {
+      imports = [nixos.workstation];
+      home-manager.users.${config.lab.user}.imports = [(import ./_home.nix {inherit homeManager;})];
+    })
+  ];
+}
 ```
 
-individual modules can still be imported directly (`modules.<name>.[system|home]`) when a host needs something outside the profile's bundle.
+a host adds single features next to the profile the same way (`nixos.steam`, `homeManager.steam`). a host named `<site>-<role>-NN` is a server of that site and gets the site's module from its name
 
 ## 🛠️ quirks
 
 machine-specific configuration that doesn't fit as a module - hardware config, drive mounts, peripheral workarounds
 
-lives in `quirks/<hostname>/`
-
-> [!NOTE]
-> quirks are automatically imported for the matching host - if `quirks/<host>/` exists, `flake/hosts.nix` appends it to that host's module list with no per-host wiring
+lives beside the host as `modules/hosts/<host>/_quirks/` (or `_quirks.nix`). the host lists it in its own `easy-hosts.hosts.<host>.modules`
 
 ## 🗺️ topology
 
