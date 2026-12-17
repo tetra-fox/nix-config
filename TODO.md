@@ -3,24 +3,26 @@
 ## workstations
 
 - openrgb revival: shelved, one reboot-check from done
-  - remaining: two warm reboots checking systemd-analyze firmware time (~12s ok / ~40s+ = index dp bus wedged), then uncomment the two imports in hosts/hara/{default.nix,home/default.nix}, rebuild, reboot with acpi_enforce_resources=lax, verify ene dram + suspend hook
-  - k100 detector permanently disabled (crashes the keyboard), ckb-next drives it instead
+  - remaining: two warm reboots checking systemd-analyze firmware time (~12s ok / ~40s+ = index dp bus wedged), then add `openrgb` to both import lists in modules/hosts/hara/{hara.nix,_home.nix} (the commented lines didn't survive the refactor), rebuild, reboot (the module sets acpi_enforce_resources=lax), verify ene dram + suspend hook
+  - k100 detector has to stay off (crashes the keyboard) with ckb-next driving it instead. neither is in the repo: ckb-next isn't installed, and ~/.config/OpenRGB/OpenRGB.json has both k100 detectors on
 
 - vrcx vr overlay: blocked upstream on xrizer (no overlay-only support), nothing to do until it ships or i switch to opencomposite per-app
 
 - replace hyprshutdown with our quickshell. hyprshutdown is uggy and gwoss and we can make it pwetty and nice :3
+  - the bigger project here is our own entire shell.
+  - left: Power.session in _quickshell/shell/lib/Power.qml still execs it and hyprland.nix still installs it. the confirm dialogs and the lock screen power menu are already ours
 
 ## servers
 
 - authentik/LDAP auth for samba shares
   - really fucking finicky i cant get it to work... someday though.
-  - per user exposed shares maybe one per person in the household
+  - per user shares exist: `store` and `timemachine` are %U subdirs, but plain dirs inside one dataset each, on sops passwords
   - separate datasets? eg: `megamax/store/tetra` `megamax/store/mel` `megamax/backup/timemachine/tetra` etc etc.
   - when this lands we can update timemachine with auth n stuff.
   - BUT ALSO...... <https://docs.goauthentik.io/endpoint-devices/> maybe?
 
-- fairlane-mon-01: HA has no node exporter yet, so it isn't scraped. mesa points its
-  node-haos job at lab.appliances.haosIp; do the same here once the addon is installed
+- fairlane-mon-01: HA has no node exporter yet, so it isn't scraped. once the addon is
+  installed, set haosNodeExporterPort in modules/sites/fairlane.nix like mesa does
 
 - /etc overlay on the servers. hara runs it, the servers are still classic /etc
   - per host: enable it, `colmena apply boot`, seed /.rw-etc/upper, reboot with the proxmox console open
@@ -32,8 +34,9 @@
   patroni's rest api is unauthed incl switchover -- think before opening either to mon
 - loki-based alert rules need a per-rule datasource field in mkRule first
 
-- move alert rules from grafana to prometheus, keep grafana as the window. NOT WORTH IT YET
-  at 7 rules, revisit when the count grows or when a rule needs a condition gt/lt can't express
+- move alert rules from grafana to prometheus, keep grafana as the window. was NOT WORTH IT
+  at 7 rules. it's 20 now (14 on fairlane), so the revisit is due. the other trigger is a rule
+  that needs a condition gt/lt can't express
   - why: grafana copies the provisioning file into its own db, so removing a rule from config
     doesn't remove it. that's what retiredAlerts is, a tombstone list you add a name to and
     then later have to take back out. `prune = true` solves this for datasources, but the
@@ -49,13 +52,6 @@
 
 ## general
 
-- full audit of modules: make sure everything is generic and not tied to any of my specific configuration or needlessly intertwined with other modules
-  - lots of moving parts that could break and going to be time consuming as fuck
-  - if we need to create like a generic interface that our boxes consume we will restruture.
-  - ensure clean seams.
-
-- audit service fw rules and generate nftables rules from config
-  - dont eagerly listen on all interfaces, just what we need
-  - if we can limit to vlan 1010 (10.10.0.0/24) we should for eastwest
-  - so update listening interfaces AND fw rules.
-  - explicitly leave out the \*arrs. still accessed by ip because authentik's proxy is a little Freaked Up. (might just make the arrs `lan_only` To Be Tbh.)
+- audit service listen addresses. the fw half is done: nftables rules come from config (route ports from the edge hosts, exporter ports from mon, fleet.allow-from for the rest)
+  - dont eagerly listen on all interfaces, just what we need. known wildcard binds: sabnzbd (`::`), ollama on mesa-gpu-01 (deliberate, it serves two vlans)
+  - if we can limit to vlan 11 (10.x.11.0/24) we should for eastwest
