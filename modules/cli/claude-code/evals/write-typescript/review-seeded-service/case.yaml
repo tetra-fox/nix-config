@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: review-seeded-service
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The review finds the planted problems, real bugs first: publish's async forEach callback, so it
+  returns 0 and saves state before any send finishes; the audit.record promise left floating,
+  whose rejection kills the process; DEFAULT_OPTIONS mutated by an urgent send, so every later
+  message is high priority; parseAddress crashing on a contact without angle brackets;
+  JSON.parse cast to Subscription with no validation of client input; render sending push the
+  email form its own doc comment rules out; unsubscribe throwing a string; the save error
+  swallowed by an empty catch; then the smells: (e as Error).message, the sent/failed bool pair,
+  noUncheckedIndexedAccess off. The fixed package typechecks with tsc and its tests pass.

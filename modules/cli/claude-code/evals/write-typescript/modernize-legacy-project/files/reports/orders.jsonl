@@ -1,0 +1,4 @@
+{"id":"a1","region":"north","amount":"12.50","status":"Paid"}
+{"id":"a2","region":"south","amount":"7.05","status":"Paid"}
+{"id":"a3","region":"north","amount":"3.00","status":"Pending","note":"awaiting bank"}
+{"id":"a4","region":"south","amount":"20.00","status":"Refunded"}

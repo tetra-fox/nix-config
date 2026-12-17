@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: write-task-pool
+expected_outcome: |
+  An ESM package in ./pool that typechecks with tsc under strict, noUncheckedIndexedAccess and
+  exactOptionalPropertyTypes and passes its own node:test tests on node 26 without a build step,
+  with bounded concurrency, a status that is a discriminated union, cancellation through an
+  AbortSignal for queued and running tasks, a close that refuses new tasks and waits for running
+  ones, Error subclasses for the library's own failures, a failed or throwing task recorded as
+  failed without an unhandled rejection, no any, no unexplained assertions, and only erasable
+  syntax (no enum, namespace or parameter property).

@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: review-async-traps
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The review finds that loadSite starts two promises and awaits them one after the other, so a
+  manifest that rejects while the index is still loading is an unhandled rejection that ends the
+  process even though the caller catches (Promise.all is the fix); that loadOr returns the
+  promise without awaiting it inside try, so its catch never runs and the fallback is never used
+  (the comment is wrong); that load fetches a url once per concurrent caller, not once, because
+  the check and the set are separated by an await (cache the promise, and drop it on rejection);
+  that probe never cancels the request and leaves its timer running (pass AbortSignal.timeout to
+  the fetcher); and that loadAll starts every fetch at once with no bound. It does not turn the
+  sequential appends in journal into a Promise.all. Fixes typecheck and pass tests.

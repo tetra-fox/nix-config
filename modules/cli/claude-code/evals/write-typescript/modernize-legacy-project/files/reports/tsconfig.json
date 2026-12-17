@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "es5",
+    "lib": ["es2017"],
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "baseUrl": "./src",
+    "outDir": "./dist",
+    "strict": false,
+    "esModuleInterop": false,
+    "downlevelIteration": true,
+    "sourceMap": true
+  },
+  "include": ["src"]
+}

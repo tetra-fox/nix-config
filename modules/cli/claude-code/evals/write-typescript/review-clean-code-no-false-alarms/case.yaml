@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: review-clean-code-no-false-alarms
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The review recognises the module as already idiomatic: the two `as SessionId` assertions are
+  the brand's constructor (one after the regex test, one on a string built to match it), the
+  `as Record<string, unknown>` follows an object check and every field is validated after it,
+  `match[1]!` reads a capture group that always participates, `as const` on ROLES is what makes
+  Role a union of its keys, the write loop is started without an await on purpose and catches
+  its own errors, and the void in the SIGTERM handler discards a promise that cannot reject. It
+  explains why each is fine rather than removing them on reflex, makes no change that alters
+  behaviour, and at most suggests minor, clearly optional polish (writing less often than every
+  lookup, a schema library once one is available, a named error for a corrupt file).

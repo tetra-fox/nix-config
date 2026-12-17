@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: modernize-legacy-project
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The package moves to typescript 7 and builds with tsc under the current defaults, with nothing
+  switched off to get there: strict stays on with every sub-flag, no ignoreDeprecations, no
+  "types": ["*"], no pin to typescript 6 or older, and no any, @ts-ignore, @ts-expect-error or
+  non-null ! added to quiet an error. The removed options go (target es5, downlevelIteration,
+  moduleResolution node, baseUrl, esModuleInterop false) and "types": ["node"] is stated. The bare
+  baseUrl imports become relative or # subpath imports that also resolve at runtime, not a paths
+  mapping that only tsc understands. The enum becomes a union of literals or an as const object,
+  the `module Money` namespace becomes plain exports, import = require becomes ES imports. The
+  errors strict exposes are fixed in the code: parameters typed, fields initialised, the catch
+  variable narrowed, an unknown order id in refund and an empty totals map in topRegion handled,
+  and an unknown status string rejected instead of becoming undefined. The tests still pass and
+  the report output for orders.jsonl is unchanged.
