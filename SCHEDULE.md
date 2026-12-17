@@ -6,6 +6,7 @@
 | ----------- | ----- | ----- | ---------------------------------- | ---------------------------------------------------------------------------------------------- |
 | 11:30       | 3:30a | 4:30a | milkfish (external)                | unattended-upgrades: debian stable + security only, pve packages stay manual, no reboot        |
 | 11:45       | 3:45a | 4:45a | bickle (external)                  | unattended-upgrades, same as milkfish, staggered so the two nodes never upgrade at once        |
+| 11:30       | 3:30a | 4:30a | pooltoy (external)                 | unattended-upgrades, same as milkfish. other site, so it shares milkfish's slot               |
 | 12:00       | 4:00a | 5:00a | all nixos servers                  | nh clean, two day window                                                                       |
 | 12:00       | 4:00a | 5:00a | mesa-svc-02                        | immich nightly tasks (db cleanup, face clustering, memories, missing thumbnails, quota sync)   |
 | 12:00       | 4:00a | 5:00a | mesa-svc-02                        | immich external library scan                                                                   |
