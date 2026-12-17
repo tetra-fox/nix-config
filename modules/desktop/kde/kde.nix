@@ -179,12 +179,13 @@
           key = "Ctrl+Shift+Space";
           command = "${lib.getExe' osConfig.programs._1password-gui.package "1password"} --quick-access";
         };
+        # kwin matches a shifted digit by the symbol it types, so these are ctrl+shift+4 and 5
         capture-region = {
-          key = "Ctrl+Shift+4";
+          key = "Ctrl+$";
           command = config.my.defaultApps.captureRegion;
         };
         record-region = {
-          key = "Ctrl+Shift+5";
+          key = "Ctrl+%";
           command = config.my.defaultApps.recordRegion;
         };
       };
