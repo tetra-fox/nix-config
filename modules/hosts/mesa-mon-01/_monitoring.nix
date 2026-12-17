@@ -41,9 +41,6 @@ in {
     };
 
     monitoring = {
-      # needs telegram/bot_token and telegram/chat_id in this host's sops file
-      telegram.enable = true;
-
       extraScrapeConfigs = [
         {
           # reseek runs in mesa-svc-01's vpn netns, reachable only through the edge's caddy

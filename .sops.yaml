@@ -141,6 +141,13 @@ creation_rules:
           - *host_mesa_edge_01
           - *host_mesa_edge_02
           - *host_fairlane_edge_01
+  - path_regex: secrets/shared/telegram-(bot_token|chat_id)\.yaml$
+    key_groups:
+      - age:
+          - *user_tetra
+          - *user_hara_wsl
+          - *host_mesa_mon_01
+          - *host_fairlane_mon_01
   - path_regex: secrets/shared/sabnzbd-servers\.yaml$
     key_groups:
       - age:
