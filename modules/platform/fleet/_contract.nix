@@ -227,10 +227,14 @@ in {
       };
 
       siteCidr = lib.mkOption {
-        type = lib.types.str;
+        type = lib.types.nullOr lib.types.str;
         readOnly = true;
-        default = "10.${toString net.siteId}.0.0/16";
-        description = "every subnet at this host's site";
+        default =
+          if net.siteId == null
+          then null
+          else "10.${toString net.siteId}.0.0/16";
+        defaultText = lib.literalExpression ''"10.''${toString siteId}.0.0/16"'';
+        description = "every subnet at this host's site, null when the host belongs to no site";
       };
 
       # the third octet is the vlan id, so an id has to stay under 256
