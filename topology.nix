@@ -1,9 +1,11 @@
 # render: `just update-topology`
 {config, ...}: let
   inherit (config.lib.topology) mkInternet mkRouter mkSwitch mkConnection;
-  # every host of a site carries lab.appliances, the store hosts are an arbitrary anchor
+  # every host of a site carries the site's lab values, the store hosts are an arbitrary anchor
   mesaAppliances = config.nixosConfigurations.mesa-store-01.config.lab.appliances;
-  fairlaneAppliances = config.nixosConfigurations.fairlane-store-01.config.lab.appliances;
+  fairlane = config.nixosConfigurations.fairlane-store-01.config.lab;
+  fairlaneServerBridge = "vmbr0.${toString fairlane.net.vlans.server}";
+  fairlaneInternalBridge = "vmbr0.${toString fairlane.net.vlans.internal}";
 in {
   # mesa and fairlane reuse the same cidrs (192.168.10/20/30), so networks are
   # namespaced per-site or the two sites render as one L2 segment
@@ -28,12 +30,12 @@ in {
 
     fairlane-server-vlan = {
       name = "fairlane Server VLAN";
-      cidrv4 = "192.168.10.0/24";
+      cidrv4 = "${fairlane.net.serverPrefix}.0/24";
     };
 
     fairlane-internal-vlan = {
-      name = "fairlane Internal VLAN (1010, isolated)";
-      cidrv4 = "10.10.0.0/24";
+      name = "fairlane Internal VLAN (${toString fairlane.net.vlans.internal}, isolated)";
+      cidrv4 = fairlane.site.internalCidr;
     };
   };
 
@@ -176,7 +178,7 @@ in {
       ];
       interfaces = {
         "port10" = {
-          addresses = ["192.168.10.1"];
+          addresses = [fairlane.net.gateway];
           network = "fairlane-server-vlan";
         };
       };
@@ -205,13 +207,13 @@ in {
         nic0 = {
           addresses = [];
         };
-        "vmbr0.10" = {
-          addresses = ["192.168.10.212"];
+        ${fairlaneServerBridge} = {
+          addresses = [fairlane.appliances.proxmoxNodes.plush];
           network = "fairlane-server-vlan";
           virtual = true;
         };
         # no host address: plush just bridges the isolated segment for its VMs' ens19
-        "vmbr0.1010" = {
+        ${fairlaneInternalBridge} = {
           addresses = [];
           network = "fairlane-internal-vlan";
           virtual = true;
@@ -228,12 +230,12 @@ in {
         enp89s0 = {
           addresses = [];
         };
-        "vmbr0.10" = {
-          addresses = ["192.168.10.7"];
+        ${fairlaneServerBridge} = {
+          addresses = [fairlane.appliances.proxmoxNodes.pooltoy];
           network = "fairlane-server-vlan";
           virtual = true;
         };
-        "vmbr0.1010" = {
+        ${fairlaneInternalBridge} = {
           addresses = [];
           network = "fairlane-internal-vlan";
           virtual = true;
@@ -251,10 +253,10 @@ in {
       icon = ./images/icons/home-assistant.svg;
       hardware.info = "Home Assistant OS";
       interfaces.ens18 = {
-        addresses = [fairlaneAppliances.haosIp];
-        network = "fairlane-server-vlan";
+        addresses = [fairlane.appliances.haosIp];
+        network = "fairlane-internal-vlan";
         virtual = true;
-        physicalConnections = [(mkConnection "plush" "vmbr0.10")];
+        physicalConnections = [(mkConnection "plush" fairlaneInternalBridge)];
       };
     };
   };
