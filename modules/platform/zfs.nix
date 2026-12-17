@@ -53,7 +53,6 @@
     };
 
     services.zfs = {
-      # weekly default is a lot of thrash on multi-TB spinning pools
       autoScrub = {
         enable = true;
         # see SCHEDULE.md

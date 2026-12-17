@@ -80,7 +80,12 @@ in {
   options.fleet.isolation = lib.mkOption {
     type = lib.types.attrsOf lib.types.deferredModule;
     default = {};
-    description = "host inputs a feature can't run without and a real site supplies, such as a peer providing a capability or a mount, keyed by the feature's name. a feature sets its own, so the fixture stays free of any one feature's needs";
+    description = ''
+      host inputs a feature can't evaluate without and a real site supplies, keyed by the feature's name
+
+      a peer providing a capability and a mount are such inputs. a feature sets its own, so the
+      fixture stays free of any one feature's needs.
+    '';
   };
 
   config.perSystem = {

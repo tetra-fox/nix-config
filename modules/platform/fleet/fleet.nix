@@ -20,7 +20,12 @@ in {
       };
     });
     default = {};
-    description = "every capability a host can provide, keyed by name. the feature that provides one declares it, and a name missing here fails eval wherever it's provided or looked up";
+    description = ''
+      every capability a host can provide, keyed by name
+
+      the feature that provides one declares it. a name missing here fails eval wherever it is
+      provided or looked up.
+    '';
   };
 
   config.flake.modules = {

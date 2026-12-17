@@ -38,7 +38,7 @@
     then null
     else if lib.length hosts == 1
     then ipOf (builtins.head hosts)
-    else throw "fleet: site '${mySite}' has ${toString (lib.length hosts)} hosts providing '${cap}' (${lib.concatStringsSep ", " hosts}); expected at most one";
+    else throw "fleet: site '${mySite}' has ${toString (lib.length hosts)} hosts providing '${cap}' (${lib.concatStringsSep ", " hosts}), expected at most one";
 
   ipsProviding = cap: lib.filter (ip: ip != null) (map ipOf (hostsProviding cap));
 
@@ -62,7 +62,7 @@
     if lib.length hosts == 0
     then null
     else if lib.length hosts > 1
-    then throw "fleet: site '${mySite}' has ${toString (lib.length hosts)} hosts providing '${cap}'; publicUrlProviding expects exactly one"
+    then throw "fleet: site '${mySite}' has ${toString (lib.length hosts)} hosts providing '${cap}', publicUrlProviding expects at most one"
     else let
       host = builtins.head hosts;
       routes = nixosConfigurations.${host}.config.lab.topology.routes or [];
@@ -71,14 +71,14 @@
       then null
       else if lib.length routes == 1
       then "https://${(builtins.head routes).host}"
-      else throw "fleet: '${cap}' provider '${host}' declares ${toString (lib.length routes)} routes; publicUrlProviding needs exactly one to name a public url";
+      else throw "fleet: '${cap}' provider '${host}' declares ${toString (lib.length routes)} routes, publicUrlProviding needs a single route to name a public url";
 
   # the one non-null value among `values`, null when there is none
   agreed = values: what: let
     distinct = lib.unique (lib.filter (v: v != null) values);
   in
     if lib.length distinct > 1
-    then throw "fleet: site '${mySite}' has ${toString (lib.length distinct)} distinct ${what}; every provider must publish the same"
+    then throw "fleet: site '${mySite}' has ${toString (lib.length distinct)} distinct ${what}, every provider must publish the same"
     else if distinct != []
     then builtins.head distinct
     else null;
@@ -104,7 +104,6 @@
       inherit hosts;
       ips = ipsProviding cap;
       ip = ipProviding cap;
-      # null with no provider
       facts =
         if hosts == []
         then null

@@ -1,4 +1,4 @@
-# class-agnostic, unlike system.nix: darwin hosts and the home-manager ssh client read these too
+# class-agnostic where _contract.nix is nixos-only. darwin hosts and the home-manager ssh client read these too
 {lib, ...}: {
   options.lab = {
     user = lib.mkOption {

@@ -174,13 +174,14 @@ in {
       # user-scoped system.defaults and homebrew run as this user
       system.primaryUser = config.lab.user;
 
-      # sudo via touch id; pam_reattach keeps it working inside zellij
+      # sudo via touch id. pam_reattach keeps it working inside zellij
       security.pam.services.sudo_local = {
         touchIdAuth = true;
         reattach = true;
       };
 
-      # keep the nix store out of time machine
+      # keep the nix store out of time machine. best effort: activation runs under set -e, and a
+      # failed exclusion should not fail a switch
       system.activationScripts.postActivation.text = ''
         tmutil addexclusion -p /nix 2>/dev/null || true
       '';

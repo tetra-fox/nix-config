@@ -53,6 +53,7 @@ in {
         type = lib.types.listOf (lib.types.enum (lib.attrNames caps));
         default = [];
         example = ["db-server" "db-client"];
+        description = "capabilities this host provides to its site, each a name declared in fleet.caps";
       };
 
       # same plain-input rule as provides, a peer-derived fact cycles the moment two hosts read
@@ -84,13 +85,13 @@ in {
             title = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
-              description = "display name, used for the authentik app a forward_auth route gets; null = the host's first label";
+              description = "display name of the authentik app a forward_auth route gets, null for the host's first label";
               example = "qBittorrent";
             };
             appGroup = lib.mkOption {
               type = lib.types.str;
               default = "";
-              description = "dashboard section of the authentik app a forward_auth route gets; empty = ungrouped";
+              description = "dashboard section of the authentik app a forward_auth route gets, empty for ungrouped";
               example = "Media";
             };
             port = lib.mkOption {
@@ -101,42 +102,45 @@ in {
             scheme = lib.mkOption {
               type = lib.types.enum ["http" "https"];
               default = "http";
-              description = "upstream scheme; https for services caddy must reach over TLS";
+              description = "upstream scheme, https for a service caddy has to reach over TLS";
             };
             maxBodySize = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
-              description = "request_body max_size for this vhost (e.g. immich's large uploads); null = caddy default";
+              description = "request_body max_size for this vhost, null for caddy's default";
               example = "50GB";
             };
             middlewares = lib.mkOption {
               type = lib.types.listOf (lib.types.enum ["lan_only" "forward_auth"]);
               default = [];
               description = ''
-                caddy middleware imports wrapped around the reverse_proxy, applied in order:
-                lan_only aborts non-LAN requests, forward_auth gates on the site's authentik
-                outpost. empty = a plain public reverse_proxy.
+                caddy middleware imports wrapped around the reverse_proxy, applied in order
+
+                lan_only aborts non-LAN requests. forward_auth gates on the site's authentik outpost.
+                an empty list is a plain public reverse_proxy.
               '';
               example = ["lan_only" "forward_auth"];
             };
             probePath = lib.mkOption {
               type = lib.types.str;
               default = "/";
-              description = "path the site's blackbox probe requests; it has to return a finite 2xx response";
+              description = "path the site's blackbox probe requests, which has to return a finite 2xx response";
               example = "/status";
             };
             openFirewall = lib.mkOption {
               type = lib.types.bool;
               default = true;
               description = ''
-                let _route-firewall.nix admit the site's edge hosts to this route's port.
-                false for upstreams reachable another way (podman-published ports DNAT
-                before the input chain ever sees them).
+                whether _route-firewall.nix admits the site's edge hosts to this route's port
+
+                false for an upstream reachable another way: a podman-published port is DNATed before
+                the input chain sees it.
               '';
             };
           };
         });
         default = [];
+        description = "vhosts the site's edge reverse-proxies to this host";
       };
     };
 
@@ -160,7 +164,7 @@ in {
         type = lib.types.nullOr lib.types.str;
         default = inPrefix net.internalPrefix config.lab.site.hostOctet;
         defaultText = lib.literalExpression ''"''${config.lab.net.internalPrefix}.''${toString hostOctet}"'';
-        description = "this host's IPv4 on the isolated internal VLAN; null = not on it";
+        description = "this host's IPv4 on the isolated internal VLAN, null when it is not on it";
         example = "10.1.11.130";
       };
 
@@ -173,14 +177,14 @@ in {
       internalInterface = lib.mkOption {
         type = lib.types.str;
         default = "ens19";
-        description = "the NIC on the isolated internal VLAN (proxmox slot 1); only meaningful when internalIp is set";
+        description = "the NIC on the isolated internal VLAN (proxmox slot 1), read only when internalIp is set";
       };
 
       internalCidr = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
         default = inPrefix net.internalPrefix "0/24";
         defaultText = lib.literalExpression ''"''${config.lab.net.internalPrefix}.0/24"'';
-        description = "the internal VLAN's subnet; null = host belongs to no site";
+        description = "the internal VLAN's subnet, null when the host belongs to no site";
         example = "10.1.11.0/24";
       };
 
@@ -188,9 +192,10 @@ in {
         type = lib.types.nullOr lib.types.str;
         default = null;
         description = ''
-          site-scoped state root (service modules put their state under it), set in the
-          site facts file. _common.nix creates it via tmpfiles, group per dataDirGroup.
-          null = host belongs to no site.
+          site-scoped state root that service modules put their state under, null when the host belongs to no site
+
+          set in the site module. modules/sites/_common.nix creates it through tmpfiles, with the
+          group in dataDirGroup.
         '';
         example = "/var/lib/mesa";
       };
@@ -198,7 +203,7 @@ in {
       dataDirGroup = lib.mkOption {
         type = lib.types.str;
         default = "root";
-        description = "group owning the dataDir root; media hosts set the shared media group so services co-write";
+        description = "group owning the dataDir root. media hosts set the shared media group so services co-write";
       };
 
       domain = lib.mkOption {
@@ -211,18 +216,18 @@ in {
       proxmoxParent = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
         default = null;
-        description = "the proxmox node hosting this VM (for topology); set on multi-node sites";
+        description = "the proxmox node hosting this VM, for the topology diagram. set on multi-node sites";
         example = "pooltoy";
       };
     };
 
-    # every site numbers itself 10.<site>.<vlan>.<host>, so no two sites overlap and a site is one
-    # /16 to route or firewall. a site sets siteId in its facts file and the rest derives
+    # a site's subnets default to 10.<site>.<vlan>.0/24, so sites on the defaults never overlap and
+    # each is one /16 to route or firewall. a site sets siteId in its facts file and the rest derives
     net = {
       siteId = lib.mkOption {
         type = lib.types.nullOr (lib.types.ints.between 1 254);
         default = null;
-        description = "the second octet of every subnet at this host's site; null = host belongs to no site";
+        description = "the <site> octet of the 10.<site>.<vlan> prefixes this site derives, null when the host belongs to no site";
         example = 1;
       };
 
@@ -234,10 +239,15 @@ in {
           then null
           else "10.${toString net.siteId}.0.0/16";
         defaultText = lib.literalExpression ''"10.''${toString siteId}.0.0/16"'';
-        description = "every subnet at this host's site, null when the host belongs to no site";
+        description = ''
+          the 10.<siteId>.0.0/16 this site's derived subnets sit in, null when the host belongs to no site
+
+          serverPrefix, internalPrefix and trustedCidr default into it. a site that sets one of them to
+          another range has that subnet outside this /16.
+        '';
       };
 
-      # the third octet is the vlan id, so an id has to stay under 256
+      # default prefixes take the vlan id as the third octet, so an id over 255 needs its prefix set
       vlans = {
         server = lib.mkOption {
           type = lib.types.ints.between 1 4094;
@@ -276,20 +286,20 @@ in {
         type = lib.types.str;
         default = "${net.serverPrefix}.1";
         defaultText = lib.literalExpression ''"''${serverPrefix}.1"'';
-        description = "the site router's server-VLAN address; VMs use it as default gateway and resolver";
+        description = "the site router's server-VLAN address, the VMs' default gateway and resolver";
       };
 
       trustedCidr = lib.mkOption {
         type = lib.types.str;
         default = "${prefixOf net.vlans.trusted}.0/24";
         defaultText = lib.literalExpression ''"10.''${toString siteId}.''${toString vlans.trusted}.0/24"'';
-        description = "the trusted/admin VLAN; services that admit humans directly (psql, web UIs) allow it";
+        description = "the trusted/admin VLAN's subnet, allowed by services that admit humans directly (psql, web UIs)";
       };
 
       privateRanges = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = ["192.168.0.0/16" "10.0.0.0/8"];
-        description = "the private v4 ranges LAN clients come from; lan-scoped defaults (bind, arr, fail2ban) read this";
+        description = "the private v4 ranges LAN clients come from, read by bind's lan-scoped default and the edge's fail2ban ignore list";
       };
     };
 
@@ -299,13 +309,13 @@ in {
       haosIp = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
         default = null;
-        description = "the address services reach Home Assistant OS at; null = site has no HAOS box";
+        description = "the address services reach Home Assistant OS at, null when the site has no HAOS box";
       };
 
       haosNodeExporterPort = lib.mkOption {
         type = lib.types.nullOr lib.types.port;
         default = null;
-        description = "port of the node exporter running on the HAOS box, which the site's monitoring server scrapes; null = HAOS runs none";
+        description = "port of the HAOS box's node exporter, scraped by the site's monitoring server. null when HAOS runs none";
         example = 9100;
       };
 
@@ -314,7 +324,12 @@ in {
         type = lib.types.attrsOf lib.types.str;
         default = {};
         example = {milkfish = "10.1.10.2";};
-        description = "the site's proxmox nodes as name -> server-VLAN address; the site's mon host scrapes each one's node exporter, and mesa's edge gives each a <name>.<domain> vhost";
+        description = ''
+          the site's proxmox nodes, name -> server-VLAN address
+
+          the site's monitoring server scrapes each one's node exporter, and mesa's edge gives
+          each a <name>.<domain> vhost.
+        '';
       };
     };
 
@@ -322,7 +337,7 @@ in {
       gid = lib.mkOption {
         type = lib.types.int;
         default = 1002;
-        description = "gid of the shared media group; must match on the NFS store host and all clients";
+        description = "gid of the shared media group, the same on the NFS store host and every client";
       };
       group = lib.mkOption {
         type = lib.types.str;
@@ -331,8 +346,7 @@ in {
       };
     };
 
-    # the half every exporter host writes. the site's monitoring server folds every host's lists
-    # tailed by logging, wherever it runs
+    # the half a feature with a logfile writes. logging tails them, wherever it runs
     logging = {
       fileSources = lib.mkOption {
         type = lib.types.listOf (lib.types.submodule {
@@ -349,9 +363,9 @@ in {
         });
         default = [];
         description = ''
-          logfiles to tail in addition to the journal, for services that write to
-          a file rather than stdout. alloy must be able to read them; grant access
-          via extraGroups.
+          logfiles to tail besides the journal, for services that write to a file
+
+          alloy has to be able to read them. grant access through extraGroups.
         '';
       };
 
@@ -362,6 +376,7 @@ in {
       };
     };
 
+    # the half every exporter host writes. the site's monitoring server folds every host's lists
     monitoring = {
       bindAddr = lib.mkOption {
         type = lib.types.str;
@@ -378,23 +393,29 @@ in {
           options = {
             name = lib.mkOption {
               type = lib.types.str;
-              description = "job name prefix, e.g. \"node\", \"nvidia\", \"cadvisor\" (the host is appended)";
+              description = "prometheus job name, e.g. \"node\", \"nvidia\", \"cadvisor\". hosts registering one name share the job, labelled instance=<host>";
             };
             port = lib.mkOption {type = lib.types.port;};
           };
         });
         default = [];
+        description = "prometheus exporters on this host, scraped by the site's monitoring server";
       };
 
       extraScrapeConfigs = lib.mkOption {
         type = lib.types.listOf (lib.types.attrsOf lib.types.anything);
         default = [];
+        description = "scrape jobs in services.prometheus.scrapeConfigs form for the prometheus on this host. nothing reads them where no prometheus runs";
       };
 
       dashboards = lib.mkOption {
         type = lib.types.listOf lib.types.package;
         default = [];
-        description = "grafana dashboard packages (pkgs.grafana-dashboards.*) this host wants on its site's grafana. the server folds every site host's list into its community provider";
+        description = ''
+          grafana dashboard packages (pkgs.grafana-dashboards.*) this host wants on its site's grafana
+
+          the server folds every site host's list into its community provider.
+        '';
       };
 
       alerts = lib.mkOption {
@@ -406,7 +427,12 @@ in {
             };
             expr = lib.mkOption {
               type = lib.types.str;
-              description = "instant promql query. one alert instance fires per returned series breaching the condition; use `== bool` comparisons to map a state to 0/1";
+              description = ''
+                instant promql query
+
+                one alert instance fires per returned series breaching the condition. `== bool`
+                comparisons map a state to 0/1.
+              '';
             };
             condition = {
               op = lib.mkOption {
@@ -440,7 +466,11 @@ in {
           };
         });
         default = [];
-        description = "grafana alert rules this host wants evaluated by its site's grafana. the server folds every site host's list into one provisioned rule group";
+        description = ''
+          grafana alert rules this host wants evaluated by its site's grafana
+
+          the server folds every site host's list into one provisioned rule group.
+        '';
       };
 
       # local, not folded across the site: a feature running next to grafana adds its own data
@@ -448,7 +478,12 @@ in {
         datasources = lib.mkOption {
           type = lib.types.listOf (lib.types.attrsOf lib.types.anything);
           default = [];
-          description = "datasources for the grafana on this host, in services.grafana.provision.datasources.settings.datasources form. nothing reads them where no grafana runs";
+          description = ''
+            datasources for the grafana on this host
+
+            each is in services.grafana.provision.datasources.settings.datasources form. nothing
+            reads them where no grafana runs.
+          '';
         };
 
         dashboardDirs = lib.mkOption {
@@ -461,21 +496,28 @@ in {
 
     # the client half. the server half belongs to the postgres feature
     postgres = {
-      client.enable = lib.mkEnableOption "this host is a postgres client (server allow-lists its IP)";
+      client.enable = lib.mkEnableOption "postgres client access for this host, which the site's server allow-lists by address";
 
       roles = lib.mkOption {
         default = {};
         description = "postgres roles the server on this host creates, keyed by role name";
         type = lib.types.attrsOf (lib.types.submodule {
           options = {
-            passwordSecret = lib.mkOption {type = lib.types.str;};
+            passwordSecret = lib.mkOption {
+              type = lib.types.str;
+              description = "name of the sops secret holding the role's password";
+              example = "postgres/roles/arr/password";
+            };
             clauses = lib.mkOption {
               type = lib.types.attrsOf lib.types.bool;
               default = {};
+              description = "role attributes to grant, keyed by clause name";
+              example = {createdb = true;};
             };
             owns = lib.mkOption {
               type = lib.types.listOf lib.types.str;
               default = [];
+              description = "databases the server creates and gives to this role, public schema included";
             };
           };
         });
@@ -502,7 +544,7 @@ in {
           gatedServices = lib.mkOption {
             type = lib.types.listOf lib.types.str;
             default = [];
-            description = "services to gate on the mount via RequiresMountsFor, so they don't race the automount and operate on the empty mountpoint underneath";
+            description = "services gated on the mount through RequiresMountsFor, so none starts on the empty mountpoint before the automount";
           };
         };
       });

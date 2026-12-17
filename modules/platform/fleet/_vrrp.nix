@@ -40,97 +40,104 @@ in {
 
     vip = lib.mkOption {
       type = lib.types.str;
-      description = "the floating virtual IP this node may hold (e.g. 10.1.10.53).";
+      description = "the floating virtual IP this node may hold";
+      example = "10.1.10.53";
     };
 
     vipPrefixLength = lib.mkOption {
       type = lib.types.int;
       default = 24;
-      description = "prefix length for the VIP's on-link route on vipInterface.";
+      description = "prefix length of the VIP's on-link route on vipInterface";
     };
 
     vipPrefixLength6 = lib.mkOption {
       type = lib.types.int;
       default = 64;
-      description = "prefix length for the v6 VIP's on-link route.";
+      description = "prefix length of the v6 VIP's on-link route";
     };
 
     # use a ULA when the ISP prefix rotates, a GUA VIP breaks on every prefix change
     vip6 = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
-      description = "optional floating IPv6 VIP (e.g. a ULA fd00:10::53); null = v4-only.";
+      description = "floating IPv6 VIP, e.g. a ULA, null for v4 only";
+      example = "fd00:10::53";
     };
 
     virtualRouterId6 = lib.mkOption {
       type = lib.types.nullOr lib.types.int;
       default = null;
-      description = "vrid for the v6 instance (required when vip6 is set); distinct from the v4 vrid.";
+      description = "vrid of the v6 instance, required when vip6 is set";
     };
 
     unicastSrcIp6 = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
-      description = "this node's v6 source for the v6 VRRP heartbeat (the ens18 link-local, fe80::...).";
+      description = "this node's v6 source address for the v6 heartbeat, on vipInterface";
+      example = "fd00:10::160";
     };
 
     unicastPeers6 = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [];
-      description = "the other nodes' v6 heartbeat sources (link-locals) for the v6 instance.";
+      description = "the other nodes' v6 heartbeat source addresses";
     };
 
     vrrpInterface = lib.mkOption {
       type = lib.types.str;
-      description = "interface the VRRP instance runs on (the heartbeat path).";
+      description = "interface the VRRP instance runs on, the heartbeat path";
       example = "ens19";
     };
 
     vipInterface = lib.mkOption {
       type = lib.types.str;
-      description = "interface the VIP is parked on (where clients reach it). often = vrrpInterface.";
+      description = "interface the VIP is parked on, where clients reach it. often the same as vrrpInterface";
       example = "ens18";
     };
 
     virtualRouterId = lib.mkOption {
       type = lib.types.int;
       description = ''
-        VRRP router id, unique per L2 segment (mesa: 51 db, 52 edge, 53 dns). instances sharing
-        a vrid on one segment fight over the VIP. sites on separate segments can reuse ids, two
-        sites sharing a segment would need distinct ones.
+        VRRP router id, unique per L2 segment (mesa: 51 db, 52 edge, 53 dns)
+
+        instances sharing a vrid on one segment fight over the VIP. sites on separate segments
+        can reuse ids.
       '';
     };
 
     priorityIndex = lib.mkOption {
       type = lib.types.int;
-      description = "this node's stable index among its cluster peers (0 = preferred VIP holder); priority derives as 110 - idx*5";
+      description = "this node's stable index among its cluster peers, 0 for the preferred VIP holder. priority is 110 - 5 * index";
     };
 
     unicastSrcIp = lib.mkOption {
       type = lib.types.str;
-      description = "this node's source IP for unicast VRRP (on vrrpInterface's subnet).";
+      description = "this node's source IP for unicast VRRP, on vrrpInterface's subnet";
     };
 
     unicastPeers = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      description = "the other nodes' IPs for unicast VRRP (this node excluded).";
+      description = "the other nodes' IPs for unicast VRRP, this node excluded";
     };
 
     instanceName = lib.mkOption {
       type = lib.types.str;
-      description = "keepalived vrrpInstance name (e.g. bindvip). just a label, unique per host.";
+      description = "keepalived vrrpInstance name, a label unique per host";
+      example = "bindvip";
     };
 
     healthCheck = {
       name = lib.mkOption {
         type = lib.types.str;
-        description = "track-script name (e.g. chk_bind). unique per host.";
+        description = "track-script name, unique per host";
+        example = "chk_bind";
       };
       script = lib.mkOption {
         type = lib.types.str;
         description = ''
-          the health-check command. exit non-zero -> this node drops the VIP. runs as the
-          unprivileged keepalived_script user, so it must not need root/credentials.
+          the health-check command, a non-zero exit makes this node drop the VIP
+
+          runs as the unprivileged keepalived_script user, so it cannot need root or credentials.
         '';
       };
     };
@@ -140,15 +147,15 @@ in {
     assertions = [
       {
         assertion = !(lib.elem cfg.unicastSrcIp cfg.unicastPeers);
-        message = "lab.vrrp: unicastSrcIp (${cfg.unicastSrcIp}) is also in unicastPeers -- two hosts likely share an IP, which would tie their VRRP priority and fight over the VIP.";
+        message = "lab.vrrp: unicastSrcIp (${cfg.unicastSrcIp}) is also in unicastPeers. two hosts likely share an IP, which ties their VRRP priority and makes them fight over the VIP";
       }
       {
         assertion = cfg.vip6 == null || (cfg.virtualRouterId6 != null && cfg.unicastSrcIp6 != null);
-        message = "lab.vrrp: vip6 requires both virtualRouterId6 and unicastSrcIp6 (the v6 instance needs its own vrid + a v6 heartbeat source).";
+        message = "lab.vrrp: vip6 requires both virtualRouterId6 and unicastSrcIp6, the v6 instance's vrid and heartbeat source";
       }
       {
         assertion = clashes == {};
-        message = "lab.vrrp: site '${topo.mySite}' runs different vips on one VRRP instance: ${lib.concatStringsSep "; " (lib.mapAttrsToList (id: is: "${id}: ${lib.concatMapStringsSep ", " (i: "${i.host} ${i.vip}") is}") clashes)}. give each its own virtualRouterId";
+        message = "lab.vrrp: site '${topo.mySite}' runs different vips on one VRRP instance: ${lib.concatStringsSep " and " (lib.mapAttrsToList (id: is: "${id}: ${lib.concatMapStringsSep ", " (i: "${i.host} ${i.vip}") is}") clashes)}. give each its own virtualRouterId";
       }
     ];
 

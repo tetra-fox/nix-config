@@ -89,12 +89,12 @@ in {
     targets = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [];
-      description = "systemd user targets that autostart apps bind to; DE modules append their own session target";
+      description = "systemd user targets that autostart apps bind to. DE modules append their own session target";
     };
 
     apps = lib.mkOption {
       default = {};
-      description = "apps to launch at session start; each app module registers itself here";
+      description = "apps to launch at session start. each app module registers itself here";
       type = lib.types.attrsOf (lib.types.submodule {
         options = {
           exec = lib.mkOption {

@@ -258,7 +258,7 @@
           }
         ];
     }
-    # the whole-name rows are bogus tags that fail at the perTag facts-file import
+    # a name that doesn't parse comes back whole, which hosts/common reads as a host outside any site
     {
       name = "sitePrefix parses the site off a hostname";
       ok =

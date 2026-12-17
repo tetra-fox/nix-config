@@ -44,7 +44,7 @@
     # for the leader probe in the test script
     environment.systemPackages = [pkgs.curl];
 
-    # etcd + patroni + postgres + haproxy in one VM; the 1G default OOMs during initdb
+    # etcd + patroni + postgres + haproxy in one VM. the 1G default OOMs during initdb
     virtualisation.memorySize = 1536;
   };
 in {
