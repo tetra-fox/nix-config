@@ -234,11 +234,6 @@
         # gtkconfig can't be excluded, it's not an optional plasma6 package
         kded6rc.Module-gtkconfig.autoload = false;
 
-        # kglobalaccel moves hotkeys under services/, where plasma-manager doesn't prune, so
-        # the launcher hotkey's old id lingers there. null deletes it
-        # TODO: drop after hara's next deploy
-        kglobalshortcutsrc."services/plasma-manager-commands.desktop".vicinae = null;
-
         baloofilerc."Basic Settings"."Indexing-Enabled" = false;
 
         # meta+drag raises the window it moves. meta+right raise and meta+middle maximize
