@@ -1,8 +1,18 @@
 {fleet}: {
   config,
   lib,
+  pkgs,
   ...
-}: {
+}: let
+  dataDir = "${config.lab.site.dataDir}/asf";
+
+  # plugin api breaks across asf majors and UpdateChannel = 0 stops asf updating it, so bump with asf
+  freePackages = pkgs.fetchzip {
+    url = "https://github.com/Citrinate/FreePackages/releases/download/1.7.2.4/FreePackages.zip";
+    hash = "sha256-TQ7hDbwzNbTxMi/wx5iOg4+otbybyzPLD0zRxbAKixI=";
+    stripRoot = false;
+  };
+in {
   sops.secrets = lib.genAttrs ["asf/tetra/username" "asf/tetra/password"] (_: {
     owner = "archisteamfarm";
     group = "archisteamfarm";
@@ -11,7 +21,7 @@
 
   services.archisteamfarm = {
     enable = true;
-    dataDir = "${config.lab.site.dataDir}/asf";
+    inherit dataDir;
     web-ui.enable = true;
 
     settings = {
@@ -49,7 +59,7 @@
       FreePackagesLimit = 30;
       PauseFreePackagesWhilePlaying = true;
     };
-    path = "${config.lab.site.dataDir}/asf/config/tetra.json";
+    path = "${dataDir}/config/tetra.json";
     owner = "archisteamfarm";
     group = "archisteamfarm";
     mode = "0400";
@@ -59,8 +69,10 @@
   # ReadWritePaths lets the pre-start cp of ASF.json into dataDir succeed
   systemd.services.archisteamfarm.serviceConfig = {
     StateDirectory = lib.mkForce "mesa/asf";
-    ReadWritePaths = ["${config.lab.site.dataDir}/asf"];
+    ReadWritePaths = [dataDir];
   };
+
+  systemd.tmpfiles.settings.asf-plugins."${dataDir}/plugins/FreePackages"."L+".argument = "${freePackages}";
 
   # match KnownNetworks, there's no IPCPassword behind asf's own subnet check
   networking.firewall.extraInputRules = fleet.allow-from [config.lab.net.trustedCidr] [1242];
