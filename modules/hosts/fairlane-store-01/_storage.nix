@@ -12,7 +12,9 @@
   # HAOS's internal-VLAN leg, so HAOS must mount this box's internal IP
   haIp = config.lab.appliances.haosIp;
 
-  nfs = fleet.nfs-exports "/mnt/bigdisk" {
+  root = "/mnt/bigdisk";
+
+  shares = {
     media = {
       ips = mediaWriterIps;
       options = "rw,sync,no_subtree_check";
@@ -23,6 +25,8 @@
       options = "rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=100";
     };
   };
+
+  nfs = fleet.nfs-exports root shares;
 in {
   systemd.tmpfiles.rules = [
     # `Z` never creates a path, so the export root needs its own `d`
@@ -36,11 +40,23 @@ in {
     "d /mnt/bigdisk/backup/homeassistant 0700 admin users -"
   ];
 
-  fileSystems."/mnt/bigdisk" = {
-    device = "/dev/disk/by-uuid/dffc8a76-9a1c-411a-9a53-4f3f720bf9f5";
-    fsType = "ext4";
-    options = ["defaults" "noatime" "nofail" "commit=60"];
-  };
+  fileSystems =
+    {
+      ${root} = {
+        device = "/dev/disk/by-uuid/dffc8a76-9a1c-411a-9a53-4f3f720bf9f5";
+        fsType = "ext4";
+        options = ["defaults" "noatime" "nofail" "commit=60"];
+      };
+    }
+    # nfsd only applies a share's own export line when the share is a mountpoint. the shares
+    # are plain directories on one ext4, and without this every client gets the read-only root
+    // lib.mapAttrs' (name: _:
+      lib.nameValuePair "${root}/${name}" {
+        device = "${root}/${name}";
+        fsType = "none";
+        options = ["bind" "nofail"];
+      })
+    shares;
 
   services.nfs.server = {inherit (nfs) exports;};
 
