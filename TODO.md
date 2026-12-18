@@ -21,9 +21,6 @@
   - when this lands we can update timemachine with auth n stuff.
   - BUT ALSO...... <https://docs.goauthentik.io/endpoint-devices/> maybe?
 
-- fairlane-mon-01: HA has no node exporter yet, so it isn't scraped. once the addon is
-  installed, set haosNodeExporterPort in modules/sites/fairlane.nix like mesa does
-
 - /etc overlay on the servers. hara runs it, the servers are still classic /etc
   - per host: enable it, `colmena apply boot`, seed /.rw-etc/upper, reboot with the proxmox console open
   - seed = `cp -a --parents` from /etc: ssh_host_ed25519_key(.pub), passwd group shadow subuid subgid, machine-id

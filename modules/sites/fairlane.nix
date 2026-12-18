@@ -20,6 +20,7 @@ in {
         appliances = {
           # inter-VM traffic (nfs backups, the home. vhost) uses HAOS's internal-VLAN leg
           haosIp = "${config.lab.net.internalPrefix}.20";
+          haosNodeExporterPort = 9100;
           proxmoxNodes = {
             plush = "${config.lab.net.serverPrefix}.8";
             pooltoy = "${config.lab.net.serverPrefix}.7";
