@@ -1,4 +1,8 @@
-{hostBases, ...}: {
+{
+  fleet,
+  hostBases,
+  ...
+}: {
   easy-hosts.hosts.fairlane-svc-01.modules = [
     ({
       config,
@@ -53,6 +57,10 @@
           };
         };
       };
+
+      # the family's apple tvs use jellyfin by ip, so the site's domain never shows up on them
+      networking.firewall.extraInputRules =
+        fleet.allow-from [config.lab.net.trustedCidr] [config.lab.topology.publish.media.port];
 
       lab = {
         # baked into the arr DBs, changing it marks every item missing
