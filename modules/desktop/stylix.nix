@@ -29,7 +29,7 @@
 
       fonts = {
         serif = {
-          package = inputs.apple-fonts.packages.${pkgs.stdenv.hostPlatform.system}.ny;
+          package = pkgs.ny;
           name = "New York Small";
         };
         sansSerif = {

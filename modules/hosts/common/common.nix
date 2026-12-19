@@ -95,6 +95,8 @@ in {
                 inputs.quickshell.overlays.default
                 inputs.nix-yazi-plugins.overlays.default
                 inputs.tetra-nurpkgs.overlays.default
+                # the overlay builds from the host's pkgs. the packages output would use unstable on the mac
+                inputs.apple-fonts.overlays.default
                 # the mac's zen addons come from nur.repos.rycee too
                 inputs.nur.overlays.default
               ]
