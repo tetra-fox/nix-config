@@ -15,7 +15,9 @@ _: {
     };
 
     services.open-webui = {
-      enable = true;
+      # nixpkgs sqlalchemy 2.1 breaks its opentelemetry-instrumentation-sqlalchemy dep (needs < 2.1)
+      # TODO: re-enable once nixpkgs builds open-webui again
+      enable = false;
       environment = {
         OLLAMA_API_BASE_URL = "http://127.0.0.1:${toString config.services.ollama.port}";
         # single-user desktop stack, skip the login wall
