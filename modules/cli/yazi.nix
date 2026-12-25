@@ -28,7 +28,6 @@
               mediainfo
               nav-parent-panel
               ouch
-              restore
               rich-preview
               starship
               sudo

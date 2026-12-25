@@ -34,6 +34,8 @@
         taste-skill = {
           input = "taste-skill";
           subdir = "skills";
+          # its subskills/ are parts of the parent skill. the bundle can't link a skill inside another
+          filter.maxDepth = 1;
         };
         unslop = {
           input = "unslop-skill";
