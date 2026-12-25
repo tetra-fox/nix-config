@@ -4,8 +4,9 @@
 
     programs.nixcord = {
       enable = true;
-      discord = {
-        vencord.enable = true;
+      discord.electron = {
+        enable = true;
+        clientMod = "vencord";
         krisp.enable = true;
         openASAR.enable = true;
         settings = {
