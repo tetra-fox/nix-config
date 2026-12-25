@@ -190,7 +190,11 @@
         };
       };
 
-      powerdevil.AC.autoSuspend.action = "nothing";
+      powerdevil.AC = {
+        autoSuspend.action = "nothing";
+        dimDisplay.idleTimeout = config.my.idle.dimAfter;
+        turnOffDisplay.idleTimeout = config.my.idle.displaysOffAfter;
+      };
 
       kwin = {
         nightLight.enable = true;
@@ -205,6 +209,8 @@
       };
 
       configFile = {
+        # plasma-manager writes the timeout but not this switch, and the timeout is ignored while it is false
+        powerdevilrc."AC/Display".TurnOffDisplayWhenIdle = true;
         kdeglobals = {
           General = {
             TerminalApplication = config.my.defaultApps.terminal;

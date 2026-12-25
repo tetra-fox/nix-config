@@ -1,4 +1,5 @@
 {sessionTarget, ...}: {
+  config,
   lib,
   pkgs,
   osConfig,
@@ -18,12 +19,12 @@ in {
     systemdTarget = sessionTarget;
     settings.listener = [
       {
-        timeout = 300;
+        timeout = config.my.idle.dimAfter;
         on-timeout = "${idle-dim} dim 33";
         on-resume = "${idle-dim} restore";
       }
       {
-        timeout = 900;
+        timeout = config.my.idle.displaysOffAfter;
         # restore while the monitors are still awake: ddc/ci writes get no reply, and a
         # monitor asleep or waking drops them silently. it keeps the level through standby
         on-timeout = "${idle-dim} restore; ${hyprctl} dispatch 'hl.dsp.dpms({ action = \"off\" })'";

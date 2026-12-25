@@ -85,6 +85,20 @@ in {
     };
   };
 
+  options.my.idle = {
+    dimAfter = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 300;
+      description = "seconds of inactivity before a desktop dims the displays";
+    };
+
+    displaysOffAfter = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 900;
+      description = "seconds of inactivity before a desktop turns the displays off";
+    };
+  };
+
   options.my.autostart = {
     targets = lib.mkOption {
       type = lib.types.listOf lib.types.str;
