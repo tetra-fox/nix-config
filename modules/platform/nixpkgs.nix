@@ -14,13 +14,8 @@
             colmena
             ;
         })
-        # nixd 2.9.4 does not compile against llvm 23, the nixpkgs default
-        # TODO: remove once nixpkgs-unstable has NixOS/nixpkgs#606829. the override then fails eval on an unknown llvmPackages argument
-        (_final: prev: {
-          nixd = prev.nixd.override {llvmPackages = prev.llvmPackages_21;};
-        })
         # nixpkgs orjson is a wrapper around meteorjson, whose wheel anki's offline uv resolve lacks
-        # TODO: remove once nixpkgs-unstable has NixOS/nixpkgs#607184
+        # TODO: remove once nixos-unstable has NixOS/nixpkgs#607184
         (_final: prev: {
           anki = prev.anki.overrideAttrs (old: {
             env = old.env // {UV_FIND_LINKS = "${old.env.UV_FIND_LINKS},${prev.python3.pkgs.meteorjson.dist}";};
