@@ -27,26 +27,7 @@
         zle -N sudo-command-line
         bindkey "\e\e" sudo-command-line
       '';
-      # from 26.08.03 the async engine is in the z-async submodule, which nixpkgs doesn't
-      # fetch, so every prompt errors. the hash is tied to the rev, bump it with nixpkgs
-      # TODO: drop once pkgs/by-name/zs/zsh-autocomplete sets fetchSubmodules
-      autocompleteSrc =
-        if lib.versionAtLeast pkgs.zsh-autocomplete.version "26.08.03"
-        then
-          pkgs.fetchFromGitHub {
-            owner = "marlonrichert";
-            repo = "zsh-autocomplete";
-            rev = pkgs.zsh-autocomplete.version;
-            fetchSubmodules = true;
-            # upstream's .gitmodules has z-async at git@github.com:, the sandbox has no ssh
-            # TODO: drop with the block above, or sooner if upstream fixes .gitmodules
-            gitConfigFile = pkgs.writeText "zsh-autocomplete-gitconfig" ''
-              [url "https://github.com/"]
-              	insteadOf = git@github.com:
-            '';
-            hash = "sha256-XKreHmT3vkvYWk8IbGWv9RR/V5nIohcE/ck1SPjI++U=";
-          }
-        else "${pkgs.zsh-autocomplete}/share/zsh-autocomplete";
+      autocompleteSrc = "${pkgs.zsh-autocomplete}/share/zsh-autocomplete";
       # 26.05-darwin predates zsh-patina's nixpkgs packaging
       zshPatina = lib.mkOrder 1000 ''
         eval "$(${lib.getExe' pkgs.zsh-patina "zsh-patina"} activate)"

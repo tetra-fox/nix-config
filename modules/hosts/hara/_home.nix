@@ -184,8 +184,7 @@ in {
 
   home.packages = with pkgs; [
     cider-2
-    # TODO: re-enable once fetchurl passes bitwig's cookie CDN gate (6.0.6 loops, curl error 47)
-    # bitwig-studio
+    bitwig-studio
     tenacity
     blender
 

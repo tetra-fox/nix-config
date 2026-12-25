@@ -16,9 +16,7 @@
   };
 
   flake.modules.homeManager.obs-studio = {pkgs, ...}: let
-    obs = pkgs.obs-studio.override {
-      cudaSupport = true;
-    };
+    obs = pkgs.obs-studio;
   in {
     programs.obs-studio = {
       enable = true;
