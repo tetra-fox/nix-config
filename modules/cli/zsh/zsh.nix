@@ -48,9 +48,8 @@
           }
         else "${pkgs.zsh-autocomplete}/share/zsh-autocomplete";
       # 26.05-darwin predates zsh-patina's nixpkgs packaging
-      patina = pkgs.zsh-patina or inputs.zsh-patina.packages.${pkgs.stdenv.hostPlatform.system}.default;
       zshPatina = lib.mkOrder 1000 ''
-        eval "$(${lib.getExe' patina "zsh-patina"} activate)"
+        eval "$(${lib.getExe' pkgs.zsh-patina "zsh-patina"} activate)"
       '';
     in {
       home.packages = with pkgs; [
