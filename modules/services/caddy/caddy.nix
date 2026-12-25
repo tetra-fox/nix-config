@@ -122,7 +122,7 @@
             "github.com/caddy-dns/cloudflare@v0.2.4"
             "github.com/caddyserver/transform-encoder@v0.0.0-20260423033309-ba4124974830"
           ];
-          hash = "sha256-AsDwO6eIfJNa06rDzS9Q6hN4KXG64alMyXqO+N2bXuw=";
+          hash = "sha256-N/32TxHs21LBp3RnzooJa9gU/+kxXX7HolopOm1sJqo=";
         };
         description = "the caddy build. the default carries the cloudflare dns plugin and transform-encoder, fail2ban's log format";
       };
