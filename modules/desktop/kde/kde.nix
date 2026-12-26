@@ -147,6 +147,8 @@
                   format.custom = "ddd d MMM";
                   position = "belowTime";
                 };
+                # LC_TIME is en_GB for the 24h clock, which also means monday
+                calendar.firstDayOfWeek = "sunday";
               };
             }
             "org.kde.plasma.showdesktop"
