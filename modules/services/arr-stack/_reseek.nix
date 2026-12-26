@@ -112,9 +112,6 @@ in {
           downloads = "${media}/soulseek/downloads";
           incomplete = "${media}/soulseek/incomplete";
         };
-        # the share index is restored from the last scan at start, and the library is on NFS,
-        # whose changes made on the store send no notification
-        flags.force_share_scan = true;
         soulseek = {
           listen_port = cfg.reseek.soulseekPort;
           # the VPN provider forwards the port, there is no router to ask
