@@ -47,86 +47,88 @@
 in {
   # no defaults: the feature providing the app sets it, so a desktop on a host without one
   # fails eval instead of binding a key to a missing program
-  options.my.defaultApps = {
-    terminal = lib.mkOption {
-      type = lib.types.str;
-      description = "command that opens a terminal window";
-      example = "kitty";
+  options.my = {
+    defaultApps = {
+      terminal = lib.mkOption {
+        type = lib.types.str;
+        description = "command that opens a terminal window";
+        example = "kitty";
+      };
+
+      terminalDesktopId = lib.mkOption {
+        type = lib.types.str;
+        description = "desktop entry id of the terminal, for desktops that track launched apps by it";
+        example = "kitty.desktop";
+      };
+
+      fileManager = lib.mkOption {
+        type = lib.types.str;
+        description = "command that opens a file manager window";
+        example = "dolphin ~";
+      };
+
+      launcher = lib.mkOption {
+        type = lib.types.str;
+        description = "command that toggles the app launcher";
+        example = "vicinae toggle";
+      };
+
+      captureRegion = lib.mkOption {
+        type = lib.types.str;
+        description = "command that picks a screen region and copies a screenshot of it to the clipboard";
+        example = "yip -i -c";
+      };
+
+      recordRegion = lib.mkOption {
+        type = lib.types.str;
+        description = "command that picks a screen region and records it to a file";
+        example = "yip rec -o clip.mp4";
+      };
     };
 
-    terminalDesktopId = lib.mkOption {
-      type = lib.types.str;
-      description = "desktop entry id of the terminal, for desktops that track launched apps by it";
-      example = "kitty.desktop";
+    idle = {
+      dimAfter = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 300;
+        description = "seconds of inactivity before a desktop dims the displays";
+      };
+
+      displaysOffAfter = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 900;
+        description = "seconds of inactivity before a desktop turns the displays off";
+      };
     };
 
-    fileManager = lib.mkOption {
-      type = lib.types.str;
-      description = "command that opens a file manager window";
-      example = "dolphin ~";
-    };
+    autostart = {
+      targets = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        description = "systemd user targets that autostart apps bind to. DE modules append their own session target";
+      };
 
-    launcher = lib.mkOption {
-      type = lib.types.str;
-      description = "command that toggles the app launcher";
-      example = "vicinae toggle";
-    };
-
-    captureRegion = lib.mkOption {
-      type = lib.types.str;
-      description = "command that picks a screen region and copies a screenshot of it to the clipboard";
-      example = "yip -i -c";
-    };
-
-    recordRegion = lib.mkOption {
-      type = lib.types.str;
-      description = "command that picks a screen region and records it to a file";
-      example = "yip rec -o clip.mp4";
-    };
-  };
-
-  options.my.idle = {
-    dimAfter = lib.mkOption {
-      type = lib.types.ints.positive;
-      default = 300;
-      description = "seconds of inactivity before a desktop dims the displays";
-    };
-
-    displaysOffAfter = lib.mkOption {
-      type = lib.types.ints.positive;
-      default = 900;
-      description = "seconds of inactivity before a desktop turns the displays off";
-    };
-  };
-
-  options.my.autostart = {
-    targets = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [];
-      description = "systemd user targets that autostart apps bind to. DE modules append their own session target";
-    };
-
-    apps = lib.mkOption {
-      default = {};
-      description = "apps to launch at session start. each app module registers itself here";
-      type = lib.types.attrsOf (lib.types.submodule {
-        options = {
-          exec = lib.mkOption {
-            type = lib.types.str;
-            description = "command to run";
+      apps = lib.mkOption {
+        default = {};
+        description = "apps to launch at session start. each app module registers itself here";
+        type = lib.types.attrsOf (lib.types.submodule {
+          options = {
+            exec = lib.mkOption {
+              type = lib.types.str;
+              description = "command to run";
+            };
+            tray = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "wait for a StatusNotifierWatcher before launching";
+            };
+            targets = lib.mkOption {
+              type = lib.types.nullOr (lib.types.listOf lib.types.str);
+              default = null;
+              description = "override the default session targets for this app";
+            };
           };
-          tray = lib.mkOption {
-            type = lib.types.bool;
-            default = false;
-            description = "wait for a StatusNotifierWatcher before launching";
-          };
-          targets = lib.mkOption {
-            type = lib.types.nullOr (lib.types.listOf lib.types.str);
-            default = null;
-            description = "override the default session targets for this app";
-          };
-        };
-      });
+        });
+      };
     };
   };
 
