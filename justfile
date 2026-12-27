@@ -44,9 +44,10 @@ isolation:
     fi
     echo "isolation: ok"
 
-# list every host's toplevel as a flake attribute path, in a JSON list. darwin evaluates on linux
+# list every host's toplevel as a flake attribute path, in a JSON list. darwin evaluates on linux,
+# and easy-hosts leaves darwinConfigurations out when no host has that class
 hosts:
-    @nix eval --impure --json --expr 'let f = builtins.getFlake (toString ./.); in map (n: "nixosConfigurations.${n}.config.system.build.toplevel") (builtins.attrNames f.nixosConfigurations) ++ map (n: "darwinConfigurations.${n}.system") (builtins.attrNames f.darwinConfigurations)'
+    @nix eval --impure --json --expr 'let f = builtins.getFlake (toString ./.); in map (n: "nixosConfigurations.${n}.config.system.build.toplevel") (builtins.attrNames f.nixosConfigurations) ++ map (n: "darwinConfigurations.${n}.system") (builtins.attrNames (f.darwinConfigurations or {}))'
 
 # evaluate one of the paths `just hosts` lists down to its derivation
 eval attr:

@@ -34,7 +34,7 @@ everything else only has to stay out of the pacific evening.
 | 13:00 | 5:00a | 6:00a | mesa-svc-01/03, fairlane-svc-01, mesa-auth-01, hara, hara-wsl | podman image prune, including replaced tags (plus up to 30m random delay) |
 | 14:00 | 6:00a | 7:00a | hara, hara-wsl                                                | fstrim (servers run it nightly)                                           |
 
-hara and hara-wsl run pacific local time, so their rows land monday noon to 2p local. gc on an idle nvme is noise, and `persistent` catches up whenever the box happens to be on. myputer (also local time, launchd) does gc sunday 4a and optimise 5a.
+hara and hara-wsl run pacific local time, so their rows land monday noon to 2p local. gc on an idle nvme is noise, and `persistent` catches up whenever the box happens to be on.
 
 ## monthly
 

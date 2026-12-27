@@ -18,7 +18,7 @@ a feature that needs a flake input's module imports it itself through the file's
 
 `modules/profiles/` holds the bundles hosts start from:
 
-- `base`: the baseline under every host (nix, sshd, zsh, ...). `darwin.base` is the same baseline for macs (myputer), minus trim, which macos owns itself. sshd there is macos' own, hardened to fleet policy via an `sshd_config.d` drop-in
+- `base`: the baseline under every host (nix, sshd, zsh, ...). `darwin.base` is the same baseline for macs, minus trim, which macos owns itself. sshd there is macos' own, hardened to fleet policy via an `sshd_config.d` drop-in
 - `boot`: systemd-boot and lanzaboote, for hosts that bring their own bootloader
 - `workstation`: `base` and `boot` plus interactive-use features (audio, fonts, dev tools, ...)
 - `server`: `base` and `boot` plus what a headless proxmox vm needs (disko, impermanence, monitoring, ...)
