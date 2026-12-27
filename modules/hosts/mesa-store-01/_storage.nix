@@ -47,10 +47,21 @@
       "megamax/backup/postgres"
     ];
 
-  # on top of the pool's zstd, atime=off, xattr=sa. recordsize only applies to new writes
-  datasetProperties = {
-    # large audio files read start to finish
-    "megamax/music".recordsize = "1M";
+  # big files read start to finish. store stays at the default, it holds small files too
+  largeFileDatasets = [
+    "megamax/media"
+    "megamax/music"
+    "megamax/immich"
+    "megamax/backup/homeassistant"
+    "megamax/backup/timemachine"
+    "megamax/backup/postgres"
+  ];
+
+  # on top of the pool's zstd, atime=off, xattr=sa. recordsize and dnodesize only apply to new
+  # writes
+  datasetProperties = lib.recursiveUpdate (lib.genAttrs largeFileDatasets (_: {recordsize = "1M";})) {
+    # inherited by every dataset. samba's xattrs overflow a legacy dnode into a spill block
+    "megamax".dnodesize = "auto";
     # time machine keeps its own history and rewrites the bundle all the time, so every snapshot
     # pins the bands it replaced. dailies stay as a rollback for a corrupted bundle
     "megamax/backup/timemachine" = {
