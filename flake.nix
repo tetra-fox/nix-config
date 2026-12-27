@@ -1,8 +1,6 @@
 {
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
-    # x86_64-darwin pin: unstable dropped the platform, 26.05 keeps it until end of 2026
-    nixpkgs-darwin.url = "github:nixos/nixpkgs?ref=nixpkgs-26.05-darwin";
     nur = {
       url = "github:nix-community/NUR";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -14,12 +12,6 @@
     nix-vscode-extensions = {
       url = "github:nix-community/nix-vscode-extensions";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # x86_64-darwin pin: later revs drop the platform and the overlay indexes
-    # systemPlatform.${system} unguarded
-    nix-vscode-extensions-darwin = {
-      url = "github:nix-community/nix-vscode-extensions?rev=1c7bb95446387973178363916a51b14515fa5ee4";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     tetra-nurpkgs = {
       url = "github:tetra-fox/nurpkgs";
@@ -43,15 +35,13 @@
       inputs.home-manager.follows = "home-manager";
     };
     nix-darwin = {
-      # release branch matching the nixpkgs-darwin pin. nix-darwin asserts they agree
-      url = "github:nix-darwin/nix-darwin?ref=nix-darwin-26.05";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
+      # master tracks nixpkgs unstable. nix-darwin asserts they agree
+      url = "github:nix-darwin/nix-darwin";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     colmena = {
       url = "github:zhaofengli/colmena";
-      # darwin pin: the devshell pulls colmena on x86_64-darwin. the CLI and makeHive
-      # (modules/flake/colmena) must come from one input, so it isn't split per platform
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     disko = {
       url = "github:nix-community/disko";

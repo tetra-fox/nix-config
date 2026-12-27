@@ -69,8 +69,8 @@
     };
   };
 
-  # zen comes from the homebrew cask here, the zen flake has no x86_64-darwin build. a policies.json
-  # in the bundle breaks its codesign seal and spctl rejects the app, so policies go through defaults
+  # zen is the homebrew cask here. a policies.json in the bundle breaks its codesign seal and
+  # spctl rejects the app, so policies go through defaults
   flake.modules.darwin.zen-browser = {
     config,
     lib,

@@ -83,25 +83,20 @@ in {
           }
           # not specialArgs, so `self` doesn't leak into home-manager
           {_module.args.nixosConfigurations = inputs.self.nixosConfigurations;}
-          ({config, ...}: {
+          {
             nixpkgs.overlays =
               [
-                # hostPlatform, not pkgs: pkgs would depend on these overlays
-                (
-                  if config.nixpkgs.hostPlatform.system == "x86_64-darwin"
-                  then inputs.nix-vscode-extensions-darwin.overlays.default
-                  else inputs.nix-vscode-extensions.overlays.default
-                )
+                inputs.nix-vscode-extensions.overlays.default
                 inputs.quickshell.overlays.default
                 inputs.nix-yazi-plugins.overlays.default
                 inputs.tetra-nurpkgs.overlays.default
-                # the overlay builds from the host's pkgs. the packages output would use unstable on the mac
+                # the overlay builds from the host's pkgs
                 inputs.apple-fonts.overlays.default
                 # the mac's zen addons come from nur.repos.rycee too
                 inputs.nur.overlays.default
               ]
               ++ overlays;
-          })
+          }
           ({pkgs, ...}: {
             home-manager = {
               sharedModules = [homeManager.fleet];

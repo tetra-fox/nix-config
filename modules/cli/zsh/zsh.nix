@@ -28,7 +28,6 @@
         bindkey "\e\e" sudo-command-line
       '';
       autocompleteSrc = "${pkgs.zsh-autocomplete}/share/zsh-autocomplete";
-      # 26.05-darwin predates zsh-patina's nixpkgs packaging
       zshPatina = lib.mkOrder 1000 ''
         eval "$(${lib.getExe' pkgs.zsh-patina "zsh-patina"} activate)"
       '';

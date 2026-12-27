@@ -10,16 +10,12 @@
     if pkgs.stdenv.hostPlatform.isDarwin
     then "${flakeRoot}.darwinConfigurations.${hostName}"
     else "${flakeRoot}.nixosConfigurations.${hostName}";
-  nixpkgsInput =
-    if pkgs.stdenv.hostPlatform.isDarwin
-    then "nixpkgs-darwin"
-    else "nixpkgs";
   classOptions =
     if pkgs.stdenv.hostPlatform.isDarwin
     then {darwin.expr = "${hostConfig}.options";}
     else {nixos.expr = "${hostConfig}.options";};
 in {
-  nixpkgs.expr = "import ${flakeRoot}.inputs.${nixpkgsInput} { }";
+  nixpkgs.expr = "import ${flakeRoot}.inputs.nixpkgs { }";
   options =
     classOptions
     // {
