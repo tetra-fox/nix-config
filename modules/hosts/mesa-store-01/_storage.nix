@@ -51,7 +51,18 @@
   datasetProperties = {
     # large audio files read start to finish
     "megamax/music".recordsize = "1M";
+    # time machine keeps its own history and rewrites the bundle all the time, so every snapshot
+    # pins the bands it replaced. dailies stay as a rollback for a corrupted bundle
+    "megamax/backup/timemachine" = {
+      refquota = timeMachineCap;
+      "com.sun:auto-snapshot:hourly" = "false";
+      "com.sun:auto-snapshot:weekly" = "false";
+      "com.sun:auto-snapshot:monthly" = "false";
+    };
   };
+
+  # samba only advises the mac of it, the refquota enforces it
+  timeMachineCap = "1T";
 
   nfs = fleet.nfs-exports "/mnt/megamax" {
     media = {
@@ -221,7 +232,7 @@ in {
       "create mask" = "0600";
       "directory mask" = "0700";
       "fruit:time machine" = "yes";
-      "fruit:time machine max size" = "2T";
+      "fruit:time machine max size" = timeMachineCap;
     };
   };
 }
