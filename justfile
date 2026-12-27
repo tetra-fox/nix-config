@@ -52,6 +52,10 @@ hosts:
 eval attr:
     nix eval --raw '.#{{ attr }}.drvPath'
 
+# build one of the paths `just hosts` lists. --keep-going so one run reports every package that fails
+build attr:
+    nix build '.#{{ attr }}' --keep-going --no-link
+
 # run a VM test named in modules/tests/vm/vm.nix. needs kvm
 vm-test name:
     nix build .#checks.x86_64-linux.{{name}} -L --no-link

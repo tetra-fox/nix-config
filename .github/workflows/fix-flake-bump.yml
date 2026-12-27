@@ -22,15 +22,16 @@ concurrency:
 env:
   BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
   RUN_ID: ${{ inputs.run || github.event.workflow_run.id }}
-  # each round is a claude session and a full gate, so a bump it cannot fix stops here
-  MAX_ROUNDS: 3
+  # a session sees every failure at once, so a second round is for what only the full gate shows.
+  # a bump it cannot fix stops here
+  MAX_ROUNDS: 2
   GH_TOKEN: ${{ github.token }}
 
 jobs:
   fix:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     permissions:
       contents: write
       pull-requests: write
@@ -55,6 +56,8 @@ jobs:
       - uses: tetra-fox/ci/setup-nix@main
         if: steps.rounds.outputs.go
         with:
+          # the session builds whole hosts
+          free-disk-space: true
           ssh-private-key: ${{ secrets.NIX_SECRETS_DEPLOY_KEY }}
       - name: Set the commit author
         if: steps.rounds.outputs.go
@@ -77,6 +80,8 @@ jobs:
             The gate is the justfile, run in the ci dev shell:
             - `nix develop .#ci -c just ci` for formatting, lint and the fleet checks
             - `nix develop .#ci -c just eval <attr>` for one host, `just hosts` lists them
+            - `nix develop .#ci -c just build <attr>` to build that host. It keeps going past a
+              failed package, so one run lists every package that fails. `nix log <drv>` shows why
             - `nix develop .#ci -c just vm-test <name>` for one VM test, `just checks vm` lists them
             - `nix develop .#ci -c just update-caddy-hash` when the caddy vendor hash is stale
             Rerun every recipe that failed and finish only when each passes.
@@ -93,16 +98,22 @@ jobs:
             - Comments are lowercase ASCII, one or two lines, and say why the code is like this, not
               what it does or what changed.
 
-            Commit each fix on its own with `git commit`. The message is one subject of 50 characters
+            Then clear the workarounds earlier bumps left. Search the tree for comments with a TODO
+            that names an upstream issue or pull request. For each one, read the issue with
+            `gh issue view` or `gh pr view`. If it is resolved, remove the workaround and its
+            comment, and keep the removal only if the hosts that used it still build on the new
+            inputs. A closed issue whose fix has not reached the pinned input stays.
+
+            Commit each fix and each removal on its own with `git commit`. The message is one subject of 50 characters
             or fewer like `fix(caddy): follow the renamed plugin option`, with no body and no
             trailers. Do not push, the workflow does.
 
-            Return a summary for the pull request: each failure, its cause and what you changed, and
-            every workaround with its upstream issue. Say so plainly if something is still broken.
+            Return a summary for the pull request: each failure, its cause and what you changed,
+            every workaround you added with its upstream issue, and every old one you removed. Say so plainly if something is still broken.
           claude_args: |
             --model claude-fable-5-2
             --max-turns 150
-            --allowedTools "Bash(gh run view:*),Bash(nix develop .#ci -c just:*),Bash(nix eval:*),Bash(nix build:*),Bash(nix log:*),Bash(git add:*),Bash(git commit:*)"
+            --allowedTools "Bash(gh run view:*),Bash(nix develop .#ci -c just:*),Bash(nix eval:*),Bash(nix build:*),Bash(nix log:*),Bash(gh issue view:*),Bash(gh pr view:*),Bash(git add:*),Bash(git commit:*)"
             --json-schema '{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"]}'
       - name: Push the fix and rerun the gate
         if: steps.rounds.outputs.go
