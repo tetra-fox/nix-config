@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # update-flake.yml starts the gate on its bump branch, since a GITHUB_TOKEN push starts nothing
+  workflow_dispatch:
 
 permissions:
   contents: read

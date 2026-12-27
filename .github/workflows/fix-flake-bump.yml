@@ -1,0 +1,118 @@
+name: fix-flake-bump
+
+on:
+  # update-flake.yml names the branch
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [flake-bump]
+  workflow_dispatch:
+    inputs:
+      run:
+        description: the failed run to read
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fix-flake-bump
+  cancel-in-progress: false
+
+env:
+  BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
+  RUN_ID: ${{ inputs.run || github.event.workflow_run.id }}
+  # each round is a claude session and a full gate, so a bump it cannot fix stops here
+  MAX_ROUNDS: 3
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  fix:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write # reads the failed run and starts ci.yml on the branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BRANCH }}
+          fetch-depth: 0
+      # the branch is rebuilt from main each week, so the runs since its first commit are this bump's
+      - name: Count the rounds
+        id: rounds
+        run: |
+          since=$(git log --reverse --format=%cI origin/main..HEAD | head -1)
+          n=$(gh run list --workflow fix-flake-bump.yml --created ">=$since" --json conclusion --jq '[.[] | select(.conclusion != "skipped")] | length')
+          echo "round $n of $MAX_ROUNDS"
+          if [ "$n" -gt "$MAX_ROUNDS" ]; then
+            gh pr comment "$BRANCH" --body "The gate still fails after $MAX_ROUNDS fix rounds. This bump needs a person."
+            exit 0
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+      - uses: tetra-fox/ci/setup-nix@main
+        if: steps.rounds.outputs.go
+        with:
+          ssh-private-key: ${{ secrets.NIX_SECRETS_DEPLOY_KEY }}
+      - name: Set the commit author
+        if: steps.rounds.outputs.go
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - id: claude
+        if: steps.rounds.outputs.go
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # without it the action asks for the claude github app
+          github_token: ${{ github.token }}
+          prompt: |
+            This checkout is the branch of the weekly flake input bump for a NixOS fleet. The bump
+            broke something: run ${{ env.RUN_ID }} failed. Read it with
+            `gh run view ${{ env.RUN_ID }} --log-failed`, find out why each failure happens, and fix
+            the configuration so the gate passes on the new inputs.
+
+            The gate is the justfile, run in the ci dev shell:
+            - `nix develop .#ci -c just ci` for formatting, lint and the fleet checks
+            - `nix develop .#ci -c just eval <attr>` for one host, `just hosts` lists them
+            - `nix develop .#ci -c just vm-test <name>` for one VM test, `just checks vm` lists them
+            - `nix develop .#ci -c just update-caddy-hash` when the caddy vendor hash is stale
+            Rerun every recipe that failed and finish only when each passes.
+
+            How to fix:
+            - Fix the cause. A renamed or removed option or package gets the config moved to what
+              replaced it. Read the nixpkgs source in the store before guessing.
+            - When upstream itself is broken, a workaround (an override, a patch, a disabled check on
+              one package) is fine. Put a comment on it that names the upstream issue with its link,
+              and a `TODO: remove when <issue> is resolved upstream`.
+            - Do not roll an input back in flake.lock, drop a host, a service or a feature, delete or
+              loosen a test, or edit anything under .github. If nothing else works, leave the tree
+              as it was and say why.
+            - Comments are lowercase ASCII, one or two lines, and say why the code is like this, not
+              what it does or what changed.
+
+            Commit each fix on its own with `git commit`. The message is one subject of 50 characters
+            or fewer like `fix(caddy): follow the renamed plugin option`, with no body and no
+            trailers. Do not push, the workflow does.
+
+            Return a summary for the pull request: each failure, its cause and what you changed, and
+            every workaround with its upstream issue. Say so plainly if something is still broken.
+          claude_args: |
+            --model claude-fable-5-2
+            --max-turns 150
+            --allowedTools "Bash(gh run view:*),Bash(nix develop .#ci -c just:*),Bash(nix eval:*),Bash(nix build:*),Bash(nix log:*),Bash(git add:*),Bash(git commit:*)"
+            --json-schema '{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"]}'
+      - name: Push the fix and rerun the gate
+        if: steps.rounds.outputs.go
+        env:
+          SUMMARY: ${{ fromJSON(steps.claude.outputs.structured_output || '{}').summary }}
+        run: |
+          gh pr comment "$BRANCH" --body "${SUMMARY:-The fix session returned no summary.}"
+          if [ "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$BRANCH")" ]; then
+            echo "no fix was committed"
+            exit 1
+          fi
+          git push origin "$BRANCH"
+          gh workflow run ci.yml --ref "$BRANCH"

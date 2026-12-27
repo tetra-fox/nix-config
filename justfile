@@ -68,12 +68,18 @@ update-topology:
     install -m 644 "$out"/network.svg images/topology/network.svg && \
     echo "wrote images/topology/main.svg and images/topology/network.svg"
 
-# bump flake inputs and the caddy hash that moves with nixpkgs' go, then commit both together and push
-update:
+# bump flake inputs and the caddy hash that moves with nixpkgs' go. update-flake.yml runs it weekly
+bump:
     nix flake update
     just _caddy-hash
-    git diff --quiet -- flake.lock {{ caddy_file }} || git commit -m "chore(flake): update inputs" -- flake.lock {{ caddy_file }}
+
+# bump, then commit the lock and the hash together and push
+update: bump _commit-bump
     git push
+
+[private]
+_commit-bump:
+    git diff --quiet -- flake.lock {{ caddy_file }} || git commit -m "chore(flake): update inputs" -- flake.lock {{ caddy_file }}
 
 # refresh lab.caddy.package's vendor hash after a caddy or plugin bump, and commit it
 update-caddy-hash:
