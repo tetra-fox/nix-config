@@ -113,14 +113,14 @@
     roleReconcileSql =
       lib.concatStringsSep "\n"
       (lib.mapAttrsToList (name: role:
-        ''
-          \getenv ${pwVar name} ${pwEnv name}
-        ''
-        + roleSql {
-          inherit name role;
-          passwordVar = pwVar name;
-        })
-      cfg.roles);
+          ''
+            \getenv ${pwVar name} ${pwEnv name}
+          ''
+          + roleSql {
+            inherit name role;
+            passwordVar = pwVar name;
+          })
+        cfg.roles);
 
     # read back by \getenv. not psql -v, argv is world-readable in /proc/<pid>/cmdline
     roleCredEnv =

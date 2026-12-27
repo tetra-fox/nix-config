@@ -45,20 +45,21 @@
     }
   ];
 
-  units = lib.mapAttrs' (arr: _: let
-    unit = "${arr}-downloadclients";
-  in
-    lib.nameValuePair unit (api.reconcileUnit {
-      inherit arr unit;
-      description = "register download clients in ${arr} via api";
-      after = ["${arr}.service" "recyclarr.service"];
-      resource = "downloadclient";
-      schemaKey = "implementationName";
-      label = "download client";
-      items = clientsFor arr unit;
-      secret = sabKey;
-    }))
-  api.libraryArrs;
+  units =
+    lib.mapAttrs' (arr: _: let
+      unit = "${arr}-downloadclients";
+    in
+      lib.nameValuePair unit (api.reconcileUnit {
+        inherit arr unit;
+        description = "register download clients in ${arr} via api";
+        after = ["${arr}.service" "recyclarr.service"];
+        resource = "downloadclient";
+        schemaKey = "implementationName";
+        label = "download client";
+        items = clientsFor arr unit;
+        secret = sabKey;
+      }))
+    api.libraryArrs;
 in {
   systemd.services = units;
   sops.secrets."sabnzbd/api_key".restartUnits = map (unit: "${unit}.service") (lib.attrNames units);

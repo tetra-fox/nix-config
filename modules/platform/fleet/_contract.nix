@@ -60,13 +60,14 @@ in {
       # each other's
       publish = lib.mkOption {
         type = lib.types.submodule {
-          options = lib.mapAttrs (cap: _:
-            lib.mkOption {
-              type = lib.types.attrsOf lib.types.anything;
-              default = {};
-              description = "facts consumers of '${cap}' read through (topo.provider \"${cap}\").facts";
-            })
-          caps;
+          options =
+            lib.mapAttrs (cap: _:
+              lib.mkOption {
+                type = lib.types.attrsOf lib.types.anything;
+                default = {};
+                description = "facts consumers of '${cap}' read through (topo.provider \"${cap}\").facts";
+              })
+            caps;
         };
         default = {};
         description = "plain facts this host publishes with a capability it provides, e.g. a port or a vip. a `vip` fact becomes the provider's endpoint";

@@ -259,47 +259,49 @@ in {
       {
         sops.secrets = lib.genAttrs allSopsRefs (_: {});
 
-        sops.templates = lib.mapAttrs' (name: arr:
-          lib.nameValuePair "${name}.env" {
-            content = mkEnvFileContent name arr;
-            restartUnits = ["${name}.service"];
-            # default root 0400 on purpose: systemd reads EnvironmentFile as root, and a
-            # media-group mode would leak the pg password to every media member
-          })
-        arrs;
+        sops.templates =
+          lib.mapAttrs' (name: arr:
+            lib.nameValuePair "${name}.env" {
+              content = mkEnvFileContent name arr;
+              restartUnits = ["${name}.service"];
+              # default root 0400 on purpose: systemd reads EnvironmentFile as root, and a
+              # media-group mode would leak the pg password to every media member
+            })
+          arrs;
       }
 
       {
         services = lib.mkMerge (lib.mapAttrsToList (name: arr:
-          lib.optionalAttrs (arr.library != null) {
-            ${name} = {
-              enable = true;
-              group = mediaGroup;
-              dataDir = "${siteData}/${name}";
-              environmentFiles = [config.sops.templates."${name}.env".path];
-              # mirror the env-injected values so the module defaults don't override them
-              settings = {
-                auth.method = "Forms";
-                auth.required = "DisabledForLocalAddresses";
-                log.level = "info";
+            lib.optionalAttrs (arr.library != null) {
+              ${name} = {
+                enable = true;
+                group = mediaGroup;
+                dataDir = "${siteData}/${name}";
+                environmentFiles = [config.sops.templates."${name}.env".path];
+                # mirror the env-injected values so the module defaults don't override them
+                settings = {
+                  auth.method = "Forms";
+                  auth.required = "DisabledForLocalAddresses";
+                  log.level = "info";
+                };
               };
-            };
-          })
-        arrs);
+            })
+          arrs);
       }
 
       {
         users.groups.${mediaGroup}.gid = config.lab.media.gid;
-        users.users = lib.mapAttrs (name: arr:
-          if arr.library != null
-          then {inherit (arr) uid;}
-          else {
-            isSystemUser = true;
-            inherit (arr) uid;
-            group = mediaGroup;
-            home = "${siteData}/${name}";
-          })
-        arrs;
+        users.users =
+          lib.mapAttrs (name: arr:
+            if arr.library != null
+            then {inherit (arr) uid;}
+            else {
+              isSystemUser = true;
+              inherit (arr) uid;
+              group = mediaGroup;
+              home = "${siteData}/${name}";
+            })
+          arrs;
 
         # upstream only sets StateDirectory for the default dataDir, without it the unit
         # fails "Cannot create AppFolder"
@@ -310,23 +312,23 @@ in {
       {
         systemd.services = lib.mkMerge [
           (lib.mapAttrs (name: arr:
-            if arr.library != null
-            then netnsDeps
-            else
-              # recursiveUpdate, // would drop netnsDeps' serviceConfig
-              lib.recursiveUpdate netnsDeps {
-                description = lib.toSentenceCase name;
-                wantedBy = ["multi-user.target"];
-                serviceConfig = {
-                  Type = "simple";
-                  User = name;
-                  Group = mediaGroup;
-                  ExecStart = "${pkgs.${name}}/bin/${lib.toSentenceCase name} -nobrowser -data=${siteData}/${name}";
-                  EnvironmentFile = [config.sops.templates."${name}.env".path];
-                  Restart = "on-failure";
-                };
-              })
-          arrs)
+              if arr.library != null
+              then netnsDeps
+              else
+                # recursiveUpdate, // would drop netnsDeps' serviceConfig
+                lib.recursiveUpdate netnsDeps {
+                  description = lib.toSentenceCase name;
+                  wantedBy = ["multi-user.target"];
+                  serviceConfig = {
+                    Type = "simple";
+                    User = name;
+                    Group = mediaGroup;
+                    ExecStart = "${pkgs.${name}}/bin/${lib.toSentenceCase name} -nobrowser -data=${siteData}/${name}";
+                    EnvironmentFile = [config.sops.templates."${name}.env".path];
+                    Restart = "on-failure";
+                  };
+                })
+            arrs)
 
           {qbittorrent = netnsDeps;}
 

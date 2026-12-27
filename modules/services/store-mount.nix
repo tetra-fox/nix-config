@@ -8,23 +8,24 @@
     ...
   }: {
     # a store reboot must not wedge boot here
-    fileSystems = lib.mapAttrs' (share: m:
-      lib.nameValuePair m.mountpoint {
-        device = "${(topo.provider "storage").ip}:/${share}";
-        fsType = "nfs";
-        options = [
-          "nfsvers=4.2"
-          "nofail"
-          "x-systemd.automount"
-          "x-systemd.idle-timeout=600"
-          "_netdev"
-        ];
-      })
-    config.lab.storage.mounts;
+    fileSystems =
+      lib.mapAttrs' (share: m:
+        lib.nameValuePair m.mountpoint {
+          device = "${(topo.provider "storage").ip}:/${share}";
+          fsType = "nfs";
+          options = [
+            "nfsvers=4.2"
+            "nofail"
+            "x-systemd.automount"
+            "x-systemd.idle-timeout=600"
+            "_netdev"
+          ];
+        })
+      config.lab.storage.mounts;
 
     systemd.services = lib.mkMerge (lib.mapAttrsToList (_: m:
-      lib.genAttrs m.gatedServices
-      (_: {unitConfig.RequiresMountsFor = [m.mountpoint];}))
-    config.lab.storage.mounts);
+        lib.genAttrs m.gatedServices
+        (_: {unitConfig.RequiresMountsFor = [m.mountpoint];}))
+      config.lab.storage.mounts);
   };
 }

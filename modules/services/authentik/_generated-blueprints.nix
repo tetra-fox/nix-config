@@ -68,11 +68,11 @@
         identifiers: { target: !KeyOf app-${slug}, policy: !KeyOf any-user }
         attrs: { order: ${toString (lib.length c.accessGroups)} }
     ''}${lib.concatStrings (lib.mapAttrsToList (name: groups: ''
-      - model: authentik_core.applicationentitlement
-        id: ${q "entitlement-${slug}-${name}"}
-        identifiers: { app: !KeyOf app-${slug}, name: ${q name} }
-      ${groupBindings "entitlement-${slug}-${name}" groups}'')
-    c.entitlements)}'';
+        - model: authentik_core.applicationentitlement
+          id: ${q "entitlement-${slug}-${name}"}
+          identifiers: { app: !KeyOf app-${slug}, name: ${q name} }
+        ${groupBindings "entitlement-${slug}-${name}" groups}'')
+      c.entitlements)}'';
 
   # a sops template, for the spliced secrets
   oidcProvidersBlueprint = ''

@@ -26,13 +26,13 @@ in
   # XPIProvider detects sideloaded changes by mtime and path, and store files are all mtime 1, so a
   # symlinked xpi never updates. updates_disabled stops the browser fetching its own copy
   lib.listToAttrs (map (pkg:
-    lib.nameValuePair pkg.addonId {
-      installation_mode = "normal_installed";
-      updates_disabled = true;
-      # braces are not legal in a url path, percent-encode them
-      install_url =
-        "file://"
-        + lib.replaceStrings ["{" "}"] ["%7B" "%7D"]
-        "${pkg}/share/mozilla/extensions/${firefoxAppId}/${pkg.addonId}.xpi";
-    })
-  extensions)
+      lib.nameValuePair pkg.addonId {
+        installation_mode = "normal_installed";
+        updates_disabled = true;
+        # braces are not legal in a url path, percent-encode them
+        install_url =
+          "file://"
+          + lib.replaceStrings ["{" "}"] ["%7B" "%7D"]
+          "${pkg}/share/mozilla/extensions/${firefoxAppId}/${pkg.addonId}.xpi";
+      })
+    extensions)

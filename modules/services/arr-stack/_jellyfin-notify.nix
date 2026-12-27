@@ -45,21 +45,22 @@
     }
   ];
 
-  units = lib.mapAttrs' (arr: _: let
-    unit = "${arr}-jellyfin-notify";
-  in
-    lib.nameValuePair unit (api.reconcileUnit {
-      inherit arr unit;
-      description = "register jellyfin rescan notification in ${arr} via api";
-      # the connection test the arr runs on save needs the key already in jellyfin
-      after = ["${arr}.service" "jellyfin-apikey.service"];
-      resource = "notification";
-      schemaKey = "implementation";
-      label = "notification";
-      items = notificationFor arr unit;
-      secret = jellyfinKey;
-    }))
-  api.libraryArrs;
+  units =
+    lib.mapAttrs' (arr: _: let
+      unit = "${arr}-jellyfin-notify";
+    in
+      lib.nameValuePair unit (api.reconcileUnit {
+        inherit arr unit;
+        description = "register jellyfin rescan notification in ${arr} via api";
+        # the connection test the arr runs on save needs the key already in jellyfin
+        after = ["${arr}.service" "jellyfin-apikey.service"];
+        resource = "notification";
+        schemaKey = "implementation";
+        label = "notification";
+        items = notificationFor arr unit;
+        secret = jellyfinKey;
+      }))
+    api.libraryArrs;
 in {
   warnings = lib.optional (media.hosts != [] && !local) ''
     arr-stack: jellyfin runs on ${lib.concatStringsSep ", " media.hosts}, which the vpn netns

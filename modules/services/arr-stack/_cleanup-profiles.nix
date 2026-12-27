@@ -15,24 +15,25 @@
     text = builtins.readFile ./cleanup-profiles.sh;
   };
 
-  units = lib.mapAttrs' (arr: _: let
-    unit = "${arr}-cleanup-profiles";
-  in
-    lib.nameValuePair unit {
-      description = "delete unmanaged quality profiles from ${arr}";
-      environment = {
-        APP = arr;
-        BASE_URL = api.baseUrl arr;
-        ARR_KEY_FILE = api.credentialPath unit (api.arrKeyCredential arr);
-        MANAGED_FILE = managedFile;
-      };
-      serviceConfig = {
-        Type = "oneshot";
-        LoadCredential = [(api.arrKeyLoad arr)];
-        ExecStart = lib.getExe cleanup;
-      };
-    })
-  api.libraryArrs;
+  units =
+    lib.mapAttrs' (arr: _: let
+      unit = "${arr}-cleanup-profiles";
+    in
+      lib.nameValuePair unit {
+        description = "delete unmanaged quality profiles from ${arr}";
+        environment = {
+          APP = arr;
+          BASE_URL = api.baseUrl arr;
+          ARR_KEY_FILE = api.credentialPath unit (api.arrKeyCredential arr);
+          MANAGED_FILE = managedFile;
+        };
+        serviceConfig = {
+          Type = "oneshot";
+          LoadCredential = [(api.arrKeyLoad arr)];
+          ExecStart = lib.getExe cleanup;
+        };
+      })
+    api.libraryArrs;
 in {
   systemd.services =
     units
