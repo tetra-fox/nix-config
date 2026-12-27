@@ -294,11 +294,11 @@
         "rust-overlay": "rust-overlay_4"
       },
       "locked": {
-        "lastModified": 1797480776,
-        "narHash": "sha256-4mbTadRluY13KEkpXCW/TeW4UkfFvPA9ApMLwKZd2+k=",
+        "lastModified": 1797640456,
+        "narHash": "sha256-kzd0DhVxoqAV+H1VDtkMaF7CBkuOXKFSQm24xOf7o6w=",
         "owner": "tetra-fox",
         "repo": "ci",
-        "rev": "d043eea9574bca0697345082d862e39256051cb2",
+        "rev": "fe7b8a32d43e1046f06b2f2a7e349b109b784706",
         "type": "github"
       },
       "original": {
@@ -309,7 +309,7 @@
     },
     "ci_5": {
       "inputs": {
-        "nixpkgs": "nixpkgs_5",
+        "nixpkgs": "nixpkgs_6",
         "rust-overlay": "rust-overlay_6"
       },
       "locked": {
@@ -381,11 +381,11 @@
     },
     "crane_2": {
       "locked": {
-        "lastModified": 1797383977,
-        "narHash": "sha256-u1XjFo2JhkMnUTMTEdR1GiI5LOnFJf24fobt1D9U9OQ=",
+        "lastModified": 1797626930,
+        "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
         "owner": "ipetkov",
         "repo": "crane",
-        "rev": "d998cece3aa3e1b6bbb405f361af53b7e3682406",
+        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
         "type": "github"
       },
       "original": {
@@ -1169,11 +1169,11 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1796087880,
-        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "lastModified": 1797189117,
+        "narHash": "sha256-vrZ57D6py3H5lm1PIVOoIsn2MKetRMkXCz/YKuyb19A=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "rev": "39b5f66b5e5b20ccd09f8bb68dfb44126068fe94",
         "type": "github"
       },
       "original": {
@@ -1184,6 +1184,22 @@
       }
     },
     "nixpkgs_4": {
+      "locked": {
+        "lastModified": 1798117420,
+        "narHash": "sha256-3JbMOm22c9+edqJPdHHyrNy2zn7h1H2W5NJuYBT8C/M=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c6886d43ba48ee635b6fdd0959ce725b4d72efd2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_5": {
       "locked": {
         "lastModified": 1796307004,
         "narHash": "sha256-sIqF3AGEo0BfrfsKxVQ5jdtEAwMInffjfJ5QCdL83lw=",
@@ -1199,7 +1215,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_5": {
+    "nixpkgs_6": {
       "locked": {
         "lastModified": 1796087880,
         "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
@@ -1411,11 +1427,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798193277,
-        "narHash": "sha256-1vn/eOytGKmgg7NWPLhYpqD5IUBwuWNlgbAbU7EGvPA=",
+        "lastModified": 1798321282,
+        "narHash": "sha256-LrTNfbj8QfFyPL0t/zupL7CQsEJ8hiMIocBLn+l2XDY=",
         "owner": "reseek-rs",
         "repo": "reseek",
-        "rev": "218f9dcac1f9597ba22b886d7aab6dfb5ba53170",
+        "rev": "0ad7ce7126a76fcc66703155ed8e37267274f744",
         "type": "github"
       },
       "original": {
@@ -1539,18 +1555,14 @@
     },
     "rust-overlay_4": {
       "inputs": {
-        "nixpkgs": [
-          "reseek",
-          "ci",
-          "nixpkgs"
-        ]
+        "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1796734815,
-        "narHash": "sha256-16u9PWMkrOfMsOO8p2urejRYNYy7N71Dotu7C5t1x08=",
+        "lastModified": 1798188568,
+        "narHash": "sha256-zR9G53h4TAvsmN52sMBS+rL/vtlmomckxqg9Fj0D1aY=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "00937cecb042acd8f76a06824f4af5c2fad1b043",
+        "rev": "cd348bd66904e06aa4b086710f02488146d47b65",
         "type": "github"
       },
       "original": {
@@ -2006,7 +2018,7 @@
     "yazi": {
       "inputs": {
         "flake-utils": "flake-utils_3",
-        "nixpkgs": "nixpkgs_4",
+        "nixpkgs": "nixpkgs_5",
         "rust-overlay": "rust-overlay_5"
       },
       "locked": {
