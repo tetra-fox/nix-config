@@ -15,6 +15,13 @@
   serversIni = "/var/lib/${sabnzbdStateDir}/.servers-rendered.ini";
 
   # created 0600 before writing, it holds the usenet credentials
+  # its bin dir is sabnzbd's script_dir, so its name is what a category's `script` refers to
+  unpackLeftovers = pkgs.writeShellApplication {
+    name = "unpack-leftover-archives";
+    runtimeInputs = with pkgs; [_7zz coreutils findutils];
+    text = builtins.readFile ./unpack-leftovers.sh;
+  };
+
   renderServersCmd = ''
     install -m 0600 /dev/null ${serversIni}
     {
@@ -105,6 +112,9 @@ in {
           complete_free = "1G";
           log_dir = "logs";
           admin_dir = "admin";
+          script_dir = "${unpackLeftovers}/bin";
+          # an archive that won't unpack fails the job, so the arr blocklists it and grabs another
+          script_can_fail = 1;
           host_whitelist = lib.concatStringsSep "," (
             [config.networking.hostName "${config.networking.hostName}.local" hostVethIp]
             ++ cfg.sabnzbdHostWhitelist
@@ -122,7 +132,7 @@ in {
             name = "*";
             order = 0;
             pp = 3;
-            script = "None";
+            script = unpackLeftovers.name;
             dir = "";
             priority = 0;
           };
