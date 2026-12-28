@@ -71,7 +71,6 @@ in {
           SSL.Port = 59034;
           ShareLimitAction = "Stop";
           Tags = "TD";
-          TempPath = "${torrents}/temp";
           TorrentContentLayout = "Subfolder";
           TorrentExportDirectory = "${torrents}/.torrents";
         };
@@ -93,10 +92,7 @@ in {
             trackerPortForwarding = false;
           };
           Connection.ResolvePeerCountries = true;
-          Downloads = {
-            SavePath = "${torrents}/";
-            TempPath = "${torrents}/temp/";
-          };
+          Downloads.SavePath = "${torrents}/";
           General.Locale = "en";
           Scheduler.days = "EveryDay";
           WebUI = {
