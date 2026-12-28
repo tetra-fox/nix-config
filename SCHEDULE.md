@@ -14,7 +14,7 @@
 | 12:00       | 4:00a | 5:00a | mesa-svc-01, fairlane-svc-01       | podman-auto-update: pulls and restarts containers labelled for auto-update                     |
 | 12:00-13:00 | 4-5a  | 5-6a  | mesa-dns-01/02, fairlane-dns-01/02 | bind RPZ blocklist refresh + graceful reload (1h random spread)                                |
 | 12:30       | 4:30a | 5:30a | all nixos servers                  | fstrim, so blocks gc freed reach the proxmox thin pool the same day                            |
-| 13:00       | 5:00a | 6:00a | mesa-svc-02                        | immich integrity checks (file checksums capped at 1h, missing files, untracked files)          |
+| 13:00       | 5:00a | 6:00a | mesa-svc-02                        | immich integrity checks (checksums capped at 5% of files or 1h, missing and untracked files)   |
 | 14:00       | 6:00a | 7:00a | mesa-svc-02                        | immich pg_dumpall to megamax/immich/backups over nfs (minutes)                                 |
 | 14:00       | 6:00a | 7:00a | mesa-db leader, fairlane-db-01     | postgres pg_dumpall, keep 14: mesa to megamax/backup/postgres over nfs, fairlane to local disk |
 | 14:00       | 6:00a | 7:00a | proxmox (external)                 | vzdump vm backup, configured in pve, not this repo                                             |

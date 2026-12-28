@@ -75,7 +75,9 @@ in {
       checksumFiles = {
         cronExpression = "0 13 * * *";
         enabled = true;
-        percentageLimit = 1;
+        # a fraction, not a percent. 5% a day rechecks the library every 20 days. at 1 only the
+        # time limit binds, and an hour reads about 400G off the nas
+        percentageLimit = 0.05;
         timeLimit = 3600000;
       };
       missingFiles = {
