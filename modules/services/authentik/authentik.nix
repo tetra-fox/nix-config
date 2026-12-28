@@ -129,6 +129,8 @@
             {
               host = authHost;
               inherit port;
+              # the root redirects into a login flow, which a probe would start on every scrape
+              probePath = "/-/health/ready/";
               # podman's published port DNATs before the input chain
               openFirewall = false;
             }

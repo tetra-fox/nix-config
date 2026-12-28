@@ -125,7 +125,7 @@ in {
             probePath = lib.mkOption {
               type = lib.types.str;
               default = "/";
-              description = "path the site's blackbox probe requests, which has to return a finite 2xx response";
+              description = "path the site's blackbox probe requests. it has to return a finite 2xx response, or on a forward_auth route the outpost's 302";
               example = "/status";
             };
             openFirewall = lib.mkOption {

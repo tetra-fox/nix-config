@@ -63,7 +63,8 @@ lab.monitoring.alerts = [
 
 ## server
 
-- `_blackbox.nix` probes the paths users hit: https for every route in the site's registry, a
+- `_blackbox.nix` probes the paths users hit: https for every route in the site's registry (a forward_auth
+  route passes on the outpost's 302, the probe doesn't follow it into a login flow), a
   dns query at the resolver endpoint, a tcp connect to the db endpoint on 5432. alerts:
   `probe failed`, `tls certificate expiring` under 14 days
 - `_appliances.nix` scrapes from site facts: one `node-<name>` job per

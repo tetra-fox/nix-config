@@ -17,7 +17,10 @@
 
   blackboxPort = config.services.prometheus.exporters.blackbox.port;
 
-  probeUrls = lib.unique (map (r: "https://${r.host}${r.probePath}") routesInSite);
+  urlsOf = routes: lib.unique (map (r: "https://${r.host}${r.probePath}") routes);
+  routes = lib.partition (r: lib.elem "forward_auth" r.middlewares) routesInSite;
+  probeUrls = urlsOf routes.wrong;
+  gatedProbeUrls = urlsOf routes.right;
 
   # prometheus scrapes the exporter, the real target travels as a query param
   probeJob = {
@@ -61,6 +64,18 @@
           fail_if_not_ssl = true;
         };
       };
+      # a forward_auth route answers a probe with the outpost's redirect to the login flow.
+      # following it starts a flow on authentik every scrape and only proves the login page
+      https_gated = {
+        prober = "http";
+        timeout = "10s";
+        http = {
+          preferred_ip_protocol = "ip4";
+          fail_if_not_ssl = true;
+          follow_redirects = false;
+          valid_status_codes = [302];
+        };
+      };
       dns = {
         prober = "dns";
         timeout = "5s";
@@ -92,6 +107,11 @@ in {
           name = "blackbox-https";
           module = "https";
           targets = probeUrls;
+        })
+        ++ lib.optional (gatedProbeUrls != []) (probeJob {
+          name = "blackbox-https-gated";
+          module = "https_gated";
+          targets = gatedProbeUrls;
         })
         ++ lib.optional (dnsEndpoint != null) (probeJob {
           name = "blackbox-dns";
