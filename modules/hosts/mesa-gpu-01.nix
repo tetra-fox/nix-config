@@ -40,6 +40,25 @@ in {
       # cuda builds for every package that has them, matching what the cuda cache builds
       nixpkgs.config.cudaSupport = true;
 
+      # opencv's cuda build can't find the libcuda stub at this nixpkgs pin, which breaks
+      # faster-whisper through onnxruntime and openvino. same flag as the upstream fix
+      # https://github.com/NixOS/nixpkgs/pull/607053
+      # TODO: remove once flake.lock's nixpkgs includes 0e302ec8f3 (in nixos-unstable since 2026-12-26)
+      nixpkgs.overlays = [
+        (final: prev: {
+          opencv4 = prev.opencv4.overrideAttrs (old: {
+            cmakeFlags =
+              old.cmakeFlags
+              ++ [(lib.cmakeOptionType "filepath" "CUDA_CUDA_LIBRARY" "${final.cudaPackages.cuda_cudart}/lib/stubs/libcuda.so")];
+          });
+          # onnxruntime 1.32's fp4 kernels don't assemble for sm_107, which is in nixpkgs' default
+          # arch list for cuda 13.5. no upstream fix yet. whisper only runs its vad through onnxruntime,
+          # pinned to the cpu provider, so the cuda provider is not needed here
+          # TODO: remove once onnxruntime builds with cudaSupport again (cache.nixos-cuda.org has it)
+          onnxruntime = prev.onnxruntime.override {cudaSupport = false;};
+        })
+      ];
+
       services.wyoming.faster-whisper.servers.ha = {
         enable = true;
         uri = "tcp://${config.lab.site.internalIp}:${toString whisperPort}";
