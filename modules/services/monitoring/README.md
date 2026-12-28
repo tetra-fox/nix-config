@@ -26,7 +26,7 @@ host per site scrapes the site and serves grafana at `stats.<lab.site.domain>`.
 | local | `lab.monitoring.local.enable` | prometheus + grafana on loopback, this host's exporters only |
 
 - a site is the hostname prefix: `mesa-svc-01` and `mesa-mon-01` share site `mesa`
-- the server scrapes every 15 seconds and caps the tsdb at 8GB. a second server in a site
+- the server scrapes every 60 seconds and caps the tsdb at 8GB. a second server in a site
   fails eval
 - local scrapes every 5 seconds, gives anonymous visitors admin, and opens on
   node-exporter-full at `http://localhost:3000`. it fails eval next to `server.enable`

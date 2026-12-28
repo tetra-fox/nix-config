@@ -125,9 +125,11 @@ in {
         # room for the nix store and a second closure during deploys
         extraFlags = ["--storage.tsdb.retention.size=8GB"];
 
+        # the size cap is the retention, so the interval decides how far back it reaches.
+        # alert rules evaluate once a minute, nothing reads finer than this
         globalConfig = {
-          scrape_interval = "15s";
-          evaluation_interval = "15s";
+          scrape_interval = "60s";
+          evaluation_interval = "60s";
         };
 
         scrapeConfigs = scrapeConfigs ++ cfg.extraScrapeConfigs;

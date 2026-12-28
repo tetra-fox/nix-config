@@ -14,13 +14,16 @@ in {
   services.prometheus.exporters.node = {
     enable = true;
     listenAddress = bindAddr;
-    enabledCollectors = ["systemd" "processes"];
+    # no systemd collector, the systemd exporter below is the one source for unit state
+    enabledCollectors = ["processes"];
   };
 
   services.prometheus.exporters.systemd = {
     enable = true;
     listenAddress = bindAddr;
     extraFlags = [
+      # these unit types never fail on their own and no alert or dashboard reads them
+      "--systemd.collector.unit-exclude=.+[.](device|target|slice|scope)"
       "--systemd.collector.enable-restart-count"
       "--systemd.collector.enable-ip-accounting"
     ];

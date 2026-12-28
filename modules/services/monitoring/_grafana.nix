@@ -38,6 +38,8 @@ in {
                   url = "http://localhost:${toString config.services.prometheus.port}";
                   isDefault = true;
                   uid = promDsUid;
+                  # $__rate_interval assumes 15s scrapes unless told
+                  jsonData.timeInterval = config.services.prometheus.globalConfig.scrape_interval;
                 }
               ]
               ++ cfg.grafana.datasources;
