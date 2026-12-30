@@ -211,7 +211,7 @@ in {
       topology.self.interfaces.sfp0 = {
         network = "mesa-trusted-vlan";
         physicalConnections = [
-          (config.lib.topology.mkConnection "tengigablort" "eth1")
+          (config.lib.topology.mkConnection "jimmybeast" "sfp28-2")
         ];
       };
 

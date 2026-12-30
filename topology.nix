@@ -2,7 +2,15 @@
 {config, ...}: let
   inherit (config.lib.topology) mkInternet mkRouter mkSwitch mkConnection;
   # every host of a site carries the site's lab values, the store hosts are an arbitrary anchor
-  mesaAppliances = config.nixosConfigurations.mesa-store-01.config.lab.appliances;
+  mesa = config.nixosConfigurations.mesa-store-01.config.lab;
+  # iot has no fleet hosts, so the contract doesn't carry it
+  mesaIotVlan = 30;
+  mesaIotPrefix = "10.${toString mesa.net.siteId}.${toString mesaIotVlan}";
+  mesaBridge = vlan: "vmbr0.${toString vlan}";
+  mesaServerBridge = mesaBridge mesa.net.vlans.server;
+  mesaInternalBridge = mesaBridge mesa.net.vlans.internal;
+  mesaTrustedBridge = mesaBridge mesa.net.vlans.trusted;
+  mesaIotBridge = mesaBridge mesaIotVlan;
   fairlane = config.nixosConfigurations.fairlane-store-01.config.lab;
   fairlaneServerBridge = "vmbr0.${toString fairlane.net.vlans.server}";
   fairlaneInternalBridge = "vmbr0.${toString fairlane.net.vlans.internal}";
@@ -10,20 +18,20 @@ in {
   networks = {
     mesa-server-vlan = {
       name = "mesa Server VLAN";
-      cidrv4 = "192.168.10.0/24";
+      cidrv4 = "${mesa.net.serverPrefix}.0/24";
     };
     mesa-trusted-vlan = {
       name = "mesa Trusted VLAN";
-      cidrv4 = "192.168.20.0/24";
+      cidrv4 = mesa.net.trustedCidr;
     };
     mesa-iot-vlan = {
       name = "mesa IoT VLAN";
-      cidrv4 = "192.168.30.0/24";
+      cidrv4 = "${mesaIotPrefix}.0/24";
     };
-    # no gateway, WAN or inter-vlan routing
+    # no WAN or inter-vlan routing
     mesa-internal-vlan = {
-      name = "mesa Internal VLAN (1010, isolated)";
-      cidrv4 = "10.10.0.0/24";
+      name = "mesa Internal VLAN (${toString mesa.net.vlans.internal}, isolated)";
+      cidrv4 = mesa.site.internalCidr;
     };
 
     fairlane-server-vlan = {
@@ -40,43 +48,43 @@ in {
   nodes = {
     internet = mkInternet {
       connections = [
-        (mkConnection "udm-pro-se" "eth8")
+        (mkConnection "jimmybeast" "sfp1")
         (mkConnection "fairlane-udm" "eth8")
       ];
     };
 
-    udm-pro-se = mkRouter "PuppygirlPlaypen" {
-      info = "UDM-SE";
+    jimmybeast = mkRouter "JimmyBeast" {
+      info = "UDM Beast";
       interfaceGroups = [
-        ["eth0" "eth1" "eth2" "eth3" "eth4" "eth5" "eth6" "eth7"]
-        ["eth8"]
-        ["sfp0" "sfp1"]
+        ["port1" "port2" "port3" "port4" "port5" "port6" "port7" "port8" "port9" "port10"]
+        ["sfp1" "sfp2"]
+        ["sfp28-1" "sfp28-2"]
       ];
       interfaces = {
-        sfp1 = {
-          addresses = ["192.168.10.1" "192.168.20.1"];
+        sfp2 = {
+          addresses = [mesa.net.gateway "${mesa.net.trustedPrefix}.1"];
           network = "mesa-server-vlan";
         };
       };
-      connections.sfp1 = mkConnection "tengigablort" "sfp0";
+      connections = {
+        sfp2 = mkConnection "tengigablort" "sfp1";
+        "sfp28-1" = mkConnection "milkfish" "nic2";
+      };
     };
 
     tengigablort = mkSwitch "TenGigaBlort" {
       info = "USW-Pro-XG-10-PoE";
-      interfaceGroups = [["eth0" "eth1" "eth2" "eth3" "eth4" "eth5" "eth6" "eth7" "eth8" "eth9"] ["sfp0" "sfp1"]];
+      interfaceGroups = [["port1" "port2" "port3" "port4" "port5" "port6" "port7" "port8" "port9" "port10"] ["sfp1" "sfp2"]];
       connections = {
-        eth0 = mkConnection "xg-8" "sfp0";
-        eth1 = mkConnection "hara" "sfp0";
+        port4 = mkConnection "bickle" "nic1";
+        port9 = mkConnection "xg-8" "sfp2";
       };
     };
 
     xg-8 = mkSwitch "Pro XG 8 PoE" {
       info = "USW-Pro-XG-8-PoE";
-      interfaceGroups = [["eth0" "eth1" "eth2" "eth3" "eth4" "eth5" "eth6" "eth7"] ["sfp0" "sfp1"]];
-      connections = {
-        eth1 = mkConnection "milkfish" "enp10s0f0";
-        sfp0 = mkConnection "tengigablort" "eth0";
-      };
+      interfaceGroups = [["port1" "port2" "port3" "port4" "port5" "port6" "port7" "port8"] ["sfp1" "sfp2"]];
+      connections.sfp2 = mkConnection "tengigablort" "port9";
     };
 
     milkfish = {
@@ -85,26 +93,26 @@ in {
       hardware.info = "Proxmox VE 9";
       icon = ./images/icons/proxmox.svg;
       interfaces = {
-        enp10s0f0 = {
+        nic2 = {
           addresses = [];
         };
-        "vmbr0.10" = {
-          addresses = [mesaAppliances.proxmoxNodes.milkfish];
+        ${mesaServerBridge} = {
+          addresses = [mesa.appliances.proxmoxNodes.milkfish];
           network = "mesa-server-vlan";
           virtual = true;
         };
-        "vmbr0.20" = {
+        ${mesaTrustedBridge} = {
           addresses = [];
           network = "mesa-trusted-vlan";
           virtual = true;
         };
-        "vmbr0.30" = {
+        ${mesaIotBridge} = {
           addresses = [];
           network = "mesa-iot-vlan";
           virtual = true;
         };
         # no host address: milkfish doesn't participate, it just bridges the segment
-        "vmbr0.1010" = {
+        ${mesaInternalBridge} = {
           addresses = [];
           network = "mesa-internal-vlan";
           virtual = true;
@@ -112,19 +120,21 @@ in {
       };
     };
 
-    # TODO: link bickle to its switch port once it's known
     bickle = {
       name = "bickle";
       deviceType = "server";
       hardware.info = "Proxmox VE 9";
       icon = ./images/icons/proxmox.svg;
       interfaces = {
-        "vmbr0.10" = {
-          addresses = [mesaAppliances.proxmoxNodes.bickle];
+        nic1 = {
+          addresses = [];
+        };
+        ${mesaServerBridge} = {
+          addresses = [mesa.appliances.proxmoxNodes.bickle];
           network = "mesa-server-vlan";
           virtual = true;
         };
-        "vmbr0.1010" = {
+        ${mesaInternalBridge} = {
           addresses = [];
           network = "mesa-internal-vlan";
           virtual = true;
@@ -141,28 +151,28 @@ in {
       hardware.info = "Home Assistant OS";
       interfaces = {
         enp0s18 = {
-          addresses = ["192.168.10.5"];
+          addresses = ["${mesa.net.serverPrefix}.5"];
           network = "mesa-server-vlan";
           virtual = true;
-          physicalConnections = [(mkConnection "milkfish" "vmbr0.10")];
+          physicalConnections = [(mkConnection "milkfish" mesaServerBridge)];
         };
         enp0s19 = {
-          addresses = [mesaAppliances.haosIp];
+          addresses = [mesa.appliances.haosIp];
           network = "mesa-internal-vlan";
           virtual = true;
-          physicalConnections = [(mkConnection "milkfish" "vmbr0.1010")];
+          physicalConnections = [(mkConnection "milkfish" mesaInternalBridge)];
         };
         enp0s20 = {
-          addresses = ["192.168.30.5"];
+          addresses = ["${mesaIotPrefix}.5"];
           network = "mesa-iot-vlan";
           virtual = true;
-          physicalConnections = [(mkConnection "milkfish" "vmbr0.30")];
+          physicalConnections = [(mkConnection "milkfish" mesaIotBridge)];
         };
         enp0s21 = {
-          addresses = ["192.168.20.56"];
+          addresses = ["${mesa.net.trustedPrefix}.5"];
           network = "mesa-trusted-vlan";
           virtual = true;
-          physicalConnections = [(mkConnection "milkfish" "vmbr0.20")];
+          physicalConnections = [(mkConnection "milkfish" mesaTrustedBridge)];
         };
       };
     };
