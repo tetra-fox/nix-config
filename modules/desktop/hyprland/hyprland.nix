@@ -1,14 +1,24 @@
-let
+{inputs, ...}: let
   mainMod = "SUPER";
   # uwsm's unit for the hyprland session. graphical-session.target, the hm default for
   # session services, is reached by plasma too
   sessionTarget = "wayland-session@hyprland.desktop.target";
   args = {inherit mainMod sessionTarget;};
 in {
-  flake.modules.nixos.hyprland = {pkgs, ...}: {
+  flake.modules.nixos.hyprland = {pkgs, ...}: let
+    hyprlandPkgs = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system};
+  in {
     programs.hyprland = {
       enable = true;
       withUWSM = true;
+      package = hyprlandPkgs.hyprland;
+      # built against the same hyprland, nixpkgs' portal links the release libs
+      portalPackage = hyprlandPkgs.xdg-desktop-portal-hyprland;
+    };
+
+    nix.settings = {
+      substituters = ["https://hyprland.cachix.org"];
+      trusted-public-keys = ["hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="];
     };
 
     security.pam.services.quickshell = {};

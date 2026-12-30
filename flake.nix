@@ -103,6 +103,11 @@
       # no nixpkgs.follows: yazi.cachix.org is built against yazi's own pinned
       # nixpkgs, following ours changes the derivation hash and misses the cache
     };
+    hyprland = {
+      url = "github:hyprwm/Hyprland";
+      # no nixpkgs.follows: hyprland.cachix.org is built against hyprland's own pinned
+      # nixpkgs, following ours changes the derivation hash and misses the cache
+    };
     nix-yazi-plugins = {
       url = "github:lordkekz/nix-yazi-plugins";
       inputs.nixpkgs.follows = "nixpkgs";
