@@ -47,6 +47,24 @@
   # home assistant's voip integration, which answers with assist and calls phones itself
   haNumber = "2";
 
+  # the stock recorded voice instead of flite. a prompt takes one file, so the attendant's
+  # three clips are joined: "if you know the extension of the party you wish to reach, dial
+  # it now. otherwise, please stay on the line to be connected"
+  recordedPrompts =
+    pkgs.runCommand "pbx-recorded-prompts" {
+      nativeBuildInputs = [pkgs.sox];
+      src = pkgs.fetchurl {
+        url = "https://downloads.asterisk.org/pub/telephony/sounds/releases/asterisk-extra-sounds-en-wav-1.5.2.tar.gz";
+        hash = "sha256-hQVChILE/QeQknqe9jreDO/a+Vp2lXVEOnoKHOVosqM=";
+      };
+    } ''
+      attendant="if-u-know-ext-dial.wav otherwise.wav privacy-please-stay-on-line-to-be-connected.wav"
+      tar xzf $src $attendant no-911-2.wav
+      mkdir -p $out/sounds/en/custom
+      sox $attendant $out/sounds/en/custom/attendant.wav
+      cp no-911-2.wav $out/sounds/en/custom/no-911.wav
+    '';
+
   radio = import ../common/_fc05-radio.nix;
   radioNumber = "05";
   radioControl = path: "http://${(topo.provider "radio").ip}:${toString radio.control.port}${path}";
@@ -177,14 +195,24 @@ in {
         members = lib.attrNames extensions;
         # under the 60 s voip.ms rings a number for, so the mailbox answers first
         ringTime = 20;
-        noAnswer.voicemail = "838";
+        # the caller named nobody, so everyone gets the message
+        noAnswer.context.context = "house-voicemail";
       };
 
-      # voip.ms names the number dialled. any number of the account rings the house, which
+      # one pass, so a caller who dials nothing rings the house after a single wait
+      ivrs.attendant = {
+        prompt.sound = "custom/attendant";
+        directDial = true;
+        attempts = 1;
+        noInput.ringGroup = "house";
+        invalid.ringGroup = "house";
+      };
+
+      # voip.ms names the number dialled. any number of the account gets the attendant, which
       # also keeps the numbers out of this public repo
       inbound."_X." = {
         trunk = "voipms";
-        destination.ringGroup = "house";
+        destination.ivr = "attendant";
       };
 
       # no number has an address registered for 911
@@ -193,7 +221,8 @@ in {
       # without this 911 goes out as a number outside, which voip.ms bills
       announcements.no-emergency-calls = {
         number = "911";
-        prompt.text = "This phone cannot call nine one one. Use a cell phone.";
+        # "this line does not support nine one one services"
+        prompt.sound = "custom/no-911";
         repeat = 2;
       };
 
@@ -263,6 +292,14 @@ in {
           ${radioNumber} = ["Goto(radio,s,1)"];
         };
 
+        # one recording, copied to every mailbox. a greeting of its own, since voicemail
+        # would play the first mailbox's, which names one person
+        house-voicemail.extensions.s = [
+          "Playback(vm-nobodyavail)"
+          "VoiceMail(${lib.concatMapStringsSep "&" (number: "${number}@default") (lib.attrNames extensions)})"
+          "Hangup()"
+        ];
+
         # a context of its own, so a key press matches only these extensions
         radio.extensions = {
           s = [
@@ -282,6 +319,8 @@ in {
           i = ["Goto(s,listen)"];
         };
       };
+
+      sounds.packages = [recordedPrompts];
 
       modules.needed."the radio's keypad" = ["res_curl.so" "func_curl.so"];
 
