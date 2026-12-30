@@ -173,8 +173,28 @@ in {
         trunk = "voipms";
       };
 
-      # TODO: callerId once the numbers arrive and 911's address is registered to one
-      emergency.numbers = ["911"];
+      ringGroups.house = {
+        members = lib.attrNames extensions;
+        # under the 60 s voip.ms rings a number for, so the mailbox answers first
+        ringTime = 20;
+        noAnswer.voicemail = "838";
+      };
+
+      # the trunk registers without a number of its own, so its calls name none
+      inbound.s = {
+        trunk = "voipms";
+        destination.ringGroup = "house";
+      };
+
+      # no number has an address registered for 911
+      emergency.numbers = [];
+
+      # without this 911 goes out as a number outside, which voip.ms bills
+      announcements.no-emergency-calls = {
+        number = "911";
+        prompt.text = "This phone cannot call nine one one. Use a cell phone.";
+        repeat = 2;
+      };
 
       phones = {
         listenAddress = voip.address;
