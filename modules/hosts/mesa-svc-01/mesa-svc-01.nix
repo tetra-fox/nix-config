@@ -69,6 +69,11 @@
           };
         };
         remote_file_management = true;
+        transfers.groups.israel = {
+          countries = ["IL"];
+          blocked_from = ["uploads" "searches" "browse" "messages" "rooms" "downloads" "distributed"];
+          answers.refusal_reason = "your country is shit </3";
+        };
         schedules = {
           cleanup = "5m";
           vacuum = "1d";
