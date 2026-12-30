@@ -180,8 +180,9 @@ in {
         noAnswer.voicemail = "838";
       };
 
-      # the trunk registers without a number of its own, so its calls name none
-      inbound.s = {
+      # voip.ms names the number dialled. any number of the account rings the house, which
+      # also keeps the numbers out of this public repo
+      inbound."_X." = {
         trunk = "voipms";
         destination.ringGroup = "house";
       };
