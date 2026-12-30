@@ -41,7 +41,8 @@
     };
     colmena = {
       url = "github:zhaofengli/colmena";
-      inputs.nixpkgs.follows = "nixpkgs";
+      # no nixpkgs.follows: colmena.cachix.org is built against colmena's own pinned
+      # nixpkgs, following ours changes the derivation hash and misses the cache
     };
     disko = {
       url = "github:nix-community/disko";
