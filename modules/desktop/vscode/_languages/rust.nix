@@ -1,7 +1,8 @@
 {pkgs, ...}: {
   programs.vscodium.profiles.default = {
     extensions =
-      (with pkgs.open-vsx; [
+      # the open-vsx index is stuck on a build that needs a newer vscodium
+      (with pkgs.vscode-marketplace; [
         rust-lang.rust-analyzer
       ])
       ++ [

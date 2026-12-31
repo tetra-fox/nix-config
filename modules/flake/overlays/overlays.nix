@@ -3,5 +3,6 @@
   flake.overlays = {
     claude-code = import ./_claude-code.nix;
     dolphin = import ./_dolphin.nix;
+    vscode-extensions = import ./_vscode-extensions.nix;
   };
 }
