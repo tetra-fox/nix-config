@@ -106,4 +106,5 @@ Only with something to say:
 - The library example is compiled as a doc test from the crate (`#[cfg(doctest)]` including
   the README), so a change to the API breaks the build instead of the README.
 - Badges: crates.io version, docs.rs, CI, license. No vanity badges.
-- `SKILL.md`'s rules for all text apply: no contrast framing, no lead-ins, no "you".
+- `SKILL.md`'s rules for all text apply: no contrast framing, no lead-ins. A README of the
+  owner's own project is in the owner's voice, so "you" and "I" are fine there.

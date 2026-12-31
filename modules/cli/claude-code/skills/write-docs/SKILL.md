@@ -42,7 +42,7 @@ write theirs. Memory of "how READMEs usually look" is a poor guide.
    the measured targets, so the next session follows them without measuring again. Never write
    them into `CLAUDE.md`. If `.claude/docs-voice.md` already exists, follow it.
 
-The owner's rules win where the field disagrees with them (no "you", see below).
+The owner's rules win where the field disagrees with them.
 
 ## Rules for all text
 
@@ -55,6 +55,19 @@ The owner's rules win where the field disagrees with them (no "you", see below).
   padding. Write only what sets this project apart or what a reader needs to use it.
 - **No possessive predicates** ("is the application's", "is the caller's to run"). Name who
   does what, or drop the sentence.
+- **No "x's own y" or "of its own".** "One of the dongle's own screens" becomes "a CatPlay
+  screen", "a position of its own" becomes "a position". A "no first person" fix tends to
+  produce it ("our screens" turned into "the dongle's own screens"), so name the thing.
+- **No guard qualifiers.** A word that only rules out a misreading nobody would make comes
+  out: "in its own Bluetooth settings" becomes "in Bluetooth settings". The same goes for
+  "respective", "itself" and "in question".
+- **A named actor does the thing, with a plain verb.** "The dongle says no and removes that
+  phone", never "a paired phone that answers the reconnect call by asking to pair again is
+  turned down". No metaphor verbs or jargon ("churn", "materialize", "canonical", "the readlink
+  dance").
+- **The reason sits in the same sentence**, after "so", "since" or "because", and one real case
+  replaces the general point ("I ran into this when I forgot a phone and it got invited right
+  back in").
 - **A sentence listing more than three things is a list:** bullets, or a table when each item
   has attributes (a method and its default, an option and its effect).
 - **No negative tail** that restates the sentence before it ("Policy belongs to the
@@ -98,11 +111,10 @@ The owner's rules win where the field disagrees with them (no "you", see below).
 - **Claims come from the code.** A rewrite keeps exactly the claims the old text made. A claim
   that looks wrong is checked against the code and fixed if the code settles it, listed in the
   report if not. Never invent a rationale, a guarantee or a default.
-- **No first or second person** in docs, READMEs, help or messages: no I, we, us, our, you,
-  your. Name the role instead: the caller, the client, the server, the user, the file. Many
-  reference projects say "you"; the owner wants none. The exception is the owner's personal
-  infra repos (tetra-fox/ci and the like): there the README is first person ("my repos"), short,
-  and mostly tables.
+- **Person depends on the text.** Doc comments, CLI help, error and log messages and UI copy
+  have no first or second person: no I, we, us, our, you, your. Name the role instead: the
+  caller, the client, the server, the user, the file. READMEs of the owner's projects, PR text
+  and replies are the owner talking, see "The owner's voice".
 - **When a phrase is rejected, the whole register is rejected.** Rewrite in a plainer register,
   don't swap in a synonym of the same kind. When unsure about a phrase, ask before committing it.
 - **Standard boilerplate stays word for word**: license notices (the Rust "Licensed under
@@ -192,20 +204,45 @@ The first thing a stranger reads. It must be skimmable in under a minute.
 - Titles and subtitles name the thing ("Answers", "Queries by hour"). No taglines, clauses,
   questions or prompts ("Who asks", "What your network asked"). A subtitle shows a fact the page
   doesn't show elsewhere, or is omitted.
-- Formal and proper over chatty. No "the x's thing does this" narration.
+- Formal and proper over chatty, since it is product text. No "the x's thing does this"
+  narration. Prose for people goes the other way, see "The owner's voice".
+
+## The owner's voice
+
+For text where the owner talks to other people: READMEs of the owner's projects, PR
+descriptions, replies, release notes. The reference is how the owner writes: the `activated`
+README and their recent PR text. Read one before drafting.
+
+The test for every sentence: would the owner say it out loud to someone who codes, across a
+desk? "The dongle says no and removes that phone" passes. A sentence that holds its verb until
+the end does not.
+
+- "You" for the reader, "I" for what the owner did or ran into, and the software named as the
+  one acting: "on cars where CatPlay can't parse the input yet", never "where I can't parse
+  it".
+- A fragment that reads fine beats a correct manual sentence: "Was needed for gray muted
+  text.", "Open to discussing scrolling/pagination if that interests you."
+- Everyday verbs: "says no", "stops chasing phones", "just sits there".
+- Caps for stress ("but NOT the CatPlay UI"), a slash for near-synonyms
+  ("scrolling/pagination"), asides in speaking rhythm ("and of course only if it's wanted").
+- Text is as long as the occasion. A thanks is one line, and a PR line stays only if the
+  reviewer needs it.
+- A README is short and casual. Tables and option lists stay terse and plain.
+- When the owner asks for a check of their text, flag only what a real reader would trip on: a
+  wrong claim, a missing word, a broken link. Leave the phrasing and the fragments alone.
 
 ## PR descriptions and replies posted under the owner's name
 
 Drafted for the owner to review and never posted directly (see `~/.claude/CLAUDE.md`).
 
-- A short title. The body is a summary in plain paragraphs: why, how the change fixes it, the
-  owner's case where it came up, and whether existing setups are affected. No structured
-  sections.
+- A short title. A small fix is a summary in plain paragraphs: why, how the change fixes it,
+  the owner's case where it came up, and whether existing setups are affected. A feature gets
+  flat lists under plain headings (Added, Behavior changes, Known limits, Testing as
+  checkboxes), related lines next to each other, no sub-headings.
 - Replies lead with evidence (measured numbers, captures, repro steps in a `<details>` block),
   quote the other person's line with `>` and answer each point under it.
 - Sentence case and normal punctuation, since it is public prose, not a code comment. Written
-  as the owner, so first person is fine here. The decision goes back to the maintainer
-  explicitly.
+  in the owner's voice. The decision goes back to the maintainer explicitly.
 
 ## Before handing back
 
@@ -216,11 +253,14 @@ Run this over every line of text you added or changed:
 - [ ] no negative tail or twist ending; patterns shown as code; the first sentence concrete
 - [ ] no prose retelling a code block; no placeholder phrases; short active sentences
 - [ ] table cells one phrase each, caveats as bullets under the table
-- [ ] no sentence true of every project of its kind; no possessive predicates
+- [ ] no sentence true of every project of its kind; no possessive predicates, no "x's own y",
+      no guard qualifiers
+- [ ] a named actor with a plain verb; the reason in the same sentence
 - [ ] sentences listing more than three things turned into bullets or a table
 - [ ] every claim traced to the code; no invented rationale, guarantee or default
 - [ ] no promotional or filler wording, no prose semicolons; ASCII only
-- [ ] no first or second person in docs, READMEs, help or messages (personal infra repos aside)
+- [ ] no first or second person in doc comments, help, messages or UI copy; READMEs, PR text
+      and replies pass the across-a-desk test
 - [ ] no session narrative ("now", "no longer", "we tried", "verified on")
 - [ ] summaries one line, period, under about 60 characters
 - [ ] README skimmable: plain headings, tables, short bullets, compiled examples
