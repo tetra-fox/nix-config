@@ -1,4 +1,7 @@
 {pkgs, ...}: {
+  # pyrefly expands and collapses hover types through a proposed api
+  programs.vscodium.argvSettings."enable-proposed-api" = ["meta.pyrefly"];
+
   programs.vscodium.profiles.default = {
     extensions =
       (with pkgs.open-vsx; [

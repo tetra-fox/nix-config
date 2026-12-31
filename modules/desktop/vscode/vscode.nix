@@ -40,15 +40,17 @@
     # vscodium-devpodcontainers shells out to the devpod cli
     home.packages = [pkgs.devpod];
 
-    # devpodcontainers needs proposed apis enabled via argv.json, which programs.vscodium doesn't expose
-    # https://github.com/3timeslazy/vscodium-devpodcontainers#requirements
-    xdg.configFile."VSCodium/argv.json".text = lib.generators.toJSON {} {
-      "enable-proposed-api" = ["3timeslazy.vscodium-devpodcontainers"];
-    };
-
     programs.vscodium = {
       enable = true;
       mutableExtensionsDir = false;
+
+      argvSettings = {
+        # https://github.com/3timeslazy/vscodium-devpodcontainers#requirements
+        "enable-proposed-api" = ["3timeslazy.vscodium-devpodcontainers"];
+        "enable-crash-reporter" = false;
+        "password-store" = "basic";
+      };
+
       profiles.default = {
         extensions = with pkgs.open-vsx; [
           catppuccin.catppuccin-vsc
