@@ -28,6 +28,7 @@
       ./_languages/rust.nix
       ./_languages/shell.nix
       ./_languages/sieve.nix
+      ./_languages/slang.nix
       ./_languages/svelte.nix
       ./_languages/tailwind.nix
       ./_languages/toml.nix
