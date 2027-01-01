@@ -266,7 +266,8 @@ in {
           obsidian-with-sops
           anki
 
-          parsec-bin
+          # TODO: re-enable once archive.org stops answering 429. nixpkgs fetches the .deb only from there
+          # parsec-bin
 
           # the installer is behind a netacad login, so it has to be in the store before this builds
           cisco-packet-tracer_9
