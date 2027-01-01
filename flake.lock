@@ -1856,11 +1856,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798772397,
-        "narHash": "sha256-lP1EOo07kr3eTDtp1gDQFQeJvvrLANAdQfuEBWxDJXY=",
+        "lastModified": 1798775436,
+        "narHash": "sha256-/zHHbHJKMu4kf50YYgKoWzeIodHAxmYNkVGk7XcourU=",
         "owner": "reseek-rs",
         "repo": "reseek",
-        "rev": "340c8665d632c3f2c835b4daced52fea2c64a0f8",
+        "rev": "8b01fe97e262692eed9e83ca37c0e2d0a73f4c65",
         "type": "github"
       },
       "original": {
