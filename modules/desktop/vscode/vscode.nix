@@ -15,7 +15,9 @@
     imports = [
       ./_languages/astro.nix
       ./_languages/caddy.nix
+      ./_languages/cpp.nix
       ./_languages/go.nix
+      ./_languages/godot.nix
       ./_languages/java.nix
       ./_languages/json.nix
       ./_languages/just.nix
@@ -61,6 +63,8 @@
           sst-dev.opencode
           esbenp.prettier-vscode
           oxc.oxc-vscode
+          editorconfig.editorconfig
+          mkhl.direnv
           jeanp413.open-remote-ssh
           ultram4rine.vscode-choosealicense
           pkgs.open-vsx."3timeslazy".vscodium-devpodcontainers
