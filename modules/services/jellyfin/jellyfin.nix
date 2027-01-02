@@ -10,7 +10,7 @@ _: {
     # upstream has no port option, 8096 is baked into its kestrel config
     port = 8096;
   in {
-    imports = [./_ldap.nix ./_transcoder.nix];
+    imports = [./_codecs.nix ./_ldap.nix ./_transcoder.nix];
 
     config = {
       lab.topology = {

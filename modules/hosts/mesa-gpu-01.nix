@@ -140,8 +140,8 @@ in {
           enable = true;
           type = "nvenc";
           device = "/dev/nvidia0";
-          # turing has no av1 in either direction
-          decode = ["h264" "hevc" "mpeg2" "vc1" "vp8" "vp9" "hevc10bit" "hevcRExt10bit" "hevcRExt12bit"];
+          # everything jellyfin can hand this card. turing has no av1 in either direction
+          decode = ["h264" "hevc" "mpeg2video" "mpeg4" "vc1" "vp8" "vp9" "hevc10bit" "hevcRExt10bit" "hevcRExt12bit"];
           encode = ["hevc"];
         };
       };

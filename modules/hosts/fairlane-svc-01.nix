@@ -38,7 +38,7 @@
           hardwareDecodingCodecs = {
             h264 = true;
             hevc = true;
-            mpeg2 = true;
+            mpeg2video = true;
             vc1 = true;
             vp8 = true;
             vp9 = true;
