@@ -41,6 +41,15 @@
       # rename, which a bind mount blocks
       services.userborn.passwordFilesLocation = "${cfg.persistentStoragePath}/etc";
 
+      # userborn bind mounts these from the volume and also lists an empty placeholder for each
+      # as the mount target. every activation rewrites the placeholder, and renaming onto a
+      # mount point fails. systemd creates a missing target, so none is needed
+      # TODO: drop once nixpkgs' userborn module only adds them for an immutable /etc
+      environment.etc = {
+        subuid.enable = false;
+        subgid.enable = false;
+      };
+
       # impermanence chowns a directory it has to create by user name, in an activation
       # script that runs before /etc/passwd points at the volume. ordered after `etc` the
       # name resolves on every boot except the first one of a fresh install

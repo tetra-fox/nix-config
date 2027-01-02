@@ -67,6 +67,8 @@
     machine.succeed("test -e /var/lib/kept/file")
     machine.fail("test -e /root/file")
     machine.succeed("test -d /persist/var/lib/recreated")
+    # rootless podman maps its ids from these
+    machine.succeed("grep ^admin: /etc/subuid && grep ^admin: /etc/subgid")
     machine.fail("journalctl -b | grep 'Activation script snippet .* failed'")
   '';
 }
