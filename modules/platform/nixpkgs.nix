@@ -14,13 +14,6 @@
             colmena
             ;
         })
-        # nixpkgs orjson is a wrapper around meteorjson, whose wheel anki's offline uv resolve lacks
-        # TODO: remove once nixos-unstable has NixOS/nixpkgs#607184
-        (_final: prev: {
-          anki = prev.anki.overrideAttrs (old: {
-            env = old.env // {UV_FIND_LINKS = "${old.env.UV_FIND_LINKS},${prev.python3.pkgs.meteorjson.dist}";};
-          });
-        })
         # lz4 1.11 dropped LZ4_compress_limitedOutput, which basalt's vendored roslz4 calls.
         # LZ4_compress_default is its documented replacement with the same signature
         # TODO: remove once nixpkgs basalt-monado builds against lz4 1.11. replace-fail errors when the call is gone

@@ -41,16 +41,6 @@ in {
       # cuda builds for every package that has them, matching what the cuda cache builds
       nixpkgs.config.cudaSupport = true;
 
-      nixpkgs.overlays = [
-        (_final: prev: {
-          # onnxruntime 1.32's fp4 kernels don't assemble for sm_107, which is in nixpkgs' default
-          # arch list for cuda 13.5. no upstream fix yet. whisper only runs its vad through onnxruntime,
-          # pinned to the cpu provider, so the cuda provider is not needed here
-          # TODO: remove once onnxruntime builds with cudaSupport again (cache.nixos-cuda.org has it)
-          onnxruntime = prev.onnxruntime.override {cudaSupport = false;};
-        })
-      ];
-
       services.wyoming.faster-whisper.servers.ha = {
         enable = true;
         uri = "tcp://${config.lab.site.internalIp}:${toString whisperPort}";
