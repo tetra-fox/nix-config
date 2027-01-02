@@ -5,7 +5,8 @@
   osConfig,
 }: let
   hostName = osConfig.networking.hostName;
-  flakeRoot = "(builtins.getFlake (builtins.toString ./.))";
+  # a plain path copies the whole folder into the store, ignored files included. git+file takes tracked files only
+  flakeRoot = "(builtins.getFlake \"git+file://\${builtins.toString ./.}\")";
   hostConfig =
     if pkgs.stdenv.hostPlatform.isDarwin
     then "${flakeRoot}.darwinConfigurations.${hostName}"
