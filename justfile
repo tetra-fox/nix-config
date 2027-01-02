@@ -19,7 +19,7 @@ lint:
     statix check .
     deadnix --fail .
 
-# run the gate for every push. ci.yml runs it through tetra-fox/ci's check.yml
+# run the gate for every push. ci.yml runs it through tetra-fox/devkit's check.yml
 ci: fmt-check lint fleet-test isolation
 
 # assert the fleet discovery engine stays generic (modules/lib/fleet/_fleet-test.nix)

@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   ci:
-    uses: tetra-fox/ci/.github/workflows/check.yml@main
+    uses: tetra-fox/devkit/.github/workflows/check.yml@main
     with:
       shell: ci
       cargo-workspaces: ""
@@ -24,7 +24,7 @@ jobs:
       tests: ${{ steps.list.outputs.tests }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: tetra-fox/ci/setup-nix@main
+      - uses: tetra-fox/devkit/setup-nix@main
       - id: list
         run: |
           echo "hosts=$(nix develop .#ci -c just hosts)" >> "$GITHUB_OUTPUT"
@@ -37,7 +37,7 @@ jobs:
       fail-fast: false
       matrix:
         host: ${{ fromJSON(needs.discover.outputs.hosts) }}
-    uses: tetra-fox/ci/.github/workflows/check.yml@main
+    uses: tetra-fox/devkit/.github/workflows/check.yml@main
     with:
       recipe: eval ${{ matrix.host }}
       shell: ci
@@ -54,7 +54,7 @@ jobs:
       fail-fast: false
       matrix:
         test: ${{ fromJSON(needs.discover.outputs.tests) }}
-    uses: tetra-fox/ci/.github/workflows/check.yml@main
+    uses: tetra-fox/devkit/.github/workflows/check.yml@main
     with:
       recipe: vm-test ${{ matrix.test }}
       shell: ci
