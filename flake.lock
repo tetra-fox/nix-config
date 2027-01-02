@@ -21,14 +21,14 @@
     },
     "activated": {
       "inputs": {
-        "ci": "ci"
+        "devkit": "devkit"
       },
       "locked": {
-        "lastModified": 1796858764,
-        "narHash": "sha256-utZsRSHzpUl+B8E8s1rgvHhtl4nCASFkzo7aMnwHl+c=",
+        "lastModified": 1798872918,
+        "narHash": "sha256-oIrPBFBybpGqWEX4VIuTvT5jwVBNaXqxW3AEB7HFh1E=",
         "owner": "tetra-fox",
         "repo": "activated",
-        "rev": "43fda2468e788a9fcd40b7ca4a2d09a536d9e318",
+        "rev": "d4c539023c1e608d7fcf68572e0c2250fb0693b1",
         "type": "github"
       },
       "original": {
@@ -59,7 +59,7 @@
     },
     "apple-fonts": {
       "inputs": {
-        "ci": "ci_2",
+        "ci": "ci",
         "nixpkgs": [
           "nixpkgs"
         ],
@@ -259,27 +259,6 @@
     },
     "ci": {
       "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-overlay": "rust-overlay"
-      },
-      "locked": {
-        "lastModified": 1796678619,
-        "narHash": "sha256-LrHUPSshGLtf/kV/rOiNK1IuY6pHtcq+bKGY+KH+wHQ=",
-        "owner": "tetra-fox",
-        "repo": "ci",
-        "rev": "4a7f613e52ac0c809e4419fd927a01fde85930b0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "tetra-fox",
-        "repo": "ci",
-        "type": "github"
-      }
-    },
-    "ci_2": {
-      "inputs": {
         "blueprint": "blueprint",
         "nixpkgs": [
           "apple-fonts",
@@ -300,28 +279,7 @@
         "type": "github"
       }
     },
-    "ci_3": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-overlay": "rust-overlay_3"
-      },
-      "locked": {
-        "lastModified": 1798282984,
-        "narHash": "sha256-GrzwA+jmHNQcWuSetrvKuLlmaMzH2q/BMKtdzked7BA=",
-        "owner": "tetra-fox",
-        "repo": "ci",
-        "rev": "837ddc4d93bdc040ac8956021e0e5affd44717e6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "tetra-fox",
-        "repo": "ci",
-        "type": "github"
-      }
-    },
-    "ci_4": {
+    "ci_2": {
       "inputs": {
         "nixpkgs": "nixpkgs_5",
         "rust-overlay": "rust-overlay_4"
@@ -340,7 +298,7 @@
         "type": "github"
       }
     },
-    "ci_5": {
+    "ci_3": {
       "inputs": {
         "nixpkgs": "nixpkgs_7",
         "rust-overlay": "rust-overlay_5"
@@ -359,7 +317,7 @@
         "type": "github"
       }
     },
-    "ci_6": {
+    "ci_4": {
       "inputs": {
         "nixpkgs": "nixpkgs_9",
         "rust-overlay": "rust-overlay_7"
@@ -441,6 +399,48 @@
       "original": {
         "owner": "ipetkov",
         "repo": "crane",
+        "type": "github"
+      }
+    },
+    "devkit": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1796678619,
+        "narHash": "sha256-LrHUPSshGLtf/kV/rOiNK1IuY6pHtcq+bKGY+KH+wHQ=",
+        "owner": "tetra-fox",
+        "repo": "devkit",
+        "rev": "4a7f613e52ac0c809e4419fd927a01fde85930b0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tetra-fox",
+        "repo": "devkit",
+        "type": "github"
+      }
+    },
+    "devkit_2": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay_3"
+      },
+      "locked": {
+        "lastModified": 1798282984,
+        "narHash": "sha256-GrzwA+jmHNQcWuSetrvKuLlmaMzH2q/BMKtdzked7BA=",
+        "owner": "tetra-fox",
+        "repo": "devkit",
+        "rev": "837ddc4d93bdc040ac8956021e0e5affd44717e6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tetra-fox",
+        "repo": "devkit",
         "type": "github"
       }
     },
@@ -1672,14 +1672,14 @@
     },
     "nowplaying": {
       "inputs": {
-        "ci": "ci_3"
+        "devkit": "devkit_2"
       },
       "locked": {
-        "lastModified": 1798690349,
-        "narHash": "sha256-d5gOJXZu/qgi1sjC3OHvEg04Dj8fBzcdOvda74EuRSc=",
+        "lastModified": 1798873859,
+        "narHash": "sha256-pm1XawOrGQu2HPf+VWEedBSrQnSRbDiXf20sfNSQ9Vo=",
         "owner": "tetra-fox",
         "repo": "nowplaying",
-        "rev": "ca90b4f3c4ea76d89e61c18eee9f0e15fb2ac9a0",
+        "rev": "922dade53cbfa6326087a9ccde34b9e8e983e81c",
         "type": "github"
       },
       "original": {
@@ -1881,7 +1881,7 @@
     },
     "reseek": {
       "inputs": {
-        "ci": "ci_4",
+        "ci": "ci_2",
         "crane": "crane_2",
         "home-manager": [
           "home-manager"
@@ -1952,7 +1952,7 @@
       "inputs": {
         "nixpkgs": [
           "activated",
-          "ci",
+          "devkit",
           "nixpkgs"
         ]
       },
@@ -1995,7 +1995,7 @@
       "inputs": {
         "nixpkgs": [
           "nowplaying",
-          "ci",
+          "devkit",
           "nixpkgs"
         ]
       },
@@ -2357,7 +2357,7 @@
     },
     "tetra-nurpkgs": {
       "inputs": {
-        "ci": "ci_5",
+        "ci": "ci_3",
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -2588,7 +2588,7 @@
     },
     "yip": {
       "inputs": {
-        "ci": "ci_6"
+        "ci": "ci_4"
       },
       "locked": {
         "lastModified": 1798454247,

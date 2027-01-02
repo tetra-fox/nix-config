@@ -97,7 +97,7 @@
     };
     activated = {
       url = "github:tetra-fox/activated";
-      inputs.ci.inputs.nixpkgs.follows = "nixpkgs";
+      inputs.devkit.inputs.nixpkgs.follows = "nixpkgs";
     };
     yazi = {
       url = "github:sxyazi/yazi";
@@ -123,11 +123,11 @@
     };
     nowplaying = {
       url = "github:tetra-fox/nowplaying";
-      inputs.ci.inputs.nixpkgs.follows = "nixpkgs";
+      inputs.devkit.inputs.nixpkgs.follows = "nixpkgs";
     };
     yip = {
       url = "github:tetra-fox/yip";
-      # no ci.inputs.nixpkgs.follows: tetra-fox.cachix.org is built against yip's own pinned
+      # no devkit.inputs.nixpkgs.follows: tetra-fox.cachix.org is built against yip's own pinned
       # nixpkgs, following ours changes the derivation hash and rebuilds its static ffmpeg
     };
     reseek = {
