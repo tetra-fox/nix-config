@@ -30,12 +30,9 @@
 
       services.jellyfin = {
         hardwareAcceleration = {
-          enable = true;
           type = "qsv";
           device = "/dev/dri/renderD128";
         };
-        # the nix settings are the source of truth, a ui edit is backed up and replaced on restart
-        forceEncodingConfig = true;
         transcoding = {
           enableHardwareEncoding = true;
           hardwareDecodingCodecs = {

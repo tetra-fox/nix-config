@@ -2308,11 +2308,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798654457,
-        "narHash": "sha256-DgCJ7mJvDlRJ4oF6L/vcdNBScsFbE9aMKgMegScdQqk=",
+        "lastModified": 1798868908,
+        "narHash": "sha256-dSX/UOxiE9v7HNzco91Tvw8W3BFLW/W1hmT5x57TIsI=",
         "owner": "tetra-fox",
         "repo": "nurpkgs",
-        "rev": "da63e53dc4c813c3df46d0dea41fc342b0c6ec6d",
+        "rev": "f3a8df90a5ca5e5d0aa6190e0640969737b04541",
         "type": "github"
       },
       "original": {

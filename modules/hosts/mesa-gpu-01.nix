@@ -21,6 +21,7 @@ in {
         server
 
         nvidia
+        transcoder
       ];
 
       services.ollama = {
@@ -133,6 +134,16 @@ in {
         };
 
         nvidia.exporter.enable = true;
+
+        # off puts jellyfin back on cpu transcoding. either way deploy this host and the jellyfin host
+        transcoder = {
+          enable = true;
+          type = "nvenc";
+          device = "/dev/nvidia0";
+          # turing has no av1 in either direction
+          decode = ["h264" "hevc" "mpeg2" "vc1" "vp8" "vp9" "hevc10bit" "hevcRExt10bit" "hevcRExt12bit"];
+          encode = ["hevc"];
+        };
       };
 
       system.stateVersion = "26.11";

@@ -10,7 +10,7 @@ _: {
     # upstream has no port option, 8096 is baked into its kestrel config
     port = 8096;
   in {
-    imports = [./_ldap.nix];
+    imports = [./_ldap.nix ./_transcoder.nix];
 
     config = {
       lab.topology = {
@@ -45,6 +45,15 @@ _: {
         cacheDir = "${config.lab.site.dataDir}/jellyfin/cache";
         configDir = "${config.lab.site.dataDir}/jellyfin/config";
         logDir = "${config.lab.site.dataDir}/jellyfin/log";
+
+        # the nix settings are the source of truth, a ui edit is backed up and replaced on restart.
+        # enabled with type "none" on a host without a gpu: nixpkgs leaves encoding.xml alone
+        # otherwise, and a removed transcoder's settings would stay in it
+        forceEncodingConfig = true;
+        hardwareAcceleration = {
+          enable = true;
+          device = lib.mkDefault "/dev/null";
+        };
       };
     };
   };

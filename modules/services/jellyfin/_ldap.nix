@@ -57,8 +57,9 @@ in {
     };
 
     # the plugin writes its defaults on first load, so a fresh install picks these up on
-    # the start after that
-    systemd.services.jellyfin.preStart = ''
+    # the start after that. before nixpkgs' encoding.xml step, which exits the script when nothing
+    # changed
+    systemd.services.jellyfin.preStart = lib.mkBefore ''
       if [ -e ${lib.escapeShellArg configFile} ]; then
         ${pkgs.python3}/bin/python3 ${patch} ${lib.escapeShellArg configFile} ${settings} \
           ${config.sops.secrets."jellyfin/ldap/bind_password".path}

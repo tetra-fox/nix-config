@@ -40,14 +40,18 @@
         "/var/lib/asf"
       ];
 
-      services.reseek = {
-        settings = {
-          transfers.upload.slots = 32;
-          analysis.on_download = true;
-          # the netns port admits only the edge, so mesa-mon-01 scrapes it through caddy
-          metrics.enabled = true;
+      services = {
+        jellyfin.transcoding.throttleTranscoding = true;
+
+        reseek = {
+          settings = {
+            transfers.upload.slots = 32;
+            analysis.on_download = true;
+            # the netns port admits only the edge, so mesa-mon-01 scrapes it through caddy
+            metrics.enabled = true;
+          };
+          extraConfigFiles = [config.sops.templates."reseek-metrics.toml".path];
         };
-        extraConfigFiles = [config.sops.templates."reseek-metrics.toml".path];
       };
 
       services.reseek.settings = {
