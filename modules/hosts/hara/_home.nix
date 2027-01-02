@@ -29,7 +29,6 @@ in {
     steam
     sunshine
     stylix
-    surge-dm
   ];
 
   my.autostart.apps.vrcx = {
