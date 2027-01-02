@@ -31,20 +31,30 @@
     darwin = [inputs.home-manager.darwinModules.home-manager];
   };
 in {
-  options.fleet.siteDomains = lib.mkOption {
-    type = lib.types.attrsOf lib.types.str;
-    default = {};
-    description = "every site's public domain, keyed by site. each site module sets its own";
-  };
-
-  # a server's site and admin login follow from its name
-  options.easy-hosts.hosts = lib.mkOption {
-    type = lib.types.attrsOf (lib.types.submodule ({name, ...}: {
-      config = lib.mkIf (isServer name) {
-        tags = [(fleet.site-prefix name)];
-        modules = [{lab.user = serverUsername;}];
+  options = {
+    fleet = {
+      siteDomains = lib.mkOption {
+        type = lib.types.attrsOf lib.types.str;
+        default = {};
+        description = "every site's public domain, keyed by site. each site module sets its own";
       };
-    }));
+
+      siteIds = lib.mkOption {
+        type = lib.types.attrsOf lib.types.int;
+        default = {};
+        description = "every site's lab.net.siteId, keyed by site, for a host that has to address another site";
+      };
+    };
+
+    # a server's site and admin login follow from its name
+    easy-hosts.hosts = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.submodule ({name, ...}: {
+        config = lib.mkIf (isServer name) {
+          tags = [(fleet.site-prefix name)];
+          modules = [{lab.user = serverUsername;}];
+        };
+      }));
+    };
   };
 
   config = {
@@ -52,7 +62,10 @@ in {
     # list merges, home.packages' collision winners among them
     _module.args.hostBases = {
       arr-host = import ./_arr-host.nix {inherit nixos;};
-      dns-host = import ./_dns-host.nix {inherit nixos;};
+      dns-host = import ./_dns-host.nix {
+        inherit nixos;
+        inherit (config.fleet) siteDomains siteIds;
+      };
       edge-host = import ./_edge-host.nix {inherit nixos fleet;};
       mesa-db-ha = import ./_mesa-db-ha.nix {inherit nixos;};
       mon-host = import ./_mon-host.nix {inherit nixos;};

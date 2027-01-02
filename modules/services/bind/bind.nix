@@ -58,6 +58,20 @@
       };
     '';
 
+    peerZoneClauses = lib.concatStrings (lib.mapAttrsToList (name: resolver: ''
+        zone "${name}" {
+          type forward;
+          forward only;
+          forwarders { ${resolver}; };
+        };
+      '')
+      cfg.peerZones);
+
+    # a peer's zone is unsigned under a signed parent, so validation would reject its answers
+    peerZoneValidation = lib.optionalString (cfg.peerZones != {}) ''
+      validate-except { ${lib.concatMapStrings (name: ''"${name}"; '') (lib.attrNames cfg.peerZones)}};
+    '';
+
     namedConf = pkgs.writeText "named.conf" ''
       # configFile drops the module's controls clause, which `rndc reload` needs.
       # the module still generates rndc.key
@@ -98,6 +112,9 @@
 
         ${rpzZoneClauses}
 
+        ${peerZoneValidation}
+        ${peerZoneClauses}
+
         zone "${domain}" {
           type master;
           file "${zoneFile}";
@@ -126,6 +143,13 @@
         default = "";
         example = "unifi IN A 192.0.2.1";
         description = "the site's own records, appended to the generated zone for lab.site.domain";
+      };
+
+      peerZones = lib.mkOption {
+        type = lib.types.attrsOf lib.types.str;
+        default = {};
+        example = {"site-b.example.com" = "10.2.10.53";};
+        description = "another site's internal domain to the resolver there that answers for it, reached over the site-to-site vpn";
       };
 
       trustedRanges = lib.mkOption {

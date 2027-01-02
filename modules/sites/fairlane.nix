@@ -1,8 +1,10 @@
 {config, ...}: let
   inherit (config.flake.modules) nixos;
   domain = "fairlane.tetra.cool";
+  siteId = 2;
 in {
   fleet.siteDomains.fairlane = domain;
+  fleet.siteIds.fairlane = siteId;
 
   flake.modules.nixos = {
     # two proxmox nodes, so each host sets lab.site.proxmoxParent
@@ -10,7 +12,7 @@ in {
       imports = [./_common.nix];
 
       config.lab = {
-        net.siteId = 2;
+        net = {inherit siteId;};
 
         site = {
           inherit domain;

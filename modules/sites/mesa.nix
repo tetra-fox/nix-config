@@ -1,8 +1,10 @@
 {config, ...}: let
   inherit (config.flake.modules) nixos;
   domain = "mesa.tetra.cool";
+  siteId = 1;
 in {
   fleet.siteDomains.mesa = domain;
+  fleet.siteIds.mesa = siteId;
 
   flake.modules.nixos = {
     site-mesa = {
@@ -13,7 +15,7 @@ in {
       imports = [./_common.nix];
 
       config.lab = {
-        net.siteId = 1;
+        net = {inherit siteId;};
 
         site = {
           inherit domain;
